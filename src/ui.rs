@@ -6,7 +6,6 @@ use crate::{
     gun::{Cart, Nozzle, Role},
     level::Place,
     sim::{BAG, Controls, RACK, Run, Screen, TANK_CAP},
-    term::Mouse,
     view::{self, HUD_ROWS, View, fill, text, text_width},
 };
 use clione::prelude::*;
@@ -28,18 +27,15 @@ pub struct Ui {
     pub record: bool,
     pub muted: bool,
     pub seed: Option<u64>,
-    pub mouse_seen: (i32, i32),
 }
 
 pub fn install(app: &mut App, seed: Option<u64>) {
     app.insert_resource(Ui {
         angle: 0.0, keyboard_aim: false, cursor: (0, 0), held: None, best: load_best(), record: false,
-        muted: false, seed, mouse_seen: (0, 0),
+        muted: false, seed,
     })
-    .insert_resource(View::new())
-    .insert_resource(Mouse::default());
-    app.add_systems(ScheduleStage::Update, resize)
-        .add_systems(ScheduleStage::Update, handle_input)
+    .insert_resource(View::new());
+    app.add_systems(ScheduleStage::Update, handle_input)
         .add_systems(OnEnter(Screen::Dead), record_score)
         .add_systems(OnEnter(Screen::Win), |ctx: &mut SystemContext| record_score(ctx));
     app.add_systems_in_set(ScheduleStage::RenderPrepare, RenderSpritesSet, draw_scene).expect("scene system");
@@ -73,19 +69,7 @@ fn record_score(ctx: &mut SystemContext) {
 }
 
 /// Very large windows are capped to keep the terminal responsive.
-pub fn frame_size(s: Size) -> Size {
-    Size::new(s.width.clamp(1, 260), s.height.clamp(1, 80))
-}
-
-fn resize(ctx: &mut SystemContext) {
-    let last = ctx.message_reader::<InputEvent>().and_then(|mut r| {
-        r.read().filter_map(|e| if let InputEvent::Resize(s) = e { Some(*s) } else { None }).last()
-    });
-    if let Some(s) = last {
-        *ctx.resource_mut::<OutputFrame>().unwrap() = OutputFrame::new(frame_size(s));
-        ctx.resource_mut::<View>().unwrap().snap = true;
-    }
-}
+pub const MAX_FRAME: Size = Size::new(260, 80);
 
 fn handle_input(ctx: &mut SystemContext) {
     let keys = ctx.resource::<KeyboardInput>().unwrap();
@@ -93,7 +77,9 @@ fn handle_input(ctx: &mut SystemContext) {
         ctx.resource_mut::<AppExit>().unwrap().request();
         return;
     }
-    let mouse = ctx.resource::<Mouse>().unwrap();
+    let mouse = ctx.resource::<MouseInput>().unwrap();
+    let at = mouse.position().unwrap_or_default();
+    let clicked = mouse.just_pressed(MouseButton::Left);
     let state = ctx.resource_mut::<State<Screen>>().unwrap();
     let ui = ctx.resource_mut::<Ui>().unwrap();
     let run = ctx.resource_mut::<Run>().unwrap();
@@ -102,7 +88,11 @@ fn handle_input(ctx: &mut SystemContext) {
     let grid = ctx.resource::<Grid>().unwrap();
     let size = ctx.resource::<OutputFrame>().unwrap().frame.size();
     let creatures = ctx.query::<&Creature>();
-    (view.w, view.h) = (i32::from(size.width), (i32::from(size.height) - HUD_ROWS).max(1) * 2);
+    let area = (i32::from(size.width), (i32::from(size.height) - HUD_ROWS).max(1) * 2);
+    if area != (view.w, view.h) {
+        (view.w, view.h) = area;
+        view.snap = true;
+    }
 
     let hit = |c: char| keys.just_pressed(Key::Char(c));
     let down = |c: char| keys.pressed(Key::Char(c));
@@ -114,7 +104,7 @@ fn handle_input(ctx: &mut SystemContext) {
     }
     match *state.get() {
         Screen::Title => {
-            if ok || mouse.clicked {
+            if ok || clicked {
                 *run = Run::new(ui.seed.unwrap_or_else(clock_seed));
                 *ctl = Controls::default();
                 view.snap = true;
@@ -126,7 +116,7 @@ fn handle_input(ctx: &mut SystemContext) {
             }
         }
         Screen::Help => {
-            if esc || ok || hit('h') || mouse.clicked {
+            if esc || ok || hit('h') || clicked {
                 state.set(Screen::Title);
             }
         }
@@ -142,11 +132,11 @@ fn handle_input(ctx: &mut SystemContext) {
             ctl.left = down('a');
             ctl.right = down('d');
             ctl.up = down('w') || down(' ');
-            ctl.fire = mouse.left || down('j');
-            ctl.spray = mouse.right || down('k');
+            ctl.fire = mouse.pressed(MouseButton::Left) || down('j');
+            ctl.spray = mouse.pressed(MouseButton::Right) || down('k');
             ctl.suck = down('f');
             ctl.interact |= hit('e');
-            ctl.cycle += mouse.wheel + i32::from(hit('q'));
+            ctl.cycle += mouse.scroll().y + i32::from(hit('q'));
             for (i, c) in ['1', '2', '3', '4'].into_iter().enumerate() {
                 if hit(c) {
                     ctl.select = Some(i);
@@ -163,19 +153,18 @@ fn handle_input(ctx: &mut SystemContext) {
                 ui.angle += turn * 0.25;
                 ui.keyboard_aim = true;
             }
-            if (mouse.col, mouse.row) != ui.mouse_seen || mouse.clicked {
-                ui.mouse_seen = (mouse.col, mouse.row);
+            if mouse.just_moved() || clicked {
                 ui.keyboard_aim = false;
             }
             ctl.aim = if ui.keyboard_aim {
                 (cx + ui.angle.cos() * 26.0, cy + ui.angle.sin() * 26.0)
             } else {
-                (view.cam.0 + mouse.col as f32 + 0.5, view.cam.1 + mouse.row as f32 * 2.0 + 1.0)
+                (view.cam.0 + at.x as f32 + 0.5, view.cam.1 + at.y as f32 * 2.0 + 1.0)
             };
             view::aim_camera(view, grid, (cx, cy), ctl.aim);
             if !ui.keyboard_aim {
                 // The camera just moved; keep the crosshair glued to the pointer.
-                ctl.aim = (view.cam.0 + mouse.col as f32 + 0.5, view.cam.1 + mouse.row as f32 * 2.0 + 1.0);
+                ctl.aim = (view.cam.0 + at.x as f32 + 0.5, view.cam.1 + at.y as f32 * 2.0 + 1.0);
             }
         }
         Screen::Map => {
@@ -223,9 +212,9 @@ fn handle_input(ctx: &mut SystemContext) {
             for rr in 0..rows {
                 for cc in 0..len(rr) {
                     let (x, y) = slot_pos(i32::from(size.width), rows - 1, rr, cc);
-                    if mouse.row == y && (x..x + 3).contains(&mouse.col) && (mouse.clicked || mouse.moved) {
+                    if at.y == y && (x..x + 3).contains(&at.x) && (clicked || mouse.just_moved()) {
                         (r, c) = (rr, cc);
-                        act |= mouse.clicked;
+                        act |= clicked;
                     }
                 }
             }

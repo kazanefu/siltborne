@@ -1,0 +1,836 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Generating levels - Building SILTBORNE</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="A falling-matter action game for the terminal, built with Clione">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-2459343d.css">
+        <link rel="stylesheet" href="css/chrome-ae938929.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-e517239e.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-2fea54f4.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Building SILTBORNE</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="9-generating-levels"><a class="header" href="#9-generating-levels">9. Generating levels</a></h1>
+<p>Four depths, the workshops, and the boss arena.</p>
+<!-- file: src/level.rs new -->
+<p><strong><code>src/level.rs</code></strong> — new file</p>
+<pre><code class="language-rust ignore">//! Procedural generation of the depths, the workshops between them, and the arena.
+
+use crate::{
+    actors::{Breed, Item, Loot, Refit},
+    grid::Grid,
+    gun::{Cart, Nozzle},
+    mat::{Kind, Mat},
+    rng::Rng,
+};
+
+pub const DEPTHS: usize = 4;
+pub const ZONE_NAMES: [&amp;str; 5] = ["沈泥坑道", "油槽街区", "霜晶洞", "熔鉱底", "炉心"];
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Place {
+    Depth(usize),
+    /// The workshop reached after the given depth.
+    Workshop(usize),
+    Arena,
+}
+
+impl Place {
+    pub fn next(self) -&gt; Place {
+        match self {
+            Place::Depth(d) =&gt; Place::Workshop(d),
+            Place::Workshop(d) if d + 1 &lt; DEPTHS =&gt; Place::Depth(d + 1),
+            _ =&gt; Place::Arena,
+        }
+    }
+    pub fn name(self) -&gt; String {
+        match self {
+            Place::Depth(d) =&gt; format!("第{}層 {}", d + 1, ZONE_NAMES[d]),
+            Place::Workshop(_) =&gt; "整備室".into(),
+            Place::Arena =&gt; format!("最深部 {}", ZONE_NAMES[4]),
+        }
+    }
+    pub fn tier(self) -&gt; usize {
+        match self {
+            Place::Depth(d) | Place::Workshop(d) =&gt; d,
+            Place::Arena =&gt; DEPTHS,
+        }
+    }
+}</code></pre>
+<p><code>next</code> is the whole progression: depth → workshop → next depth, and <code>Arena</code> at the end.</p>
+<!-- file: src/level.rs add -->
+<p><strong><code>src/level.rs</code></strong> — add</p>
+<pre><code class="language-rust ignore">pub struct Level {
+    pub grid: Grid,
+    pub start: (f32, f32),
+    /// Where the hatch is; used to verify that it can be reached.
+    #[cfg_attr(not(test), expect(dead_code))]
+    pub exit: (f32, f32),
+    pub foes: Vec&lt;(Breed, f32, f32)&gt;,
+    pub items: Vec&lt;Item&gt;,
+}
+
+fn item(loot: Loot, x: f32, y: f32, price: u32) -&gt; Item {
+    Item { loot, x, y, vy: 0.0, price }
+}</code></pre>
+<h2 id="smooth-randomness"><a class="header" href="#smooth-randomness">Smooth randomness</a></h2>
+<p>Caves need random values that are similar next to each other. We put random numbers on a lattice and interpolate.</p>
+<!-- file: src/level.rs add -->
+<p><strong><code>src/level.rs</code></strong> — add</p>
+<pre><code class="language-rust ignore">/// Smooth value noise in `0.0..1.0`.
+struct Noise {
+    seed: u32,
+}
+
+impl Noise {
+    fn lattice(&amp;self, x: i32, y: i32) -&gt; f32 {
+        let mut h = (x as u32).wrapping_mul(0x9E37_79B1) ^ (y as u32).wrapping_mul(0x85EB_CA77) ^ self.seed;
+        h = (h ^ (h &gt;&gt; 15)).wrapping_mul(0x2C1B_3C6D);
+        h = (h ^ (h &gt;&gt; 12)).wrapping_mul(0x297A_2D39);
+        ((h ^ (h &gt;&gt; 15)) &gt;&gt; 8) as f32 / (1u32 &lt;&lt; 24) as f32
+    }
+    fn at(&amp;self, x: f32, y: f32) -&gt; f32 {
+        let (ix, iy) = (x.floor(), y.floor());
+        let s = |t: f32| t * t * (3.0 - 2.0 * t);
+        let (fx, fy) = (s(x - ix), s(y - iy));
+        let (ix, iy) = (ix as i32, iy as i32);
+        let mix = |a: f32, b: f32, t: f32| a + (b - a) * t;
+        mix(
+            mix(self.lattice(ix, iy), self.lattice(ix + 1, iy), fx),
+            mix(self.lattice(ix, iy + 1), self.lattice(ix + 1, iy + 1), fx),
+            fy,
+        )
+    }
+    fn fbm(&amp;self, x: f32, y: f32) -&gt; f32 {
+        self.at(x, y) * 0.55 + self.at(x * 2.1 + 9.0, y * 2.1) * 0.3 + self.at(x * 4.3, y * 4.3 + 5.0) * 0.15
+    }
+}</code></pre>
+<p><code>fbm</code> adds three layers of different size: the shape of the caves plus the roughness of their walls.</p>
+<h2 id="brushes"><a class="header" href="#brushes">Brushes</a></h2>
+<!-- file: src/level.rs add -->
+<p><strong><code>src/level.rs</code></strong> — add</p>
+<pre><code class="language-rust ignore">fn disc(g: &amp;mut Grid, cx: f32, cy: f32, r: f32, mut f: impl FnMut(&amp;mut Grid, i32, i32)) {
+    for y in (cy - r) as i32..=(cy + r) as i32 {
+        for x in (cx - r) as i32..=(cx + r) as i32 {
+            if (x as f32 - cx).powi(2) + (y as f32 - cy).powi(2) &lt;= r * r &amp;&amp; g.get(x, y) != Mat::Bedrock {
+                f(g, x, y);
+            }
+        }
+    }
+}
+
+fn rect(g: &amp;mut Grid, x: i32, y: i32, w: i32, h: i32, m: Mat) {
+    for yy in y..y + h {
+        for xx in x..x + w {
+            g.set(xx, yy, m);
+        }
+    }
+}</code></pre>
+<p><code>disc</code> takes a function, so it can dig, pour, and reopen passages.</p>
+<h2 id="a-route-that-always-exists"><a class="header" href="#a-route-that-always-exists">A route that always exists</a></h2>
+<p>Noise alone does not guarantee a way to the exit. So we send a digger that staggers toward its goal.</p>
+<!-- file: src/level.rs add -->
+<p><strong><code>src/level.rs</code></strong> — add</p>
+<pre><code class="language-rust ignore">fn tunnel(g: &amp;mut Grid, rng: &amp;mut Rng, from: (f32, f32), to: (f32, f32), r: f32) -&gt; Vec&lt;(f32, f32)&gt; {
+    let mut path = Vec::new();
+    let (mut x, mut y) = from;
+    let mut a = (to.1 - y).atan2(to.0 - x);
+    let mut r2 = r;
+    for _ in 0..4000 {
+        let want = (to.1 - y).atan2(to.0 - x);
+        let mut d = want - a;
+        while d &gt; std::f32::consts::PI {
+            d -= std::f32::consts::TAU;
+        }
+        while d &lt; -std::f32::consts::PI {
+            d += std::f32::consts::TAU;
+        }
+        a += d * 0.16 + rng.range(-0.42, 0.42);
+        r2 = (r2 + rng.range(-0.6, 0.6)).clamp(r * 0.75, r * 1.5);
+        x = (x + a.cos() * 2.5).clamp(12.0, g.w as f32 - 13.0);
+        y = (y + a.sin() * 2.5).clamp(12.0, g.h as f32 - 13.0);
+        disc(g, x, y, r2, |g, x, y| g.set(x, y, Mat::Air));
+        path.push((x, y));
+        if (x - to.0).hypot(y - to.1) &lt; 5.0 {
+            break;
+        }
+    }
+    path
+}
+
+fn reopen(g: &amp;mut Grid, route: &amp;[(f32, f32)]) {
+    for (x, y) in route {
+        disc(g, *x, *y, 5.0, |g, x, y| {
+            if g.get(x, y).kind() == Kind::Solid {
+                g.set(x, y, Mat::Air);
+            }
+        });
+    }
+}</code></pre>
+<p><code>d * 0.16</code> is how strongly it turns toward the goal, and <code>±0.42</code> is how much it staggers. More of the first gives straight lines, less gives a maze. It returns its path so that we can dig it again later.</p>
+<h2 id="a-depth"><a class="header" href="#a-depth">A depth</a></h2>
+<!-- file: src/level.rs add -->
+<p><strong><code>src/level.rs</code></strong> — add</p>
+<pre><code class="language-rust ignore">pub fn build(place: Place, seed: u64) -&gt; Level {
+    match place {
+        Place::Depth(d) =&gt; depth(d, seed ^ (d as u64 + 1).wrapping_mul(0xA24B_AED4_963E_E407)),
+        Place::Workshop(d) =&gt; workshop(d, seed ^ (d as u64 + 77).wrapping_mul(0x9FB2_1C65_1E98_DF25)),
+        Place::Arena =&gt; arena(seed ^ 0x5151),
+    }
+}
+
+fn depth(d: usize, seed: u64) -&gt; Level {
+    let (w, h) = (300, 360 + 20 * d as i32);
+    let mut rng = Rng::new(seed);
+    let mut g = Grid::new(w, h, d, seed ^ 0xABCD);
+    let caves = Noise { seed: rng.next() };
+    let veins = Noise { seed: rng.next() };
+    let kinds = Noise { seed: rng.next() };
+    let fill = [
+        [Mat::Sand, Mat::Coal, Mat::Dense, Mat::Moss],
+        [Mat::Dense, Mat::Powder, Mat::Metal, Mat::Coal],
+        [Mat::Ice, Mat::Ice, Mat::Dense, Mat::Sand],
+        [Mat::Dense, Mat::Coal, Mat::Powder, Mat::Metal],
+    ][d];
+    for y in 0..h {
+        for x in 0..w {
+            let edge = x.min(y).min(w - 1 - x).min(h - 1 - y);
+            if edge &lt; 6 + (caves.at(x as f32 * 0.2, y as f32 * 0.2) * 4.0) as i32 {
+                g.set(x, y, Mat::Bedrock);
+                continue;
+            }
+            let (fx, fy) = (x as f32, y as f32);
+            if caves.fbm(fx / 34.0, fy / 22.0) &gt; 0.565 {
+                continue;
+            }
+            let v = veins.fbm(fx / 15.0, fy / 12.0);
+            let m = if v &gt; 0.66 {
+                fill[(kinds.at(fx / 40.0, fy / 40.0) * 3.99) as usize]
+            } else if v &lt; 0.245 {
+                Mat::Glim
+            } else {
+                Mat::Rock
+            };
+            g.set(x, y, m);
+        }
+    }
+    let start = (rng.range(40.0, w as f32 - 40.0), 26.0);
+    let exit = (rng.range(40.0, w as f32 - 40.0), h as f32 - 30.0);</code></pre>
+<p>Three noise maps: <code>caves</code> for open space, <code>veins</code> for where veins are, <code>kinds</code> for what they contain. <code>v &lt; 0.245</code> sets the amount of glim. It started at 0.2, which produced depths where you could not afford anything.</p>
+<p>The rest belongs to the same function. First, the route from start to exit, and side tunnels:</p>
+<!-- file: src/level.rs add -->
+<p><strong><code>src/level.rs</code></strong> — add</p>
+<pre><code class="language-rust ignore">    // A guaranteed route down, plus side tunnels.
+    let mut route = Vec::new();
+    let mut at = start;
+    let legs = 5;
+    for i in 1..=legs {
+        let to = if i == legs {
+            exit
+        } else {
+            (rng.range(30.0, w as f32 - 30.0), start.1 + (exit.1 - start.1) * i as f32 / legs as f32)
+        };
+        route.extend(tunnel(&amp;mut g, &amp;mut rng, at, to, 6.5));
+        let side = (rng.range(24.0, w as f32 - 24.0), to.1 + rng.range(-30.0, 20.0));
+        tunnel(&amp;mut g, &amp;mut rng, to, side, 5.0);
+        at = to;
+    }</code></pre>
+<p>Sealed tanks that spill when broken, never on the route:</p>
+<!-- file: src/level.rs add -->
+<p><strong><code>src/level.rs</code></strong> — add</p>
+<pre><code class="language-rust ignore">    // Sealed tanks that spill when breached.
+    let tanks: &amp;[(Mat, Mat)] = match d {
+        0 =&gt; &amp;[(Mat::Dense, Mat::Water), (Mat::Wood, Mat::Water), (Mat::Dense, Mat::Oil)],
+        1 =&gt; &amp;[(Mat::Metal, Mat::Oil), (Mat::Metal, Mat::Gas), (Mat::Metal, Mat::Oil), (Mat::Metal, Mat::Water)],
+        2 =&gt; &amp;[(Mat::Ice, Mat::Coolant), (Mat::Ice, Mat::Water), (Mat::Dense, Mat::Acid)],
+        _ =&gt; &amp;[(Mat::Dense, Mat::Lava), (Mat::Dense, Mat::Lava), (Mat::Metal, Mat::Acid), (Mat::Metal, Mat::Water)],
+    };
+    for _ in 0..30 {
+        let (shell, liquid) = rng.pick(tanks);
+        let (tw, th) = (rng.int(14, 30), rng.int(9, 18));
+        let (tx, ty) = (rng.int(14, w - 14 - tw), rng.int(60, h - 60 - th));
+        let on_route = route.iter().any(|(x, y)| {
+            *x &gt; tx as f32 - 7.0 &amp;&amp; *x &lt; (tx + tw) as f32 + 7.0 &amp;&amp; *y &gt; ty as f32 - 7.0 &amp;&amp; *y &lt; (ty + th) as f32 + 7.0
+        });
+        if on_route {
+            continue;
+        }
+        rect(&amp;mut g, tx, ty, tw, th, shell);
+        rect(&amp;mut g, tx + 2, ty + 2, tw - 4, th - 4, liquid);
+    }</code></pre>
+<p>Liquids in open space. Where they settle is up to the simulation:</p>
+<!-- file: src/level.rs add -->
+<p><strong><code>src/level.rs</code></strong> — add</p>
+<pre><code class="language-rust ignore">    // Loose pools: drop blobs into open space and let them settle below.
+    let pools: &amp;[Mat] = match d {
+        0 =&gt; &amp;[Mat::Water, Mat::Water, Mat::Sludge, Mat::Oil],
+        1 =&gt; &amp;[Mat::Oil, Mat::Oil, Mat::Water, Mat::Sludge],
+        2 =&gt; &amp;[Mat::Water, Mat::Coolant, Mat::Water, Mat::Acid],
+        _ =&gt; &amp;[Mat::Lava, Mat::Lava, Mat::Oil, Mat::Acid],
+    };
+    let pour = |g: &amp;mut Grid, rng: &amp;mut Rng, m: Mat, r: f32| {
+        for _ in 0..60 {
+            let (x, y) = (rng.int(12, w - 12), rng.int(70, h - 50));
+            if g.get(x, y) == Mat::Air {
+                disc(g, x as f32, y as f32, r, |g, x, y| {
+                    if g.get(x, y) == Mat::Air {
+                        g.set(x, y, m);
+                    }
+                });
+                return;
+            }
+        }
+    };
+    for i in 0..18 {
+        let r = rng.range(5.0, 9.5);
+        pour(&amp;mut g, &amp;mut rng, pools[i % pools.len()], r);
+    }
+    for _ in 0..2 {
+        pour(&amp;mut g, &amp;mut rng, Mat::Verdant, 3.6);
+    }</code></pre>
+<p>Seven rooms with rewards:</p>
+<!-- file: src/level.rs add -->
+<p><strong><code>src/level.rs</code></strong> — add</p>
+<pre><code class="language-rust ignore">    // Ruined rooms with something worth finding.
+    let mut items = Vec::new();
+    for i in 0..7 {
+        let (rw, rh) = (rng.int(26, 38), rng.int(15, 20));
+        let (rx, ry) = (rng.int(14, w - 14 - rw), 58 + (h - 130) * i / 7 + rng.int(0, 16));
+        let wall = if d == 0 { Mat::Wood } else { Mat::Metal };
+        rect(&amp;mut g, rx, ry, rw, rh, wall);
+        rect(&amp;mut g, rx + 2, ry + 2, rw - 4, rh - 4, Mat::Air);
+        // Doorways on both sides, opened into the surroundings.
+        for dx in [-7, rw - 2] {
+            rect(&amp;mut g, rx + dx.max(-6), ry + rh - 13, 9, 11, Mat::Air);
+        }
+        let shelf = rng.int(6, rw - 14);
+        rect(&amp;mut g, rx + shelf, ry + rh / 2, 8, 1, Mat::Wood);
+        let (ix, iy) = ((rx + rw / 2) as f32, (ry + rh - 6) as f32);
+        let loot = match i {
+            0 | 4 =&gt; Loot::Nozzle(Box::new(Nozzle::random(&amp;mut rng, d))),
+            2 =&gt; Loot::Core,
+            _ =&gt; Loot::Chest,
+        };
+        items.push(item(loot, ix, iy, 0));
+        if rng.chance(0.5) {
+            let crate_mat = if d == 1 || d == 3 { Mat::Powder } else { Mat::Coal };
+            rect(&amp;mut g, rx + 4, ry + rh - 6, 4, 4, crate_mat);
+        }
+    }
+    // Rooms may have been built across the route: break through their walls.
+    reopen(&amp;mut g, &amp;route);
+    for _ in 0..4 {
+        for _ in 0..50 {
+            let (x, y) = (rng.int(14, w - 14), rng.int(60, h - 50));
+            if g.box_free(x, y, 6, 6) {
+                items.push(item(Loot::Cart(Cart::random(&amp;mut rng, d)), x as f32, y as f32, 0));
+                break;
+            }
+        }
+    }</code></pre>
+<p>Their walls may block the route, so <code>reopen</code> digs it again.</p>
+<!-- file: src/level.rs add -->
+<p><strong><code>src/level.rs</code></strong> — add</p>
+<pre><code class="language-rust ignore">    // Landing platform and the hatch, both kept clear.
+    // The start floats in an open shaft so that both of its sides lead down.
+    let (sx, sy) = (start.0 as i32, start.1 as i32);
+    rect(&amp;mut g, sx - 18, sy - 9, 37, 30, Mat::Air);
+    rect(&amp;mut g, sx - 9, sy + 7, 19, 2, Mat::Bedrock);
+    let (ex, ey) = (exit.0 as i32, exit.1 as i32);
+    rect(&amp;mut g, ex - 12, ey - 9, 25, 16, Mat::Air);
+    rect(&amp;mut g, ex - 14, ey + 7, 29, 3, Mat::Bedrock);
+
+    for _ in 0..260 {
+        g.step();
+    }
+    // Liquids may have frozen or hardened in the way while settling.
+    reopen(&amp;mut g, &amp;route);</code></pre>
+<p>This is the most important part. We <strong>run the world for 260 steps to let it settle</strong>, and then call <code>reopen</code> once more, because flowing water can touch coolant and freeze in the way. It also means that liquids do not go wild the moment you arrive.</p>
+<p>Enemies come last:</p>
+<!-- file: src/level.rs add -->
+<p><strong><code>src/level.rs</code></strong> — add</p>
+<pre><code class="language-rust ignore">    let table: &amp;[Breed] = match d {
+        0 =&gt; &amp;[Breed::Crab, Breed::Crab, Breed::Moth, Breed::Stalk],
+        1 =&gt; &amp;[Breed::Crab, Breed::Moth, Breed::Drone, Breed::Keg, Breed::Drone],
+        2 =&gt; &amp;[Breed::Wisp, Breed::Jelly, Breed::Borer, Breed::Wisp, Breed::Crab],
+        _ =&gt; &amp;[Breed::Slug, Breed::Drone, Breed::Keg, Breed::Borer, Breed::Slug, Breed::Jelly],
+    };
+    let mut foes = Vec::new();
+    let want = 24 + 5 * d;
+    for _ in 0..6000 {
+        if foes.len() &gt;= want {
+            break;
+        }
+        let b = rng.pick(table);
+        let i = b.info();
+        let (x, mut y) = (rng.int(12, w - 20), rng.int(50, h - 24));
+        if !g.box_free(x, y, i.w, i.h) || (x as f32 - start.0).hypot(y as f32 - start.1) &lt; 60.0 {
+            continue;
+        }
+        if !i.flies {
+            while g.box_free(x, y + 1, i.w, i.h) {
+                y += 1;
+            }
+        }
+        let bad = (0..i.h).any(|dy| g.get(x + 2, y + dy).kind() == Kind::Liquid);
+        if !bad {
+            foes.push((b, x as f32, y as f32));
+        }
+    }
+    items.push(item(Loot::Hatch, exit.0, exit.1 + 1.0, 0));
+    Level { grid: g, start: (start.0 - 2.0, start.1 - 1.0), exit, foes, items }
+}</code></pre>
+<p>None within 60 pixels of the start, walkers are lowered to the floor, and nobody is placed in a liquid.</p>
+<h2 id="the-workshop-and-the-arena"><a class="header" href="#the-workshop-and-the-arena">The workshop and the arena</a></h2>
+<!-- file: src/level.rs add -->
+<p><strong><code>src/level.rs</code></strong> — add</p>
+<pre><code class="language-rust ignore">fn workshop(d: usize, seed: u64) -&gt; Level {
+    let (w, h) = (190, 70);
+    let mut rng = Rng::new(seed);
+    let mut g = Grid::new(w, h, d, seed);
+    rect(&amp;mut g, 0, 0, w, h, Mat::Bedrock);
+    rect(&amp;mut g, 10, 20, w - 20, 36, Mat::Air);
+    rect(&amp;mut g, 10, 56, w - 20, 2, Mat::Metal);
+    // A small healing basin and some greenery.
+    rect(&amp;mut g, 26, 56, 14, 4, Mat::Verdant);
+    for x in (12..w - 12).step_by(3) {
+        let len = rng.int(1, 6);
+        rect(&amp;mut g, x, 20, 2, len, Mat::Moss);
+    }
+    let y = 50.0;
+    let mut items = vec![item(Loot::Repair, 50.0, y, 0)];
+    let mut refits = Refit::ALL.to_vec();
+    for i in 0..3 {
+        let k = rng.int(0, refits.len() as i32) as usize;
+        items.push(item(Loot::Refit(refits.swap_remove(k)), 68.0 + 12.0 * i as f32, y, 0));
+    }
+    let tier = (d + 1).min(DEPTHS - 1);
+    for i in 0..4 {
+        let c = Cart::random(&amp;mut rng, tier);
+        items.push(item(Loot::Cart(c), 108.0 + 11.0 * i as f32, y, c.info().price));
+    }
+    let n = Nozzle::random(&amp;mut rng, tier);
+    items.push(item(Loot::Nozzle(Box::new(n)), 154.0, y, 180 + 70 * d as u32));
+    items.push(item(Loot::Hatch, 171.0, y, 0));
+    Level { grid: g, start: (16.0, 46.0), exit: (171.0, y), foes: vec![], items }
+}</code></pre>
+<p>Three refits are offered and you choose one. <code>swap_remove</code> makes sure they differ.</p>
+<!-- file: src/level.rs add -->
+<p><strong><code>src/level.rs</code></strong> — add</p>
+<pre><code class="language-rust ignore">fn arena(seed: u64) -&gt; Level {
+    let (w, h) = (230, 120);
+    let mut g = Grid::new(w, h, 4, seed);
+    rect(&amp;mut g, 0, 0, w, h, Mat::Bedrock);
+    rect(&amp;mut g, 10, 14, w - 20, 84, Mat::Air);
+    // Lava trenches in the floor.
+    for x in [34, 96, 158] {
+        rect(&amp;mut g, x, 98, 36, 9, Mat::Lava);
+    }
+    // Perches.
+    for (x, y, l) in [(26, 78, 26), (100, 74, 30), (176, 78, 26), (62, 56, 24), (142, 56, 24)] {
+        rect(&amp;mut g, x, y, l, 2, Mat::Metal);
+    }
+    // Cisterns below the ceiling: breach them to douse the boss.
+    for x in [46, 100, 154] {
+        rect(&amp;mut g, x, 14, 32, 16, Mat::Rock);
+        rect(&amp;mut g, x + 2, 14, 28, 14, Mat::Water);
+    }
+    rect(&amp;mut g, 12, 92, 8, 6, Mat::Verdant);
+    rect(&amp;mut g, 20, 92, 1, 6, Mat::Metal);
+    Level {
+        grid: g,
+        start: (26.0, 68.0),
+        exit: (115.0, 60.0),
+        foes: vec![(Breed::Boiler, 150.0, 48.0)],
+        items: vec![],
+    }
+}</code></pre>
+<p>The tanks at the ceiling are tools: shoot them, and water rains on the boss. The verdant fluid at the lower left heals you.</p>
+<h2 id="proving-that-it-can-be-finished"><a class="header" href="#proving-that-it-can-be-finished">Proving that it can be finished</a></h2>
+<!-- file: src/level.rs add -->
+<p><strong><code>src/level.rs</code></strong> — add</p>
+<pre><code class="language-rust ignore">#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::VecDeque;
+
+    #[test]
+    fn every_depth_has_an_open_route() {
+        for seed in 0..12 {
+            for d in 0..DEPTHS {
+                let l = build(Place::Depth(d), seed);
+                let glim = l.grid.count(Mat::Glim);
+                assert!((300..6000).contains(&amp;glim), "seed {seed} depth {d}: {glim} glim");
+                if seed &lt; 3 {
+                    eprintln!("seed {seed} depth {d}: {glim} glim, {} foes", l.foes.len());
+                }
+                assert!(l.foes.len() &gt;= 15, "seed {seed} depth {d}: {} foes", l.foes.len());
+                // The diver-sized body must reach the hatch; loose powder can be dug or pushed.
+                let g = &amp;l.grid;
+                let free = |x: i32, y: i32| (y..y + 6).all(|yy| (x..x + 5).all(|xx| g.get(xx, yy).kind() != Kind::Solid));
+                let (sx, sy) = (l.start.0 as i32, l.start.1 as i32);
+                assert!(free(sx, sy));
+                let mut seen = vec![false; (g.w * g.h) as usize];
+                let mut q = VecDeque::from([(sx, sy)]);
+                let mut ok = false;
+                while let Some((x, y)) = q.pop_front() {
+                    if (x as f32 - l.exit.0).abs() &lt; 8.0 &amp;&amp; (y as f32 - l.exit.1).abs() &lt; 8.0 {
+                        ok = true;
+                        break;
+                    }
+                    for (dx, dy) in [(1, 0), (-1, 0), (0, 1), (0, -1)] {
+                        let (nx, ny) = (x + dx, y + dy);
+                        if g.inside(nx, ny) &amp;&amp; free(nx, ny) &amp;&amp; !std::mem::replace(&amp;mut seen[(ny * g.w + nx) as usize], true) {
+                            q.push_back((nx, ny));
+                        }
+                    }
+                }
+                assert!(ok, "seed {seed} depth {d}: hatch unreachable");
+                assert!(g.get(l.exit.0 as i32, l.exit.1 as i32 + 7) == Mat::Bedrock);
+            }
+        }
+    }
+
+    #[test]
+    fn places_lead_to_the_arena() {
+        let mut p = Place::Depth(0);
+        for _ in 0..DEPTHS * 2 {
+            p = p.next();
+        }
+        assert_eq!(p, Place::Arena);
+    }
+}</code></pre>
+<p>For 12 seeds × 4 depths, a breadth-first search moves a 5x6 box, about the size of the hero (5x7), to the exit. Never trust a generator by looking at it. <strong>If one level in a thousand is a dead end, somebody will get it.</strong></p>
+<h2 id="take-a-look"><a class="header" href="#take-a-look">Take a look</a></h2>
+<!-- file: src/main.rs new -->
+<p><strong><code>src/main.rs</code></strong> — new file</p>
+<pre><code class="language-rust ignore">//! Stage 3: flies over the generated levels. Replaced later by the real game.
+
+mod actors;
+mod grid;
+mod gun;
+mod level;
+mod mat;
+mod rng;
+
+use clione::{prelude::*, terminal_size};
+use level::{Level, Place};
+
+struct Tour {
+    place: Place,
+    seed: u64,
+    cam: (i32, i32),
+}
+
+fn main() {
+    let size = terminal_size().expect("run this in a terminal");
+    let mut app = App::new();
+    app.add_plugins(DefaultPlugin { output_frame_size: size })
+        .insert_resource(InputSettings::game())
+        .insert_resource(level::build(Place::Depth(0), 1))
+        .insert_resource(Tour { place: Place::Depth(0), seed: 1, cam: (0, 0) })
+        .add_systems(ScheduleStage::Update, fly);
+    app.add_systems_in_set(ScheduleStage::RenderPrepare, RenderSpritesSet, draw).expect("draw system");
+    app.run();
+}
+
+fn fly(ctx: &amp;mut SystemContext) {
+    let keys = ctx.resource::&lt;KeyboardInput&gt;().unwrap();
+    let tour = ctx.resource_mut::&lt;Tour&gt;().unwrap();
+    let level = ctx.resource_mut::&lt;Level&gt;().unwrap();
+    if keys.quit_requested() || keys.just_pressed(Key::Escape) {
+        ctx.resource_mut::&lt;AppExit&gt;().unwrap().request();
+    }
+    let axis = |minus: Key, plus: Key| i32::from(keys.pressed(plus)) - i32::from(keys.pressed(minus));
+    tour.cam.0 = (tour.cam.0 + 3 * axis(Key::Left, Key::Right)).clamp(0, level.grid.w - 1);
+    tour.cam.1 = (tour.cam.1 + 3 * axis(Key::Up, Key::Down)).clamp(0, level.grid.h - 1);
+    let next = if keys.just_pressed(Key::Enter) {
+        // Past the arena, the tour starts over.
+        if tour.place == Place::Arena { Place::Depth(0) } else { tour.place.next() }
+    } else if keys.just_pressed(Key::Char('r')) {
+        tour.seed += 1;
+        tour.place
+    } else {
+        return;
+    };
+    tour.place = next;
+    tour.cam = (0, 0);
+    *level = level::build(next, tour.seed);
+}
+
+fn draw(ctx: &amp;mut SystemContext) {
+    let tour = ctx.resource::&lt;Tour&gt;().unwrap();
+    let level = ctx.resource::&lt;Level&gt;().unwrap();
+    let out = ctx.resource_mut::&lt;OutputFrame&gt;().unwrap();
+    let size = out.frame.size();
+    let color = |x: i32, y: i32| {
+        let (x, y) = (x + tour.cam.0, y + tour.cam.1);
+        let near = |px: f32, py: f32| (px as i32 - x).abs() &lt; 3 &amp;&amp; (py as i32 - y).abs() &lt; 3;
+        let [r, g, b] = if level.foes.iter().any(|(_, fx, fy)| near(*fx, *fy)) {
+            [255, 60, 60]
+        } else if level.items.iter().any(|i| near(i.x, i.y)) {
+            [90, 255, 220]
+        } else {
+            level.grid.color(x, y).unwrap_or([14, 15, 22])
+        };
+        Color::rgb(r, g, b)
+    };
+    for y in 0..i32::from(size.height) {
+        for x in 0..i32::from(size.width) {
+            let cell = Cell { glyph: Some('▀'), foreground: color(x, y * 2), background: color(x, y * 2 + 1) };
+            out.frame.set(Vec2i::new(x, y), cell);
+        }
+    }
+    let label = format!(" {} / seed {} ", tour.place.name(), tour.seed);
+    let mut x = 1;
+    for c in label.chars() {
+        out.frame.set(Vec2i::new(x, 0), Cell { glyph: Some(c), foreground: Color::rgb(255, 206, 66), background: Color::rgb(15, 17, 25) });
+        // The next cell of a double-width character must stay empty.
+        if clione::char_width(c) == 2 {
+            out.frame.set(Vec2i::new(x + 1, 0), Cell { glyph: Some(Cell::WIDE_TAIL), foreground: Color::Default, background: Color::rgb(15, 17, 25) });
+        }
+        x += i32::from(clione::char_width(c));
+    }
+}</code></pre>
+<p><strong>Checkpoint</strong></p>
+<!-- run: cargo test -->
+<pre><code class="language-console">cargo test
+</code></pre>
+<p>There are 13 tests now. Then use <code>cargo run</code> to fly around.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Input</th><th>Action</th></tr>
+</thead>
+<tbody>
+<tr><td>Arrow keys</td><td>Move</td></tr>
+<tr><td><code>Enter</code></td><td>Next place</td></tr>
+<tr><td><code>R</code></td><td>Another seed</td></tr>
+<tr><td><code>Esc</code></td><td>Quit</td></tr>
+</tbody>
+</table>
+</div>
+<p>Red spots are enemies, and cyan spots are items.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="08-actors.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="10-simulation.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="08-actors.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="10-simulation.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-c2a407aa.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-a0b12cfe.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="language-9907bb63.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

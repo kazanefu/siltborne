@@ -1,0 +1,13 @@
+[book]
+title = "Building SILTBORNE"
+description = "A falling-matter action game for the terminal, built with Clione"
+language = "en"
+
+[build]
+build-dir = "../../docs/en"
+
+[output.html]
+additional-js = ["language.js"]
+
+[output.html.playground]
+runnable = false

@@ -10,38 +10,28 @@ mod sfx;
 mod sim;
 #[cfg(test)]
 mod tests;
-mod term;
 mod ui;
 mod view;
 
-use clione::{DefaultRenderPlugin, clione_core::CorePlugins, prelude::*};
-use std::{
-    panic::{AssertUnwindSafe, catch_unwind},
-    process::ExitCode,
-    sync::{Arc, Mutex},
-    time::{Duration, Instant},
-};
+use clione::{DefaultRenderPlugin, clione_core::CorePlugins, prelude::*, terminal_size};
+use std::{process::ExitCode, time::Duration};
 
 /// Everything except the terminal and the audio device.
 fn build_game(size: Size, seed: Option<u64>) -> App {
+    let mut clock = FixedTime::new(Duration::from_micros(16_667));
+    // A slow computer slows the game down instead of blocking it.
+    clock.set_max_steps(Some(4));
+    let max = ui::MAX_FRAME;
     let mut app = App::new();
     app.add_plugins(CorePlugins)
-        .add_plugins(DefaultRenderPlugin { output_frame_size: ui::frame_size(size) })
+        .add_plugins(DefaultRenderPlugin { output_frame_size: Size::new(size.width.min(max.width), size.height.min(max.height)) })
+        .add_plugins(FrameResizePlugin { max_size: max })
         .add_plugins(InputPlugin)
-        .insert_resource(FixedTime::new(Duration::from_micros(16_667)));
+        .insert_resource(InputSettings::game())
+        .insert_resource(clock);
     sim::install(&mut app);
     ui::install(&mut app, seed);
     app
-}
-
-struct Limiter(Instant);
-
-fn limit_frame_rate(ctx: &mut SystemContext) {
-    let l = ctx.resource_mut::<Limiter>().unwrap();
-    if let Some(rest) = Duration::from_micros(16_600).checked_sub(l.0.elapsed()) {
-        std::thread::sleep(rest);
-    }
-    l.0 = Instant::now();
 }
 
 fn main() -> ExitCode {
@@ -64,35 +54,19 @@ fn main() -> ExitCode {
             }
         }
     }
-    let (w, h) = match crossterm::terminal::size() {
+    let size = match terminal_size() {
         Ok(s) => s,
         Err(e) => {
             eprintln!("ターミナルの大きさを取得できません: {e}");
             return ExitCode::FAILURE;
         }
     };
-
-    // Panic messages would vanish with the alternate screen, so show them afterwards.
-    let report = Arc::new(Mutex::new(String::new()));
-    let sink = report.clone();
-    std::panic::set_hook(Box::new(move |info| {
-        if let Ok(mut s) = sink.lock() {
-            s.push_str(&format!("{info}\n"));
-        }
-    }));
-    let result = catch_unwind(AssertUnwindSafe(|| {
-        let mut app = build_game(Size::new(w, h), seed);
-        app.add_plugins(sfx::SfxPlugin)
-            .add_plugins(term::TermInputPlugin)
-            .add_plugins(term::TermRenderPlugin)
-            .insert_resource(Limiter(Instant::now()))
-            .add_systems(ScheduleStage::Render, limit_frame_rate);
-        app.world_mut().resource_mut::<ui::Ui>().unwrap().muted = mute;
-        app.run();
-    }));
-    if result.is_err() {
-        eprintln!("内部エラーで終了しました:\n{}", report.lock().map(|s| s.clone()).unwrap_or_default());
-        return ExitCode::FAILURE;
-    }
+    let mut app = build_game(size, seed);
+    app.add_plugins(sfx::SfxPlugin)
+        .add_plugins(TerminalInputPlugin)
+        .add_plugins(TerminalRenderPlugin)
+        .insert_resource(FrameRateLimit::fps(60.0));
+    app.world_mut().resource_mut::<ui::Ui>().unwrap().muted = mute;
+    app.run();
     ExitCode::SUCCESS
 }

@@ -1,0 +1,13 @@
+[book]
+title = "SILTBORNE の作り方"
+description = "Clione で作る、落ちる砂のターミナルアクションゲーム"
+language = "ja"
+
+[build]
+build-dir = "../../docs/ja"
+
+[output.html]
+additional-js = ["language.js"]
+
+[output.html.playground]
+runnable = false

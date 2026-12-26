@@ -95,16 +95,35 @@ impl Run {
         spark.delay = 7;
         spark.reload = 16;
         Self {
-            seed, place: Place::Depth(0), load: Some(Place::Depth(0)), glim: 0,
-            nozzles: vec![spark, drill], active: 0, bag, refits: vec![], tank: Some((Mat::Water, 250)),
-            fuel: 100.0, kills: 0, score: 0, steps: 0, notes: vec![], killer: "事故", shake: 0.0, ending: 0, boss: None,
+            seed,
+            place: Place::Depth(0),
+            load: Some(Place::Depth(0)),
+            glim: 0,
+            nozzles: vec![spark, drill],
+            active: 0,
+            bag,
+            refits: vec![],
+            tank: Some((Mat::Water, 250)),
+            fuel: 100.0,
+            kills: 0,
+            score: 0,
+            steps: 0,
+            notes: vec![],
+            killer: "事故",
+            shake: 0.0,
+            ending: 0,
+            boss: None,
         }
     }
     pub fn has(&self, r: Refit) -> bool {
         self.refits.contains(&r)
     }
     pub fn fuel_max(&self) -> f32 {
-        if self.has(Refit::FuelTank) { 200.0 } else { 100.0 }
+        if self.has(Refit::FuelTank) {
+            200.0
+        } else {
+            100.0
+        }
     }
     pub fn note(&mut self, s: impl Into<String>) {
         self.notes.push((s.into(), 240));
@@ -133,12 +152,30 @@ impl Fx {
             let a = rng.range(0.0, std::f32::consts::TAU);
             let v = rng.range(0.2, 1.0) * speed;
             self.push(Spark {
-                x, y, vx: a.cos() * v, vy: a.sin() * v, life: rng.int(8, 26), age: 0, color, mat: None, from_player: false,
+                x,
+                y,
+                vx: a.cos() * v,
+                vy: a.sin() * v,
+                life: rng.int(8, 26),
+                age: 0,
+                color,
+                mat: None,
+                from_player: false,
             });
         }
     }
     pub fn fling(&mut self, x: f32, y: f32, vx: f32, vy: f32, m: Mat, from_player: bool) {
-        self.push(Spark { x, y, vx, vy, life: 240, age: 0, color: m.info().color, mat: Some(m), from_player });
+        self.push(Spark {
+            x,
+            y,
+            vx,
+            vy,
+            life: 240,
+            age: 0,
+            color: m.info().color,
+            mat: Some(m),
+            from_player,
+        });
     }
     fn push(&mut self, s: Spark) {
         if self.sparks.len() < 2500 {
@@ -149,17 +186,12 @@ impl Fx {
 
 /// Systems on this list run in `FixedUpdate`, in this order.
 pub fn install(app: &mut App) {
-    app.insert_resource(Grid::new(64, 64, 1))
+    app.insert_resource(Grid::new(64, 64, 0, 1))
         .insert_resource(Run::new(1))
         .insert_resource(Fx::default())
         .insert_resource(Controls::default())
-        .insert_resource(StepBudget(0))
         .init_state(Screen::Title);
-    app.add_systems(ScheduleStage::PreInput, |ctx: &mut SystemContext| {
-        ctx.resource_mut::<StepBudget>().unwrap().0 = 0;
-    });
-    app.add_systems(ScheduleStage::FixedUpdate, count_step)
-        .add_systems(ScheduleStage::FixedUpdate, load_level)
+    app.add_systems(ScheduleStage::FixedUpdate, load_level)
         .add_systems(ScheduleStage::FixedUpdate, drive_player)
         .add_systems(ScheduleStage::FixedUpdate, drive_foes)
         .add_systems(ScheduleStage::FixedUpdate, fly_projectiles)
@@ -171,28 +203,26 @@ pub fn install(app: &mut App) {
         .add_systems(ScheduleStage::FixedUpdate, step_grid);
 }
 
-/// Fixed steps already run in this tick. Clione has no upper bound, so slow frames
-/// drop steps here instead of spiralling.
-pub struct StepBudget(u32);
-const MAX_STEPS: u32 = 4;
-
-fn count_step(ctx: &mut SystemContext) {
-    ctx.resource_mut::<StepBudget>().unwrap().0 += 1;
-}
-
 fn running(ctx: &mut SystemContext) -> bool {
     *ctx.resource::<State<Screen>>().unwrap().get() == Screen::Play
-        && ctx.resource::<StepBudget>().unwrap().0 <= MAX_STEPS
 }
 
 fn load_level(world: &mut World) {
-    let Some(place) = world.resource_mut::<Run>().unwrap().load.take() else { return };
-    for e in world.entities_with::<Proj>().into_iter().chain(world.entities_with::<Item>()) {
+    let Some(place) = world.resource_mut::<Run>().unwrap().load.take() else {
+        return;
+    };
+    for e in world
+        .entities_with::<Proj>()
+        .into_iter()
+        .chain(world.entities_with::<Item>())
+    {
         world.despawn(e);
     }
     let mut hero = None;
     for e in world.entities_with::<Creature>() {
-        if world.get::<Creature>(e).unwrap().is_player() && world.resource::<Run>().unwrap().steps > 0 {
+        if world.get::<Creature>(e).unwrap().is_player()
+            && world.resource::<Run>().unwrap().steps > 0
+        {
             hero = Some(e);
         } else {
             world.despawn(e);
@@ -250,7 +280,9 @@ fn drive_player(ctx: &mut SystemContext) {
     let ctl = ctx.resource_mut::<Controls>().unwrap();
     let mut creatures = ctx.query_mut::<&mut Creature>();
     let mut items = ctx.query_mut::<&mut Item>();
-    let Some((_, c)) = creatures.iter_mut().find(|(_, c)| c.is_player()) else { return };
+    let Some((_, c)) = creatures.iter_mut().find(|(_, c)| c.is_player()) else {
+        return;
+    };
     if run.ending < 0 {
         return;
     }
@@ -281,8 +313,15 @@ fn drive_player(ctx: &mut SystemContext) {
         }
         let r = &mut grid.rng;
         fx.sparks.push(Spark {
-            x: c.x + 2.0 + r.range(-1.0, 1.5), y: c.y + 7.0, vx: c.vx * 0.3 + r.range(-0.25, 0.25), vy: r.range(0.5, 1.2),
-            life: r.int(5, 13), age: 0, color: [130, 220, 255], mat: None, from_player: true,
+            x: c.x + 2.0 + r.range(-1.0, 1.5),
+            y: c.y + 7.0,
+            vx: c.vx * 0.3 + r.range(-0.25, 0.25),
+            vy: r.range(0.5, 1.2),
+            life: r.int(5, 13),
+            age: 0,
+            color: [130, 220, 255],
+            mat: None,
+            from_player: true,
         });
     } else if c.grounded {
         run.fuel = (run.fuel + 3.2).min(max);
@@ -335,12 +374,21 @@ fn drive_player(ctx: &mut SystemContext) {
                 grid.set(tx + dx, ty + dy, Mat::Air);
             }
         }
-    } else if ctl.spray && let Some((m, n)) = run.tank {
+    } else if ctl.spray
+        && let Some((m, n)) = run.tank
+    {
         let k = n.min(3);
         for _ in 0..k {
             let v = grid.rng.range(1.7, 2.3);
             let s = grid.rng.range(-0.12, 0.12);
-            fx.fling(cx + ux * 5.0, cy + uy * 5.0, ux * v - uy * s, uy * v + ux * s, m, true);
+            fx.fling(
+                cx + ux * 5.0,
+                cy + uy * 5.0,
+                ux * v - uy * s,
+                uy * v + ux * s,
+                m,
+                true,
+            );
         }
         run.tank = (n > k).then_some((m, n - k));
         if run.steps.is_multiple_of(6) && k > 0 {
@@ -372,10 +420,21 @@ fn drive_player(ctx: &mut SystemContext) {
             Fired::Shots(shots) => {
                 let many = shots.len();
                 let heavy = shots.iter().any(|s| s.cart.info().cost > 12.0);
-                let jet = shots.iter().all(|s| s.cart.jet().is_some() || s.cart == Cart::Flame);
-                fx.cues.push(if jet { Cue::Spray } else if heavy { Cue::Heavy } else { Cue::Shot });
+                let jet = shots
+                    .iter()
+                    .all(|s| s.cart.jet().is_some() || s.cart == Cart::Flame);
+                fx.cues.push(if jet {
+                    Cue::Spray
+                } else if heavy {
+                    Cue::Heavy
+                } else {
+                    Cue::Shot
+                });
                 // Start at the muzzle unless it pokes into a wall.
-                let k = (0..=5).rev().map(|k| k as f32).find(|k| !grid.blocks((cx + ux * k) as i32, (cy + uy * k) as i32));
+                let k = (0..=5)
+                    .rev()
+                    .map(|k| k as f32)
+                    .find(|k| !grid.blocks((cx + ux * k) as i32, (cy + uy * k) as i32));
                 let k = k.unwrap_or(0.0);
                 for (i, s) in shots.into_iter().enumerate() {
                     let fan = (i as f32 - (many as f32 - 1.0) / 2.0) * 0.1;
@@ -391,7 +450,8 @@ fn drive_player(ctx: &mut SystemContext) {
     if !use_it {
         return;
     }
-    let near = items.iter_mut()
+    let near = items
+        .iter_mut()
         .map(|(e, i)| ((i.x - cx).hypot(i.y - cy), e))
         .filter(|(d, _)| *d < 11.0)
         .min_by(|a, b| a.0.total_cmp(&b.0));
@@ -425,7 +485,16 @@ fn drive_player(ctx: &mut SystemContext) {
                     let old = std::mem::replace(&mut run.nozzles[run.active], (**n).clone());
                     run.note(format!("{} と交換した", old.name));
                     let left = ctx.spawn();
-                    ctx.commands().insert(left, Item { loot: Loot::Nozzle(Box::new(old)), x: item.x, y: item.y, vy: 0.0, price: 0 });
+                    ctx.commands().insert(
+                        left,
+                        Item {
+                            loot: Loot::Nozzle(Box::new(old)),
+                            x: item.x,
+                            y: item.y,
+                            vy: 0.0,
+                            price: 0,
+                        },
+                    );
                 }
                 true
             }
@@ -447,7 +516,16 @@ fn drive_player(ctx: &mut SystemContext) {
                 for i in 0..2 {
                     let k = Cart::random(&mut grid.rng, run.place.tier() + 1);
                     let left = ctx.spawn();
-                    ctx.commands().insert(left, Item { loot: Loot::Cart(k), x: item.x - 4.0 + 8.0 * i as f32, y: item.y - 2.0, vy: -0.8, price: 0 });
+                    ctx.commands().insert(
+                        left,
+                        Item {
+                            loot: Loot::Cart(k),
+                            x: item.x - 4.0 + 8.0 * i as f32,
+                            y: item.y - 2.0,
+                            vy: -0.8,
+                            price: 0,
+                        },
+                    );
                 }
                 true
             }
@@ -519,10 +597,24 @@ fn launch(ctx: &mut SystemContext, grid: &mut Grid, fx: &mut Fx, s: Shot, x: f32
     };
     let v = v * s.mods.speed;
     let p = Proj {
-        x, y, vx: a.cos() * v, vy: a.sin() * v, life, age: 0,
-        dmg: dmg * s.mods.dmg, bounce: bounce + s.mods.bounce,
-        dig: if s.cart == Cart::Drill { 16 } else if s.mods.bore { 14 } else { 0 },
-        dead: false, rest: 0, ammo: Ammo::Player(s),
+        x,
+        y,
+        vx: a.cos() * v,
+        vy: a.sin() * v,
+        life,
+        age: 0,
+        dmg: dmg * s.mods.dmg,
+        bounce: bounce + s.mods.bounce,
+        dig: if s.cart == Cart::Drill {
+            16
+        } else if s.mods.bore {
+            14
+        } else {
+            0
+        },
+        dead: false,
+        rest: 0,
+        ammo: Ammo::Player(s),
     };
     let e = ctx.spawn();
     ctx.commands().insert(e, p);
@@ -536,7 +628,13 @@ fn drive_foes(ctx: &mut SystemContext) {
     let run = ctx.resource_mut::<Run>().unwrap();
     let fx = ctx.resource_mut::<Fx>().unwrap();
     let mut creatures = ctx.query_mut::<&mut Creature>();
-    let Some((px, py)) = creatures.iter_mut().find(|(_, c)| c.is_player()).map(|(_, c)| c.center()) else { return };
+    let Some((px, py)) = creatures
+        .iter_mut()
+        .find(|(_, c)| c.is_player())
+        .map(|(_, c)| c.center())
+    else {
+        return;
+    };
     let mut shots: Vec<(Ammo, f32, f32, f32, f32, f32)> = Vec::new();
     let mut touch: Vec<(f32, &'static str, f32)> = Vec::new();
     let mut brood = Vec::new();
@@ -560,14 +658,25 @@ fn drive_foes(ctx: &mut SystemContext) {
         let (ux, uy) = (dx / dist, dy / dist);
         let sp = info.speed;
         c.face = if dx < 0.0 { -1.0 } else { 1.0 };
-        let mut fire_at = |a: Ammo, v: f32, dmg: f32, lift: f32| shots.push((a, cx + ux * 5.0, cy + uy * 4.0, ux * v, uy * v - lift, dmg));
+        let mut fire_at = |a: Ammo, v: f32, dmg: f32, lift: f32| {
+            shots.push((a, cx + ux * 5.0, cy + uy * 4.0, ux * v, uy * v - lift, dmg))
+        };
         match c.breed {
             Breed::Diver => {}
             Breed::Crab | Breed::Keg => {
                 let hunt = c.alert && dist < 110.0;
-                let want = if hunt { ux.signum() * sp } else { ((c.t / 130 % 3) - 1) as f32 * sp * 0.5 };
+                let want = if hunt {
+                    ux.signum() * sp
+                } else {
+                    ((c.t / 130 % 3) - 1) as f32 * sp * 0.5
+                };
                 c.vx += (want - c.vx) * 0.12;
-                if c.grounded && hunt && ((c.vx.abs() < 0.05 && want != 0.0) || (dist < 34.0 && c.t % 70 == 0) || (dy < -14.0 && c.t % 90 == 0)) {
+                if c.grounded
+                    && hunt
+                    && ((c.vx.abs() < 0.05 && want != 0.0)
+                        || (dist < 34.0 && c.t % 70 == 0)
+                        || (dy < -14.0 && c.t % 90 == 0))
+                {
                     c.vy = -1.45;
                     c.vx = ux.signum() * sp * 1.7;
                 }
@@ -595,7 +704,11 @@ fn drive_foes(ctx: &mut SystemContext) {
             }
             Breed::Moth => {
                 let w = (c.t as f32 * 0.09).sin() * 0.5;
-                let (tx, ty) = if c.alert { (ux * sp, uy * sp + w) } else { ((c.t as f32 * 0.02).sin() * 0.3, w * 0.5) };
+                let (tx, ty) = if c.alert {
+                    (ux * sp, uy * sp + w)
+                } else {
+                    ((c.t as f32 * 0.02).sin() * 0.3, w * 0.5)
+                };
                 c.vx += (tx - c.vx) * 0.07;
                 c.vy += (ty - c.vy) * 0.07;
             }
@@ -609,12 +722,27 @@ fn drive_foes(ctx: &mut SystemContext) {
                 }
             }
             Breed::Drone => {
-                let k = if !c.alert { 0.0 } else if dist > 48.0 || !sees { sp } else if dist < 34.0 { -sp } else { 0.0 };
+                let k = if !c.alert {
+                    0.0
+                } else if dist > 48.0 || !sees {
+                    sp
+                } else if dist < 34.0 {
+                    -sp
+                } else {
+                    0.0
+                };
                 let bob = (c.t as f32 * 0.05).sin() * 0.25;
                 c.vx += (ux * k - c.vx) * 0.06;
                 c.vy += (uy * k + bob - c.vy) * 0.06;
                 if sees && c.t % 85 == 60 {
-                    fx.puff(&mut grid.rng, cx + ux * 5.0, cy + uy * 3.0, 5, [255, 90, 80], 0.4);
+                    fx.puff(
+                        &mut grid.rng,
+                        cx + ux * 5.0,
+                        cy + uy * 3.0,
+                        5,
+                        [255, 90, 80],
+                        0.4,
+                    );
                 }
                 if sees && matches!(c.t % 85, 80 | 0) {
                     fire_at(Ammo::Rivet, 2.0, 8.0, 0.0);
@@ -622,7 +750,11 @@ fn drive_foes(ctx: &mut SystemContext) {
             }
             Breed::Wisp => {
                 let swirl = (c.t as f32 * 0.03).sin();
-                let k = if c.alert { if dist > 38.0 { sp } else { -sp * 0.4 } } else { 0.0 };
+                let k = if c.alert {
+                    if dist > 38.0 { sp } else { -sp * 0.4 }
+                } else {
+                    0.0
+                };
                 c.vx += (ux * k - uy * swirl * 0.5 - c.vx) * 0.06;
                 c.vy += (uy * k + ux * swirl * 0.5 - c.vy) * 0.06;
                 if sees && c.t % 95 == 0 {
@@ -639,7 +771,11 @@ fn drive_foes(ctx: &mut SystemContext) {
                         for ox in -3i32..=3 {
                             let m = grid.get(x + ox, y + oy);
                             if m.blocks() && m.info().hard <= 20 && ox * ox + oy * oy <= 12 {
-                                let to = if grid.rng.chance(0.06) { Mat::Rubble } else { Mat::Air };
+                                let to = if grid.rng.chance(0.06) {
+                                    Mat::Rubble
+                                } else {
+                                    Mat::Air
+                                };
                                 grid.set(x + ox, y + oy, to);
                             }
                         }
@@ -666,12 +802,18 @@ fn drive_foes(ctx: &mut SystemContext) {
                 }
                 // Hover beside the diver, and dash in now and then.
                 let cycle = c.t % 480;
-                let (tx, ty) = (px + (c.t as f32 * 0.011).sin() * 58.0, (py - 26.0 + (c.t as f32 * 0.03).sin() * 9.0).max(54.0));
+                let (tx, ty) = (
+                    px + (c.t as f32 * 0.011).sin() * 58.0,
+                    (py - 26.0 + (c.t as f32 * 0.03).sin() * 9.0).max(54.0),
+                );
                 let k = sp * (1.0 + rage * 0.7);
                 let (want_x, want_y) = if (380..430).contains(&cycle) {
                     (ux * k * 3.6, uy * k * 2.8)
                 } else {
-                    (((tx - cx) * 0.04).clamp(-k, k), ((ty - cy) * 0.04).clamp(-k, k))
+                    (
+                        ((tx - cx) * 0.04).clamp(-k, k),
+                        ((ty - cy) * 0.04).clamp(-k, k),
+                    )
                 };
                 c.vx += (want_x - c.vx) * 0.05;
                 c.vy += (want_y - c.vy) * 0.05;
@@ -681,9 +823,7 @@ fn drive_foes(ctx: &mut SystemContext) {
                 }
                 // Whatever it ploughs through breaks.
                 if cycle % 4 == 0 {
-                    for e in grid.blast(cx as i32, cy as i32, 13, 48.0, false) {
-                        fx.fling(e.x as f32, e.y as f32, c.vx, -0.6, e.m, false);
-                    }
+                    grid.dig(cx as i32, cy as i32, 13, 48.0, (c.vx, -0.3));
                 }
                 let gap = if c.phase == 2 { 62 } else { 95 };
                 if cycle < 330 && c.t % gap == 0 {
@@ -691,25 +831,51 @@ fn drive_foes(ctx: &mut SystemContext) {
                         0 => {
                             let n = if c.phase == 2 { 16 } else { 11 };
                             for i in 0..n {
-                                let a = (i as f32 + 0.3 * (c.t % 7) as f32) / n as f32 * std::f32::consts::TAU;
-                                shots.push((Ammo::Orb, cx, cy, a.cos() * 1.05, a.sin() * 1.05, 10.0));
+                                let a = (i as f32 + 0.3 * (c.t % 7) as f32) / n as f32
+                                    * std::f32::consts::TAU;
+                                shots.push((
+                                    Ammo::Orb,
+                                    cx,
+                                    cy,
+                                    a.cos() * 1.05,
+                                    a.sin() * 1.05,
+                                    10.0,
+                                ));
                             }
                         }
                         1 => {
                             for i in -2..=2 {
-                                shots.push((Ammo::Spit, cx, cy + 5.0, ux * 1.2 + i as f32 * 0.32, -0.9, 11.0));
+                                shots.push((
+                                    Ammo::Spit,
+                                    cx,
+                                    cy + 5.0,
+                                    ux * 1.2 + i as f32 * 0.32,
+                                    -0.9,
+                                    11.0,
+                                ));
                             }
                         }
                         _ => {
                             for i in -1..=1 {
                                 let a = uy.atan2(ux) + i as f32 * 0.2;
-                                shots.push((Ammo::Rivet, cx, cy, a.cos() * 2.1, a.sin() * 2.1, 11.0));
+                                shots.push((
+                                    Ammo::Rivet,
+                                    cx,
+                                    cy,
+                                    a.cos() * 2.1,
+                                    a.sin() * 2.1,
+                                    11.0,
+                                ));
                             }
                         }
                     }
                 }
                 if c.t % 620 == 300 && head_count < 7 {
-                    let kind = if c.phase == 2 { Breed::Slug } else { Breed::Moth };
+                    let kind = if c.phase == 2 {
+                        Breed::Slug
+                    } else {
+                        Breed::Moth
+                    };
                     brood.push((kind, cx - 12.0, cy + 10.0));
                     brood.push((kind, cx + 8.0, cy + 10.0));
                 }
@@ -743,7 +909,23 @@ fn drive_foes(ctx: &mut SystemContext) {
     }
     for (ammo, x, y, vx, vy, dmg) in shots {
         let e = ctx.spawn();
-        ctx.commands().insert(e, Proj { ammo, x, y, vx, vy, life: 260, age: 0, dmg, bounce: 0, dig: 0, dead: false, rest: 0 });
+        ctx.commands().insert(
+            e,
+            Proj {
+                ammo,
+                x,
+                y,
+                vx,
+                vy,
+                life: 260,
+                age: 0,
+                dmg,
+                bounce: 0,
+                dig: 0,
+                dead: false,
+                rest: 0,
+            },
+        );
     }
     for (b, x, y) in brood {
         let e = ctx.spawn();
@@ -783,7 +965,8 @@ fn fly_projectiles(ctx: &mut SystemContext) {
         };
         p.vy += gravity;
         if homing {
-            let near = creatures.iter_mut()
+            let near = creatures
+                .iter_mut()
                 .filter(|(_, c)| !c.is_player() && c.hp > 0.0)
                 .map(|(_, c)| c.center())
                 .map(|(x, y)| ((x - p.x).hypot(y - p.y), x, y))
@@ -818,13 +1001,12 @@ fn fly_projectiles(ctx: &mut SystemContext) {
             if m.blocks() {
                 if p.dig > 0 && m != Mat::Bedrock {
                     // Bite a hole and lose some of the digging budget.
-                    let r = if matches!(&p.ammo, Ammo::Player(s) if s.cart == Cart::Drill) { 4 } else { 3 };
-                    for j in grid.blast(ix, iy, r, 62.0, false) {
-                        if j.m == Mat::Glim || grid.rng.chance(0.25) {
-                            let (vx, vy) = (grid.rng.range(-0.5, 0.5) - p.vx * 0.15, grid.rng.range(-0.8, 0.1));
-                            fx.fling(j.x as f32, j.y as f32, vx, vy, j.m, false);
-                        }
-                    }
+                    let r = if matches!(&p.ammo, Ammo::Player(s) if s.cart == Cart::Drill) {
+                        4
+                    } else {
+                        3
+                    };
+                    grid.dig(ix, iy, r, 62.0, (-p.vx * 0.15, 0.0));
                     p.dig -= r;
                     if grid.blocks(ix, iy) {
                         p.dig = 0;
@@ -849,16 +1031,21 @@ fn fly_projectiles(ctx: &mut SystemContext) {
                 break;
             }
             // Fire-carrying shots ignite what they pass through.
-            if m.info().burn > 0 && matches!(&p.ammo, Ammo::Player(s) if matches!(s.cart, Cart::Spark | Cart::Flame | Cart::Bomb | Cart::Magma)) {
+            if m.info().burn > 0
+                && matches!(&p.ammo, Ammo::Player(s) if matches!(s.cart, Cart::Spark | Cart::Flame | Cart::Bomb | Cart::Magma))
+            {
                 grid.ignite(ix, iy);
             }
             if p.rest > 0 {
                 continue;
             }
             let friendly = matches!(p.ammo, Ammo::Player(_));
-            let body = creatures.iter_mut()
-                .map(|(_, c)| c)
-                .find(|c| c.is_player() != friendly && c.hp > 0.0 && c.contains(p.x, p.y, 0.6) && (friendly || c.grace == 0));
+            let body = creatures.iter_mut().map(|(_, c)| c).find(|c| {
+                c.is_player() != friendly
+                    && c.hp > 0.0
+                    && c.contains(p.x, p.y, 0.6)
+                    && (friendly || c.grace == 0)
+            });
             if let Some(c) = body {
                 let mut dmg = p.dmg;
                 match &p.ammo {
@@ -887,7 +1074,10 @@ fn fly_projectiles(ctx: &mut SystemContext) {
                         };
                         match other {
                             Ammo::Spore => c.poison = c.poison.max(150),
-                            Ammo::Chill => c.chill = c.chill.max(if run.has(Refit::Insulator) { 25 } else { 90 }),
+                            Ammo::Chill => {
+                                c.chill =
+                                    c.chill.max(if run.has(Refit::Insulator) { 25 } else { 90 })
+                            }
                             _ => {}
                         }
                         c.grace = 14;
@@ -924,9 +1114,18 @@ fn fly_projectiles(ctx: &mut SystemContext) {
         match &p.ammo {
             Ammo::Player(s) => {
                 match s.cart {
-                    Cart::Bomb => fx.blasts.push(Blast { x, y, r: 12.0, dmg: 42.0 * s.mods.dmg }),
+                    Cart::Bomb => fx.blasts.push(Blast {
+                        x,
+                        y,
+                        r: 12.0,
+                        dmg: 42.0 * s.mods.dmg,
+                    }),
                     Cart::Acid | Cart::Magma => {
-                        let (m, n) = if s.cart == Cart::Acid { (Mat::Acid, 46) } else { (Mat::Lava, 30) };
+                        let (m, n) = if s.cart == Cart::Acid {
+                            (Mat::Acid, 46)
+                        } else {
+                            (Mat::Lava, 30)
+                        };
                         for _ in 0..n {
                             let a = r.range(0.0, std::f32::consts::TAU);
                             let v = r.range(0.1, 1.1);
@@ -957,9 +1156,19 @@ fn fly_projectiles(ctx: &mut SystemContext) {
                             if c.is_player() && run.has(Refit::Insulator) {
                                 continue;
                             }
-                            let n = cells.iter().filter(|q| c.contains(q.0 as f32, q.1 as f32, 1.0)).count();
+                            let n = cells
+                                .iter()
+                                .filter(|q| c.contains(q.0 as f32, q.1 as f32, 1.0))
+                                .count();
                             if n > 0 {
-                                hurt(c, if c.is_player() { 12.0 } else { 26.0 * s.mods.dmg });
+                                hurt(
+                                    c,
+                                    if c.is_player() {
+                                        12.0
+                                    } else {
+                                        26.0 * s.mods.dmg
+                                    },
+                                );
                                 if c.is_player() {
                                     run.killer = "感電";
                                 }
@@ -972,7 +1181,9 @@ fn fly_projectiles(ctx: &mut SystemContext) {
                     }
                     Cart::Flame | Cart::Spark => {
                         let (gx, gy) = (x as i32, y as i32);
-                        if grid.get(gx, gy) == Mat::Air && (s.cart == Cart::Flame || grid.rng.chance(0.25)) {
+                        if grid.get(gx, gy) == Mat::Air
+                            && (s.cart == Cart::Flame || grid.rng.chance(0.25))
+                        {
                             grid.set(gx, gy, Mat::Fire);
                         }
                         for (dx, dy) in [(0, 1), (1, 0), (-1, 0), (0, -1)] {
@@ -984,7 +1195,12 @@ fn fly_projectiles(ctx: &mut SystemContext) {
                     _ => fx.puff(&mut grid.rng, x, y, 5, s.cart.info().color, 0.7),
                 }
                 if s.mods.burst {
-                    fx.blasts.push(Blast { x, y, r: 7.0, dmg: 16.0 * s.mods.dmg });
+                    fx.blasts.push(Blast {
+                        x,
+                        y,
+                        r: 7.0,
+                        dmg: 16.0 * s.mods.dmg,
+                    });
                 }
                 let back = (-p.vy).atan2(-p.vx);
                 let a = if hit { back } else { p.vy.atan2(p.vx) };
@@ -1025,9 +1241,17 @@ fn fly_projectiles(ctx: &mut SystemContext) {
     if let Some((x, y)) = warp
         && let Some((_, c)) = creatures.iter_mut().find(|(_, c)| c.is_player())
     {
-        fx.puff(&mut grid.rng, c.x + 2.0, c.y + 3.0, 20, [220, 110, 255], 1.2);
+        fx.puff(
+            &mut grid.rng,
+            c.x + 2.0,
+            c.y + 3.0,
+            20,
+            [220, 110, 255],
+            1.2,
+        );
         // Find the closest spot around the impact where the body fits.
-        let spot = (0..14).flat_map(|r: i32| (-r..=r).flat_map(move |a| [(a, -r), (a, r), (-r, a), (r, a)]))
+        let spot = (0..14)
+            .flat_map(|r: i32| (-r..=r).flat_map(move |a| [(a, -r), (a, r), (-r, a), (r, a)]))
             .map(|(dx, dy)| (x as i32 - 2 + dx, y as i32 - 3 + dy))
             .find(|(x, y)| grid.box_free(*x, *y, 5, 7));
         if let Some((nx, ny)) = spot {
@@ -1046,18 +1270,25 @@ fn detonate(ctx: &mut SystemContext) {
     let fx = ctx.resource_mut::<Fx>().unwrap();
     let mut creatures = ctx.query_mut::<&mut Creature>();
     for (x, y) in std::mem::take(&mut grid.detonations).into_iter().take(6) {
-        fx.blasts.push(Blast { x: x as f32, y: y as f32, r: 7.0, dmg: 16.0 });
+        fx.blasts.push(Blast {
+            x: x as f32,
+            y: y as f32,
+            r: 7.0,
+            dmg: 16.0,
+        });
     }
     for b in std::mem::take(&mut fx.blasts) {
         fx.cues.push(Cue::Boom);
         run.shake = (run.shake + b.r * 0.22).min(6.0);
-        for j in grid.blast(b.x as i32, b.y as i32, b.r as i32, 72.0, true) {
-            let (dx, dy) = (j.x as f32 - b.x, j.y as f32 - b.y);
-            let d = dx.hypot(dy).max(1.0);
-            let v = grid.rng.range(0.6, 1.8);
-            fx.fling(j.x as f32, j.y as f32, dx / d * v, dy / d * v - 0.5, j.m, false);
-        }
-        fx.puff(&mut grid.rng, b.x, b.y, (b.r * 4.0) as usize, [255, 190, 90], b.r * 0.22);
+        grid.blast(b.x as i32, b.y as i32, b.r as i32, 97.0);
+        fx.puff(
+            &mut grid.rng,
+            b.x,
+            b.y,
+            (b.r * 4.0) as usize,
+            [255, 190, 90],
+            b.r * 0.22,
+        );
         for (_, c) in creatures.iter_mut() {
             let (cx, cy) = c.center();
             let (dx, dy) = (cx - b.x, cy - b.y);
@@ -1070,7 +1301,11 @@ fn detonate(ctx: &mut SystemContext) {
             let k = 1.0 - d / reach * 0.7;
             let mut dmg = b.dmg * k;
             if c.is_player() {
-                dmg *= if run.has(Refit::BlastPlate) { 0.18 } else { 0.7 };
+                dmg *= if run.has(Refit::BlastPlate) {
+                    0.18
+                } else {
+                    0.7
+                };
                 run.killer = "爆発";
                 fx.cues.push(Cue::Hurt);
             }
@@ -1091,7 +1326,8 @@ fn fly_sparks(ctx: &mut SystemContext) {
     let grid = ctx.resource_mut::<Grid>().unwrap();
     let fx = ctx.resource_mut::<Fx>().unwrap();
     let mut creatures = ctx.query_mut::<&mut Creature>();
-    let boxes: Vec<(f32, f32, f32, f32, bool)> = creatures.iter_mut()
+    let boxes: Vec<(f32, f32, f32, f32, bool)> = creatures
+        .iter_mut()
         .map(|(_, c)| {
             let (w, h) = c.size();
             (c.x, c.y, c.x + w as f32, c.y + h as f32, c.is_player())
@@ -1124,10 +1360,18 @@ fn fly_sparks(ctx: &mut SystemContext) {
                 return false;
             }
             let on_body = boxes.iter().any(|b| {
-                s.x >= b.0 && s.x < b.2 && s.y >= b.1 && s.y < b.3 && !(b.4 && s.from_player && s.age < 14)
+                s.x >= b.0
+                    && s.x < b.2
+                    && s.y >= b.1
+                    && s.y < b.3
+                    && !(b.4 && s.from_player && s.age < 14)
             }) && s.age > 2;
             if on_body || !k.is_open() || s.life <= 0 {
-                let (gx, gy) = if k.is_open() { (ix, iy) } else { (ox.floor() as i32, oy.floor() as i32) };
+                let (gx, gy) = if k.is_open() {
+                    (ix, iy)
+                } else {
+                    (ox.floor() as i32, oy.floor() as i32)
+                };
                 // Search upwards a little so that jets fill containers instead of vanishing.
                 for up in 0..6 {
                     if grid.get(gx, gy - up).is_open() {
@@ -1158,7 +1402,8 @@ fn soak_creatures(ctx: &mut SystemContext) {
         let hero = c.is_player();
         let (w, h) = c.size();
         let (x0, y0) = (c.x.floor() as i32, c.y.floor() as i32);
-        let (mut liquid, mut lava, mut fire, mut acid, mut sludge, mut water, mut cold) = (0, 0, 0, 0, 0, 0, 0);
+        let (mut liquid, mut lava, mut fire, mut acid, mut sludge, mut water, mut cold) =
+            (0, 0, 0, 0, 0, 0, 0);
         for y in y0 - 1..=y0 + h {
             for x in x0 - 1..=x0 + w {
                 let m = grid.get(x, y);
@@ -1214,7 +1459,11 @@ fn soak_creatures(ctx: &mut SystemContext) {
         }
         if !proof {
             if lava > 0 {
-                c.hp -= if hero && run.has(Refit::FireSuit) { 0.35 } else { 0.8 };
+                c.hp -= if hero && run.has(Refit::FireSuit) {
+                    0.35
+                } else {
+                    0.8
+                };
                 run.killer = if hero { "溶岩" } else { run.killer };
             }
             if (fire > 1 || lava > 0) && c.wet == 0 && !(hero && run.has(Refit::FireSuit)) {
@@ -1225,11 +1474,18 @@ fn soak_creatures(ctx: &mut SystemContext) {
             c.hp -= 0.012 * acid.min(24) as f32 + 0.05;
             run.killer = if hero { "酸" } else { run.killer };
         }
-        if sludge > 2 && !matches!(c.breed, Breed::Crab | Breed::Stalk | Breed::Borer) && !(hero && run.has(Refit::AcidCoat)) {
+        if sludge > 2
+            && !matches!(c.breed, Breed::Crab | Breed::Stalk | Breed::Borer)
+            && !(hero && run.has(Refit::AcidCoat))
+        {
             c.poison = c.poison.max(70);
         }
         if cold > 2 && c.breed != Breed::Wisp {
-            c.chill = c.chill.max(if hero && run.has(Refit::Insulator) { 15 } else { 60 });
+            c.chill = c.chill.max(if hero && run.has(Refit::Insulator) {
+                15
+            } else {
+                60
+            });
         }
         if c.burn > 0 {
             c.burn -= 1;
@@ -1238,7 +1494,7 @@ fn soak_creatures(ctx: &mut SystemContext) {
             if grid.rng.chance(0.1) {
                 let (x, y) = (x0 + grid.rng.int(0, w), y0 - 1);
                 if grid.get(x, y) == Mat::Air || grid.get(x, y) == Mat::Gas {
-                    grid.set_life(x, y, Mat::Fire, 10);
+                    grid.flame(x, y);
                 }
             }
         }
@@ -1291,7 +1547,12 @@ fn soak_creatures(ctx: &mut SystemContext) {
             fx.fling(cx, cy, vx, vy, Mat::Glim, false);
         }
         match c.breed {
-            Breed::Keg => fx.blasts.push(Blast { x: cx, y: cy, r: 12.0, dmg: 34.0 }),
+            Breed::Keg => fx.blasts.push(Blast {
+                x: cx,
+                y: cy,
+                r: 12.0,
+                dmg: 34.0,
+            }),
             Breed::Boiler => boss_down = Some((cx, cy)),
             _ => {}
         }
@@ -1301,7 +1562,16 @@ fn soak_creatures(ctx: &mut SystemContext) {
         if grid.rng.chance(0.05) {
             let k = Cart::random(&mut grid.rng, run.place.tier());
             let d = ctx.spawn();
-            ctx.commands().insert(d, Item { loot: Loot::Cart(k), x: cx, y: cy, vy: -0.8, price: 0 });
+            ctx.commands().insert(
+                d,
+                Item {
+                    loot: Loot::Cart(k),
+                    x: cx,
+                    y: cy,
+                    vy: -0.8,
+                    price: 0,
+                },
+            );
         }
         ctx.commands().despawn(e);
     }
@@ -1315,12 +1585,26 @@ fn soak_creatures(ctx: &mut SystemContext) {
         run.shake = 8.0;
         for i in 0..5 {
             let a = i as f32 * 1.26;
-            fx.blasts.push(Blast { x: x + a.cos() * 9.0, y: y + a.sin() * 7.0, r: 8.0, dmg: 0.0 });
+            fx.blasts.push(Blast {
+                x: x + a.cos() * 9.0,
+                y: y + a.sin() * 7.0,
+                r: 8.0,
+                dmg: 0.0,
+            });
         }
         run.note("大釜は沈黙した。心火を回収しよう");
         // Placed on the central perch, away from the lava.
         let d = ctx.spawn();
-        ctx.commands().insert(d, Item { loot: Loot::Flame, x: 115.0, y: 60.0, vy: 0.0, price: 0 });
+        ctx.commands().insert(
+            d,
+            Item {
+                loot: Loot::Flame,
+                x: 115.0,
+                y: 60.0,
+                vy: 0.0,
+                price: 0,
+            },
+        );
         for x in 100..130 {
             for dy in 0..2 {
                 grid.set(x, 74 + dy, Mat::Metal);
@@ -1338,7 +1622,11 @@ fn finish_run(ctx: &mut SystemContext) {
     }
     run.ending += run.ending.signum();
     if run.ending.abs() > 75 {
-        state.set(if run.ending > 0 { Screen::Win } else { Screen::Dead });
+        state.set(if run.ending > 0 {
+            Screen::Win
+        } else {
+            Screen::Dead
+        });
     }
 }
 

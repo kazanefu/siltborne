@@ -151,8 +151,7 @@ pub fn build(place: Place, seed: u64) -> Level {
 fn depth(d: usize, seed: u64) -> Level {
     let (w, h) = (300, 360 + 20 * d as i32);
     let mut rng = Rng::new(seed);
-    let mut g = Grid::new(w, h, seed ^ 0xABCD);
-    g.zone = d;
+    let mut g = Grid::new(w, h, d, seed ^ 0xABCD);
     let caves = Noise { seed: rng.next() };
     let veins = Noise { seed: rng.next() };
     let kinds = Noise { seed: rng.next() };
@@ -340,8 +339,7 @@ fn depth(d: usize, seed: u64) -> Level {
 fn workshop(d: usize, seed: u64) -> Level {
     let (w, h) = (190, 70);
     let mut rng = Rng::new(seed);
-    let mut g = Grid::new(w, h, seed);
-    g.zone = d;
+    let mut g = Grid::new(w, h, d, seed);
     rect(&mut g, 0, 0, w, h, Mat::Bedrock);
     rect(&mut g, 10, 20, w - 20, 36, Mat::Air);
     rect(&mut g, 10, 56, w - 20, 2, Mat::Metal);
@@ -371,8 +369,7 @@ fn workshop(d: usize, seed: u64) -> Level {
 
 fn arena(seed: u64) -> Level {
     let (w, h) = (230, 120);
-    let mut g = Grid::new(w, h, seed);
-    g.zone = 4;
+    let mut g = Grid::new(w, h, 4, seed);
     rect(&mut g, 0, 0, w, h, Mat::Bedrock);
     rect(&mut g, 10, 14, w - 20, 84, Mat::Air);
     // Lava trenches in the floor.

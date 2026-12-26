@@ -1,4 +1,9 @@
-//! Materials: every pixel of the world is one of these.
+//! Materials: every pixel of the world is one of these. The table below is translated
+//! into the materials and reactions of `clione_pxphysics`.
+
+use clione::Color;
+pub use clione_pxphysics::MaterialKind as Kind;
+use clione_pxphysics::{Decay, Flammability, Material, MaterialId, Materials, Reaction};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Hash)]
 #[repr(u8)]
@@ -26,16 +31,6 @@ pub enum Mat {
     Steam,
     Gas,
     Smoke,
-    Fire,
-}
-
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum Kind {
-    Empty,
-    Solid,
-    Powder,
-    Liquid,
-    Gas,
     Fire,
 }
 
@@ -88,7 +83,123 @@ static TABLE: [Info; 24] = [
     Info { glow: 0.85, ..m("炎", Kind::Fire, 0, [255, 150, 40], 60) },
 ];
 
+/// Rock and cave wall colors of each zone.
+pub const ROCKS: [[[u8; 3]; 2]; 5] = [
+    [[112, 84, 62], [40, 30, 25]],
+    [[88, 98, 104], [28, 35, 38]],
+    [[92, 124, 164], [25, 37, 58]],
+    [[92, 62, 66], [46, 24, 25]],
+    [[96, 66, 78], [42, 23, 33]],
+];
+
+/// The engine's identifiers of all materials, including states of fire that the rest
+/// of the game does not distinguish.
+pub struct Substances {
+    ids: [MaterialId; Mat::ALL.len()],
+    /// A small flame that goes out quickly.
+    pub flame: MaterialId,
+    /// What burning explosives sometimes turn into.
+    pub primer: MaterialId,
+}
+
+impl Substances {
+    #[inline]
+    pub fn of(&self, m: Mat) -> MaterialId {
+        self.ids[m as usize]
+    }
+
+    /// Defines everything for a zone, which selects the color of the rock.
+    pub fn new(zone: usize) -> (Materials, Self) {
+        let mut all = Materials::new();
+        // Identifiers follow the order of `Mat`, which `Mat::from_id` relies on.
+        let ids = Mat::ALL.map(|m| if m == Mat::Air { MaterialId::EMPTY } else { all.add(m.describe(zone)) });
+        let of = |m: Mat| ids[m as usize];
+        let fire = |name: &str, steps: (u8, u8), into: MaterialId, chance: f32| Material {
+            decay: Some(Decay { min_steps: steps.0, max_steps: steps.1, into, chance }),
+            ..Material::fire(name, steps.0, steps.1, rgb(Mat::Fire.info().color))
+        };
+        let flame = all.add(fire("flame", (8, 14), MaterialId::EMPTY, 0.0));
+        let primer = all.add(fire("primer", (2, 2), MaterialId::EMPTY, 0.0));
+        let fuse = all.add(fire("fuse", (14, 14), primer, 0.09));
+
+        for m in Mat::ALL {
+            let i = m.info();
+            if i.burn > 0 {
+                all.get_mut(of(m)).unwrap().flammability = Some(Flammability {
+                    chance: (f32::from(i.burn) + 1.0) / 256.0,
+                    burn_time: i.fuel,
+                    fire: if m == Mat::Powder { fuse } else { of(Mat::Fire) },
+                });
+            }
+        }
+        let decays = |min_steps, max_steps, into: Mat, chance| Some(Decay { min_steps, max_steps, into: of(into), chance });
+        all.get_mut(of(Mat::Steam)).unwrap().decay = decays(160, 250, Mat::Water, 0.6);
+        all.get_mut(of(Mat::Smoke)).unwrap().decay = decays(60, 140, Mat::Air, 1.0);
+        all.get_mut(of(Mat::Fire)).unwrap().decay = decays(24, 48, Mat::Smoke, 0.3);
+        let lava = all.get_mut(of(Mat::Lava)).unwrap();
+        (lava.viscosity, lava.flow_distance, lava.ignites) = (0.55, 4, true);
+        all.get_mut(of(Mat::Sludge)).unwrap().flow_distance = 4;
+
+        let to = |chance: f32, m: Mat| Reaction::new(chance).neighbor_becomes(of(m));
+        for wet in [Mat::Water, Mat::Coolant, Mat::Sludge] {
+            all.add_reaction(of(Mat::Lava), of(wet), to(1.0, Mat::Steam).self_becomes(of(Mat::Rock), 1.0));
+        }
+        all.add_reaction(of(Mat::Lava), of(Mat::Ice), to(1.0, Mat::Water));
+        all.add_reaction(of(Mat::Coolant), of(Mat::Water), to(1.0, Mat::Ice).self_becomes(of(Mat::Ice), 0.3));
+        for f in [of(Mat::Fire), flame, fuse, primer] {
+            all.add_reaction(f, of(Mat::Ice), to(0.06, Mat::Water));
+            all.add_reaction(of(Mat::Water), f, to(1.0, Mat::Steam).self_becomes(of(Mat::Steam), 0.25));
+            all.add_reaction(of(Mat::Coolant), f, to(1.0, Mat::Steam));
+        }
+        for m in Mat::ALL {
+            let edible = matches!(m.kind(), Kind::Solid | Kind::Powder | Kind::Liquid)
+                && !matches!(m, Mat::Bedrock | Mat::Acid | Mat::Glim | Mat::Lava | Mat::Verdant);
+            let r = match m {
+                _ if !edible => continue,
+                Mat::Water => Reaction::new(0.03).self_becomes(of(Mat::Water), 1.0),
+                Mat::Dense | Mat::Metal => to(0.006, Mat::Air).self_becomes(of(Mat::Smoke), 0.55),
+                _ => to(0.03, Mat::Air).self_becomes(of(Mat::Smoke), 0.55),
+            };
+            all.add_reaction(of(Mat::Acid), of(m), r);
+        }
+        // Broken and unsupported solids become rubble.
+        for m in Mat::ALL.into_iter().filter(|m| m.kind() == Kind::Solid && *m != Mat::Bedrock) {
+            all.get_mut(of(m)).unwrap().debris = Some(of(Mat::Rubble));
+        }
+        (all, Self { ids, flame, primer })
+    }
+}
+
+fn rgb(c: [u8; 3]) -> Color {
+    Color::rgb(c[0], c[1], c[2])
+}
+
 impl Mat {
+    pub const ALL: [Self; 24] = [
+        Self::Air, Self::Bedrock, Self::Rock, Self::Dense, Self::Ice, Self::Wood, Self::Metal, Self::Coal,
+        Self::Moss, Self::Sand, Self::Rubble, Self::Powder, Self::Glim, Self::Water, Self::Oil, Self::Acid,
+        Self::Lava, Self::Coolant, Self::Sludge, Self::Verdant, Self::Steam, Self::Gas, Self::Smoke, Self::Fire,
+    ];
+
+    /// Every material after `Fire` is a kind of fire.
+    #[inline]
+    pub fn from_id(id: MaterialId) -> Self {
+        Self::ALL.get(id.index()).copied().unwrap_or(Self::Fire)
+    }
+
+    fn describe(self, zone: usize) -> Material {
+        let i = self.info();
+        let color = rgb(if self == Self::Rock { ROCKS[zone][0] } else { i.color });
+        let base = match i.kind {
+            Kind::Empty | Kind::Solid => Material::solid(i.name, i.hard, color),
+            Kind::Powder => Material::powder(i.name, i.density, color),
+            Kind::Liquid => Material::liquid(i.name, i.density, color),
+            Kind::Gas => Material::gas(i.name, i.density, color),
+            Kind::Fire => Material::fire(i.name, 24, 48, color),
+        };
+        Material { hardness: i.hard, color_variation: i.vary, ..base }
+    }
+
     #[inline]
     pub fn info(self) -> &'static Info {
         &TABLE[self as usize]

@@ -1,0 +1,665 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Explosions, splashes, and bodies - Building SILTBORNE</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="A falling-matter action game for the terminal, built with Clione">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-2459343d.css">
+        <link rel="stylesheet" href="css/chrome-ae938929.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-e517239e.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-2fea54f4.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Building SILTBORNE</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="14-explosions-splashes-and-bodies"><a class="header" href="#14-explosions-splashes-and-bodies">14. Explosions, splashes, and bodies</a></h1>
+<h2 id="explosions"><a class="header" href="#explosions">Explosions</a></h2>
+<!-- file: src/sim.rs add -->
+<p><strong><code>src/sim.rs</code></strong> — add</p>
+<pre><code class="language-rust ignore">fn detonate(ctx: &amp;mut SystemContext) {
+    if !running(ctx) {
+        return;
+    }
+    let grid = ctx.resource_mut::&lt;Grid&gt;().unwrap();
+    let run = ctx.resource_mut::&lt;Run&gt;().unwrap();
+    let fx = ctx.resource_mut::&lt;Fx&gt;().unwrap();
+    let mut creatures = ctx.query_mut::&lt;&amp;mut Creature&gt;();
+    for (x, y) in std::mem::take(&amp;mut grid.detonations).into_iter().take(6) {
+        fx.blasts.push(Blast {
+            x: x as f32,
+            y: y as f32,
+            r: 7.0,
+            dmg: 16.0,
+        });
+    }
+    for b in std::mem::take(&amp;mut fx.blasts) {
+        fx.cues.push(Cue::Boom);
+        run.shake = (run.shake + b.r * 0.22).min(6.0);
+        grid.blast(b.x as i32, b.y as i32, b.r as i32, 97.0);
+        fx.puff(
+            &amp;mut grid.rng,
+            b.x,
+            b.y,
+            (b.r * 4.0) as usize,
+            [255, 190, 90],
+            b.r * 0.22,
+        );
+        for (_, c) in creatures.iter_mut() {
+            let (cx, cy) = c.center();
+            let (dx, dy) = (cx - b.x, cy - b.y);
+            let pad = c.size().0 as f32 / 2.0;
+            let d = (dx.hypot(dy) - pad).max(0.0);
+            let reach = b.r + 4.0;
+            if d &gt; reach {
+                continue;
+            }
+            let k = 1.0 - d / reach * 0.7;
+            let mut dmg = b.dmg * k;
+            if c.is_player() {
+                dmg *= if run.has(Refit::BlastPlate) {
+                    0.18
+                } else {
+                    0.7
+                };
+                run.killer = "爆発";
+                fx.cues.push(Cue::Hurt);
+            }
+            hurt(c, dmg);
+            if c.breed != Breed::Boiler {
+                let l = dx.hypot(dy).max(1.0);
+                c.vx += dx / l * 1.8 * k;
+                c.vy += dy / l * 1.8 * k - 0.4;
+            }
+        }
+    }
+}</code></pre>
+<p>Up to 6 of the detonations found by the world in chapter 6 become explosions per step, and the rest are dropped. This keeps a burning magazine from blowing up in a single frame.</p>
+<p><code>std::mem::take</code> removes the queue before we iterate, so an enemy killed by the blast may queue another one. It is handled in the next step.</p>
+<h2 id="flying-matter"><a class="header" href="#flying-matter">Flying matter</a></h2>
+<!-- file: src/sim.rs add -->
+<p><strong><code>src/sim.rs</code></strong> — add</p>
+<pre><code class="language-rust ignore">fn fly_sparks(ctx: &amp;mut SystemContext) {
+    if !running(ctx) {
+        return;
+    }
+    let grid = ctx.resource_mut::&lt;Grid&gt;().unwrap();
+    let fx = ctx.resource_mut::&lt;Fx&gt;().unwrap();
+    let mut creatures = ctx.query_mut::&lt;&amp;mut Creature&gt;();
+    let boxes: Vec&lt;(f32, f32, f32, f32, bool)&gt; = creatures
+        .iter_mut()
+        .map(|(_, c)| {
+            let (w, h) = c.size();
+            (c.x, c.y, c.x + w as f32, c.y + h as f32, c.is_player())
+        })
+        .collect();
+    fx.arcs.retain_mut(|a| {
+        a.1 -= 1;
+        a.1 &gt; 0
+    });
+    fx.sparks.retain_mut(|s| {
+        s.age += 1;
+        s.life -= 1;
+        let Some(m) = s.mat else {
+            s.x += s.vx;
+            s.y += s.vy;
+            s.vx *= 0.94;
+            s.vy *= 0.94;
+            return s.life &gt; 0;
+        };
+        s.vy = (s.vy + 0.045).min(2.4);
+        let n = s.vx.abs().max(s.vy.abs()).ceil().max(1.0);
+        for _ in 0..n as i32 {
+            let (ox, oy) = (s.x, s.y);
+            s.x += s.vx / n;
+            s.y += s.vy / n;
+            let (ix, iy) = (s.x.floor() as i32, s.y.floor() as i32);
+            let k = grid.get(ix, iy);
+            if m == Mat::Water &amp;&amp; k == Mat::Fire {
+                grid.set(ix, iy, Mat::Steam);
+                return false;
+            }
+            let on_body = boxes.iter().any(|b| {
+                s.x &gt;= b.0
+                    &amp;&amp; s.x &lt; b.2
+                    &amp;&amp; s.y &gt;= b.1
+                    &amp;&amp; s.y &lt; b.3
+                    &amp;&amp; !(b.4 &amp;&amp; s.from_player &amp;&amp; s.age &lt; 14)
+            }) &amp;&amp; s.age &gt; 2;
+            if on_body || !k.is_open() || s.life &lt;= 0 {
+                let (gx, gy) = if k.is_open() {
+                    (ix, iy)
+                } else {
+                    (ox.floor() as i32, oy.floor() as i32)
+                };
+                // Search upwards a little so that jets fill containers instead of vanishing.
+                for up in 0..6 {
+                    if grid.get(gx, gy - up).is_open() {
+                        grid.set(gx, gy - up, m);
+                        break;
+                    }
+                }
+                return false;
+            }
+        }
+        true
+    });
+}</code></pre>
+<p>A spark with matter becomes one pixel where it hits terrain or a body. What you spray cannot hit you for its first 14 steps, or you would soak yourself.</p>
+<h2 id="what-a-body-touches"><a class="header" href="#what-a-body-touches">What a body touches</a></h2>
+<!-- file: src/sim.rs add -->
+<p><strong><code>src/sim.rs</code></strong> — add</p>
+<pre><code class="language-rust ignore">/// Applies what a body touches, ticks status effects, and removes the dead.
+fn soak_creatures(ctx: &amp;mut SystemContext) {
+    if !running(ctx) {
+        return;
+    }
+    let grid = ctx.resource_mut::&lt;Grid&gt;().unwrap();
+    let run = ctx.resource_mut::&lt;Run&gt;().unwrap();
+    let fx = ctx.resource_mut::&lt;Fx&gt;().unwrap();
+    let mut creatures = ctx.query_mut::&lt;&amp;mut Creature&gt;();
+    let mut healed = 0.0;
+    let mut boss_down = None;
+
+    for (e, c) in creatures.iter_mut() {
+        let hero = c.is_player();
+        let (w, h) = c.size();
+        let (x0, y0) = (c.x.floor() as i32, c.y.floor() as i32);
+        let (mut liquid, mut lava, mut fire, mut acid, mut sludge, mut water, mut cold) =
+            (0, 0, 0, 0, 0, 0, 0);
+        for y in y0 - 1..=y0 + h {
+            for x in x0 - 1..=x0 + w {
+                let m = grid.get(x, y);
+                if m.kind() == Kind::Liquid {
+                    liquid += 1;
+                }
+                match m {
+                    Mat::Lava =&gt; lava += 1,
+                    Mat::Fire =&gt; fire += 1,
+                    Mat::Acid =&gt; {
+                        acid += 1;
+                        if grid.rng.chance(0.03) {
+                            grid.set(x, y, Mat::Air);
+                        }
+                    }
+                    Mat::Sludge =&gt; sludge += 1,
+                    Mat::Coolant =&gt; cold += 1,
+                    Mat::Water =&gt; {
+                        water += 1;
+                        if c.breed == Breed::Boiler &amp;&amp; grid.rng.chance(0.3) {
+                            grid.set(x, y, Mat::Steam);
+                        }
+                    }
+                    Mat::Verdant if hero &amp;&amp; c.hp &lt; c.max &amp;&amp; grid.rng.chance(0.25) =&gt; {
+                        grid.set(x, y, Mat::Air);
+                        c.hp = (c.hp + 0.7).min(c.max);
+                        c.poison = 0;
+                    }
+                    _ =&gt; {}
+                }
+            }
+        }</code></pre>
+<p>We look one pixel beyond the body and count what is there.</p>
+<!-- file: src/sim.rs cont -->
+<p><strong><code>src/sim.rs</code></strong> — add directly (no blank line)</p>
+<pre><code class="language-rust ignore">        c.submerged = liquid &gt; w * h / 3;
+        if c.submerged {
+            c.vx *= 0.93;
+            c.vy *= 0.93;
+        }
+        let before = c.hp;
+        let proof = c.breed.fireproof();
+        if water + cold &gt; 2 {
+            c.burn = 0;
+            c.wet = 90;
+        }
+        if c.breed == Breed::Boiler {
+            // Quenching a red-hot boiler cracks it.
+            c.hp -= (water + 2 * cold) as f32 * 0.075;
+            if water + cold &gt; 6 {
+                c.flash = 2;
+                c.chill = c.chill.max(20);
+            }
+        } else if c.breed == Breed::Slug &amp;&amp; water + cold &gt; 3 {
+            c.hp -= 0.5;
+        }
+        if !proof {
+            if lava &gt; 0 {
+                c.hp -= if hero &amp;&amp; run.has(Refit::FireSuit) {
+                    0.35
+                } else {
+                    0.8
+                };
+                run.killer = if hero { "溶岩" } else { run.killer };
+            }
+            if (fire &gt; 1 || lava &gt; 0) &amp;&amp; c.wet == 0 &amp;&amp; !(hero &amp;&amp; run.has(Refit::FireSuit)) {
+                c.burn = c.burn.max(80);
+            }
+        }
+        if acid &gt; 0 &amp;&amp; c.breed != Breed::Jelly &amp;&amp; !(hero &amp;&amp; run.has(Refit::AcidCoat)) {
+            c.hp -= 0.012 * acid.min(24) as f32 + 0.05;
+            run.killer = if hero { "酸" } else { run.killer };
+        }
+        if sludge &gt; 2
+            &amp;&amp; !matches!(c.breed, Breed::Crab | Breed::Stalk | Breed::Borer)
+            &amp;&amp; !(hero &amp;&amp; run.has(Refit::AcidCoat))
+        {
+            c.poison = c.poison.max(70);
+        }
+        if cold &gt; 2 &amp;&amp; c.breed != Breed::Wisp {
+            c.chill = c.chill.max(if hero &amp;&amp; run.has(Refit::Insulator) {
+                15
+            } else {
+                60
+            });
+        }
+        if c.burn &gt; 0 {
+            c.burn -= 1;
+            c.hp -= 0.075;
+            run.killer = if hero { "炎" } else { run.killer };
+            if grid.rng.chance(0.1) {
+                let (x, y) = (x0 + grid.rng.int(0, w), y0 - 1);
+                if grid.get(x, y) == Mat::Air || grid.get(x, y) == Mat::Gas {
+                    grid.flame(x, y);
+                }
+            }
+        }
+        if c.poison &gt; 0 {
+            c.poison -= 1;
+            c.hp -= 0.04;
+            run.killer = if hero { "毒" } else { run.killer };
+        }
+        if hero &amp;&amp; before - c.hp &gt; 0.02 &amp;&amp; c.flash == 0 {
+            c.flash = 3;
+            if run.steps.is_multiple_of(14) {
+                fx.cues.push(Cue::Hurt);
+            }
+        }
+        for t in [&amp;mut c.chill, &amp;mut c.wet, &amp;mut c.flash, &amp;mut c.grace] {
+            *t = (*t - 1).max(0);
+        }
+        if c.hp &gt; 0.0 || (hero &amp;&amp; run.ending &lt; 0) {
+            continue;
+        }</code></pre>
+<p>Here the pillar “matter is the protagonist” becomes real:</p>
+<ul>
+<li>Water and coolant put out the fire and make you <code>wet</code>; while wet, you do not catch fire.</li>
+<li>The boss loses health according to how much water touches it.</li>
+<li><code>killer</code> records the cause for the final screen.</li>
+</ul>
+<h2 id="death"><a class="header" href="#death">Death</a></h2>
+<!-- file: src/sim.rs add -->
+<p><strong><code>src/sim.rs</code></strong> — add</p>
+<pre><code class="language-rust ignore">        let (cx, cy) = c.center();
+        if hero {
+            if let Some(i) = run.refits.iter().position(|r| *r == Refit::Spare) {
+                run.refits.remove(i);
+                c.hp = c.max * 0.5;
+                (c.burn, c.poison, c.grace) = (0, 0, 150);
+                run.note("予備動力が起動した!");
+                fx.puff(&amp;mut grid.rng, cx, cy, 50, [255, 240, 160], 2.0);
+                continue;
+            }
+            c.hp = 0.0;
+            run.ending = -1;
+            run.shake = 5.0;
+            fx.cues.push(Cue::Dead);
+            fx.puff(&amp;mut grid.rng, cx, cy, 60, [255, 210, 120], 1.8);
+            continue;
+        }
+        let info = c.breed.info();
+        run.kills += 1;
+        run.score += info.score;
+        fx.cues.push(Cue::Kill);
+        fx.puff(&amp;mut grid.rng, cx, cy, 16, info.blood.info().color, 1.2);
+        for _ in 0..(w * h / 2).min(70) {
+            let (vx, vy) = (grid.rng.range(-0.9, 0.9), grid.rng.range(-1.3, 0.2));
+            fx.fling(cx, cy, vx, vy, info.blood, false);
+        }
+        for _ in 0..5 + info.score.min(60) / 3 {
+            let (vx, vy) = (grid.rng.range(-0.6, 0.6), grid.rng.range(-1.2, -0.2));
+            fx.fling(cx, cy, vx, vy, Mat::Glim, false);
+        }
+        match c.breed {
+            Breed::Keg =&gt; fx.blasts.push(Blast {
+                x: cx,
+                y: cy,
+                r: 12.0,
+                dmg: 34.0,
+            }),
+            Breed::Boiler =&gt; boss_down = Some((cx, cy)),
+            _ =&gt; {}
+        }
+        if run.has(Refit::Salvage) {
+            healed += 3.0;
+        }
+        if grid.rng.chance(0.05) {
+            let k = Cart::random(&amp;mut grid.rng, run.place.tier());
+            let d = ctx.spawn();
+            ctx.commands().insert(
+                d,
+                Item {
+                    loot: Loot::Cart(k),
+                    x: cx,
+                    y: cy,
+                    vy: -0.8,
+                    price: 0,
+                },
+            );
+        }
+        ctx.commands().despawn(e);
+    }</code></pre>
+<p>Enemies scatter their <code>blood</code> and some glim. The keg carrier queues a large explosion. With reserve power, the hero returns once.</p>
+<!-- file: src/sim.rs cont -->
+<p><strong><code>src/sim.rs</code></strong> — add directly (no blank line)</p>
+<pre><code class="language-rust ignore">    if let Some((_, c)) = creatures.iter_mut().find(|(_, c)| c.is_player())
+        &amp;&amp; c.hp &gt; 0.0
+    {
+        c.hp = (c.hp + healed).min(c.max);
+    }
+    if let Some((x, y)) = boss_down {
+        run.boss = None;
+        run.shake = 8.0;
+        for i in 0..5 {
+            let a = i as f32 * 1.26;
+            fx.blasts.push(Blast {
+                x: x + a.cos() * 9.0,
+                y: y + a.sin() * 7.0,
+                r: 8.0,
+                dmg: 0.0,
+            });
+        }
+        run.note("大釜は沈黙した。心火を回収しよう");
+        // Placed on the central perch, away from the lava.
+        let d = ctx.spawn();
+        ctx.commands().insert(
+            d,
+            Item {
+                loot: Loot::Flame,
+                x: 115.0,
+                y: 60.0,
+                vy: 0.0,
+                price: 0,
+            },
+        );
+        for x in 100..130 {
+            for dy in 0..2 {
+                grid.set(x, 74 + dy, Mat::Metal);
+            }
+        }
+    }
+}</code></pre>
+<p>When the boss dies, a platform appears in the middle and carries the Heartflame. It must not fall into the lava where nobody can take it.</p>
+<h2 id="the-end-of-a-step"><a class="header" href="#the-end-of-a-step">The end of a step</a></h2>
+<!-- file: src/sim.rs add -->
+<p><strong><code>src/sim.rs</code></strong> — add</p>
+<pre><code class="language-rust ignore">/// Lets the ending breathe for a moment before switching screens.
+fn finish_run(ctx: &amp;mut SystemContext) {
+    let run = ctx.resource_mut::&lt;Run&gt;().unwrap();
+    let state = ctx.resource_mut::&lt;State&lt;Screen&gt;&gt;().unwrap();
+    if run.ending == 0 || *state.get() != Screen::Play {
+        return;
+    }
+    run.ending += run.ending.signum();
+    if run.ending.abs() &gt; 75 {
+        state.set(if run.ending &gt; 0 {
+            Screen::Win
+        } else {
+            Screen::Dead
+        });
+    }
+}
+
+fn settle_items(ctx: &amp;mut SystemContext) {
+    if !running(ctx) {
+        return;
+    }
+    let grid = ctx.resource_mut::&lt;Grid&gt;().unwrap();
+    let mut items = ctx.query_mut::&lt;&amp;mut Item&gt;();
+    for (_, i) in items.iter_mut() {
+        i.vy = (i.vy + 0.05).min(1.5);
+        let ny = i.y + i.vy;
+        // Items rest three cells above the ground.
+        if (-1..=1).any(|dx| grid.blocks(i.x as i32 + dx, ny as i32 + 3)) {
+            i.vy = 0.0;
+        } else {
+            i.y = ny;
+        }
+    }
+}
+
+fn step_grid(ctx: &amp;mut SystemContext) {
+    if running(ctx) {
+        ctx.resource_mut::&lt;Grid&gt;().unwrap().step();
+    }
+}</code></pre>
+<p>After victory or defeat, the screen stays for 75 steps to let the moment breathe.</p>
+<p>Add one line to <code>src/main.rs</code> (the viewer of chapter 9) and build:</p>
+<!-- mod: sim -->
+<p><strong><code>src/main.rs</code></strong> — add at the end of the <code>mod</code> list</p>
+<pre><code class="language-rust ignore">mod sim;</code></pre>
+<p><strong>Checkpoint</strong></p>
+<!-- run: cargo build -->
+<pre><code class="language-console">cargo build
+</code></pre>
+<p>There are many warnings about unused code. As long as there is no error, all is well.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="13-projectiles.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="15-rendering.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="13-projectiles.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="15-rendering.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-c2a407aa.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-a0b12cfe.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="language-9907bb63.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

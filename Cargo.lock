@@ -98,9 +98,9 @@ checksum = "f079e83a288787bcd14a6aea84cee5c87a67c5a3e660c30f557a3d24761b3527"
 
 [[package]]
 name = "clione"
-version = "0.2.0"
+version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7784463ab112f172b0f1ded37ac77d89db9003a2167513f5f2abff5905ebf9f4"
+checksum = "31e2a27a8c2f7a6527d3eddb184d53cf64ef6466cbb2f695f5dc4a08fa650b2d"
 dependencies = [
  "clione_collision",
  "clione_core",
@@ -112,9 +112,9 @@ dependencies = [
 
 [[package]]
 name = "clione_audio"
-version = "0.2.0"
+version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "becfa1ef87cdae5fbad0abb741efbbb0cdc22145e2d0fa907b46f0334bce59a7"
+checksum = "37762748c0c6994739d7f20c8c417fa63ae476a0490c50b28257b584548e9b78"
 dependencies = [
  "clione_core",
  "rodio",
@@ -122,9 +122,9 @@ dependencies = [
 
 [[package]]
 name = "clione_collision"
-version = "0.2.0"
+version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "adad136393d051d26364d0d28992466966b1f8d3cdbb3c998d695a09dd3b9f10"
+checksum = "98dba32cb7e3d48b0b71993c26855e45e253b2d8499748762cd697174f7b2e24"
 dependencies = [
  "clione_core",
  "clione_render",
@@ -132,15 +132,15 @@ dependencies = [
 
 [[package]]
 name = "clione_core"
-version = "0.2.0"
+version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ef7779bb7ed7d58399570832695a9642ce7ef045a1527f32780b8468ebd454d4"
+checksum = "8df88e8ba64a11ab66aa906a0db3918e1dfbbd69d40bbe0ad1776de466d203d7"
 
 [[package]]
 name = "clione_image"
-version = "0.2.0"
+version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "401cca75620653d45a712cec50414fec04b3532cf0f29d8face1a85b5e193f78"
+checksum = "e1b75fbd4108c684b168ad666ec40d5966ffbc35fd1e57b6404582637b6c1717"
 dependencies = [
  "clione_core",
  "clione_render",
@@ -150,27 +150,37 @@ dependencies = [
 
 [[package]]
 name = "clione_input"
-version = "0.2.0"
+version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3f773be520fe66bc7e76c607d17ff583e8e46a4b8d103d64f4e3cc1d714e3b13"
+checksum = "a77b61f26af70abbcf9172cd2073c57d70e308763bc3ef1b67902e7ab28978af"
 dependencies = [
  "clione_core",
 ]
 
 [[package]]
-name = "clione_render"
-version = "0.2.0"
+name = "clione_pxphysics"
+version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a8d63443a5d1ddfd1c145a9617ad0ac893d63837310f6d0322df304e9464f39d"
+checksum = "c89298b09cc43dffeb7c82c1e75f9ad650515503f9a781940d562b0df8061554"
+dependencies = [
+ "clione_core",
+ "clione_render",
+]
+
+[[package]]
+name = "clione_render"
+version = "0.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "08a5f6cf5167bb3c8f0c7a087f8b9b368a0c1f563bc735fc8d1cf9955512e077"
 dependencies = [
  "clione_core",
 ]
 
 [[package]]
 name = "clione_terminal"
-version = "0.2.0"
+version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b1382c15e2fe28d2ebd24c42695dcf89ed9b4a871121bdc92508ba8feeea2a27"
+checksum = "da98bf37d64a2ab78a09f57b76a79e4698ab67e24b0bb8d1f01e14ec1a0fd0d4"
 dependencies = [
  "clione_core",
  "clione_input",
@@ -906,7 +916,7 @@ version = "0.1.0"
 dependencies = [
  "clione",
  "clione_audio",
- "crossterm",
+ "clione_pxphysics",
 ]
 
 [[package]]

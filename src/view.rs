@@ -4,11 +4,10 @@ use crate::{
     actors::*,
     grid::{FOG, Grid},
     gun::Cart,
-    mat::Mat,
+    mat::{Mat, ROCKS},
     sim::{Controls, Fx, Run},
-    term::WIDE_TAIL,
 };
-use clione::prelude::*;
+use clione::{char_width, prelude::*};
 
 type Rgb = [u8; 3];
 
@@ -27,13 +26,8 @@ pub struct View {
     pub clock: u32,
 }
 
-pub fn wide(c: char) -> bool {
-    matches!(c as u32, 0x1100..=0x115F | 0x2E80..=0xA4CF | 0xAC00..=0xD7A3 | 0xF900..=0xFAFF
-        | 0xFE30..=0xFE6F | 0xFF00..=0xFF60 | 0xFFE0..=0xFFE6)
-}
-
 pub fn text_width(s: &str) -> i32 {
-    s.chars().map(|c| 1 + i32::from(wide(c))).sum()
+    clione::text_width(s) as i32
 }
 
 fn color(c: Rgb) -> Color {
@@ -45,7 +39,7 @@ pub fn text(f: &mut Frame, x: i32, y: i32, s: &str, fg: Rgb, bg: Option<Rgb>) ->
     let mut x = x;
     let right = i32::from(f.size().width);
     for c in s.chars() {
-        let w = 1 + i32::from(wide(c));
+        let w = i32::from(char_width(c));
         if x + w > right {
             break;
         }
@@ -53,7 +47,7 @@ pub fn text(f: &mut Frame, x: i32, y: i32, s: &str, fg: Rgb, bg: Option<Rgb>) ->
         let back = bg.map(color).or_else(|| f.get(Vec2i::new(x, y)).map(|c| c.background)).unwrap_or(Color::Default);
         f.set(Vec2i::new(x, y), Cell { glyph: Some(c), foreground: color(fg), background: back });
         if w == 2 {
-            f.set(Vec2i::new(x + 1, y), Cell { glyph: Some(WIDE_TAIL), foreground: color(fg), background: back });
+            f.set(Vec2i::new(x + 1, y), Cell { glyph: Some(Cell::WIDE_TAIL), foreground: color(fg), background: back });
         }
         x += w;
     }
@@ -76,37 +70,26 @@ fn mix(a: Rgb, b: Rgb, t: f32) -> Rgb {
     std::array::from_fn(|i| (f32::from(a[i]) * (1.0 - t) + f32::from(b[i]) * t) as u8)
 }
 
-const ROCKS: [[Rgb; 2]; 5] = [
-    [[112, 84, 62], [40, 30, 25]],
-    [[88, 98, 104], [28, 35, 38]],
-    [[92, 124, 164], [25, 37, 58]],
-    [[92, 62, 66], [46, 24, 25]],
-    [[96, 66, 78], [42, 23, 33]],
-];
-
 pub fn cell_color(g: &Grid, x: i32, y: i32, clock: u32) -> Rgb {
-    let c = g.cell(x, y);
-    let i = c.m.info();
-    let base = match c.m {
-        Mat::Rock => ROCKS[g.zone][0],
-        Mat::Air => {
-            // A faint wall pattern gives empty space some depth.
-            let brick = x + (y / 6 % 2) * 6;
-            let seam = y % 6 == 0 || brick % 12 == 0;
-            let n = if seam { 0 } else { 1 + (((brick / 12).wrapping_mul(37) ^ (y / 6).wrapping_mul(23)) & 3) };
-            return scale(ROCKS[g.zone][1], 0.85 + n as f32 * 0.08);
-        }
-        _ => i.color,
+    let m = g.get(x, y);
+    let Some(base) = g.color(x, y) else {
+        // A faint wall pattern gives empty space some depth.
+        let brick = x + (y / 6 % 2) * 6;
+        let seam = y % 6 == 0 || brick % 12 == 0;
+        let n = if seam { 0 } else { 1 + (((brick / 12).wrapping_mul(37) ^ (y / 6).wrapping_mul(23)) & 3) };
+        return scale(ROCKS[g.zone][1], 0.85 + n as f32 * 0.08);
     };
-    let mut v = (f32::from(c.shade) / 127.5 - 1.0) * f32::from(i.vary);
-    if matches!(c.m, Mat::Lava | Mat::Verdant | Mat::Acid) {
+    if m == Mat::Fire {
+        // Fire varies by 60 per channel; spread that over a wider range of hues.
+        let green = f32::from(m.info().color[1]);
+        return mix([255, 226, 120], [222, 62, 20], ((f32::from(base[1]) - green) / 120.0 + 0.5).clamp(0.0, 1.0));
+    }
+    let mut v = 0.0;
+    if matches!(m, Mat::Lava | Mat::Verdant | Mat::Acid) {
         v += ((x as f32 * 0.35 + clock as f32 * 0.05).sin() + (y as f32 * 0.5 - clock as f32 * 0.04).cos()) * 14.0;
     }
-    if c.m == Mat::Fire {
-        return mix([255, 226, 120], [222, 62, 20], f32::from(c.shade) / 255.0);
-    }
     // Lit top edges of solid ground.
-    if c.m.blocks() && g.get(x, y - 1).is_open() {
+    if m.blocks() && g.get(x, y - 1).is_open() {
         v += 20.0;
     }
     base.map(|b| (f32::from(b) + v).clamp(0.0, 255.0) as u8)
@@ -281,6 +264,9 @@ pub fn draw_world(ctx: &mut SystemContext) {
                 view.put(x + dx, y + dy, c);
             }
         }
+    }
+    for (x, y, m) in g.debris() {
+        view.put(x.floor() as i32 - ox, y.floor() as i32 - oy, m.info().color);
     }
     for s in &fx.sparks {
         let k = if s.mat.is_some() { 1.0 } else { (s.life as f32 / 12.0).min(1.0) };

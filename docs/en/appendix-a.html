@@ -1,0 +1,408 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Appendix A. Tables and names - Building SILTBORNE</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="A falling-matter action game for the terminal, built with Clione">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-2459343d.css">
+        <link rel="stylesheet" href="css/chrome-ae938929.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-e517239e.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-2fea54f4.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Building SILTBORNE</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="appendix-a-tables-and-names"><a class="header" href="#appendix-a-tables-and-names">Appendix A. Tables and names</a></h1>
+<p>The numbers come directly from the source code. The Japanese names are what the game displays.</p>
+<h2 id="materials"><a class="header" href="#materials">Materials</a></h2>
+<p>Flammability is in 1/256.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Code</th><th>In the game</th><th>English</th><th>Kind</th><th>Density</th><th>Hardness</th><th>Flammability</th><th>Glow</th><th>Conducts</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Air</code></td><td>空気</td><td>Air</td><td>Empty</td><td>0</td><td>1</td><td>–</td><td>–</td><td></td></tr>
+<tr><td><code>Bedrock</code></td><td>基岩</td><td>Bedrock</td><td>Solid</td><td>255</td><td>255</td><td>–</td><td>–</td><td></td></tr>
+<tr><td><code>Rock</code></td><td>岩</td><td>Rock</td><td>Solid</td><td>255</td><td>20</td><td>–</td><td>–</td><td></td></tr>
+<tr><td><code>Dense</code></td><td>緻密岩</td><td>Dense rock</td><td>Solid</td><td>255</td><td>60</td><td>–</td><td>–</td><td></td></tr>
+<tr><td><code>Ice</code></td><td>氷</td><td>Ice</td><td>Solid</td><td>255</td><td>14</td><td>–</td><td>–</td><td></td></tr>
+<tr><td><code>Wood</code></td><td>木材</td><td>Wood</td><td>Solid</td><td>255</td><td>12</td><td>9</td><td>–</td><td></td></tr>
+<tr><td><code>Metal</code></td><td>鋼材</td><td>Steel</td><td>Solid</td><td>255</td><td>90</td><td>–</td><td>–</td><td>✓</td></tr>
+<tr><td><code>Coal</code></td><td>石炭</td><td>Coal</td><td>Solid</td><td>255</td><td>12</td><td>5</td><td>–</td><td></td></tr>
+<tr><td><code>Moss</code></td><td>苔</td><td>Moss</td><td>Solid</td><td>255</td><td>4</td><td>40</td><td>–</td><td></td></tr>
+<tr><td><code>Sand</code></td><td>砂</td><td>Sand</td><td>Powder</td><td>180</td><td>1</td><td>–</td><td>–</td><td></td></tr>
+<tr><td><code>Rubble</code></td><td>瓦礫</td><td>Rubble</td><td>Powder</td><td>190</td><td>1</td><td>–</td><td>–</td><td></td></tr>
+<tr><td><code>Powder</code></td><td>爆薬</td><td>Explosive</td><td>Powder</td><td>170</td><td>1</td><td>200</td><td>–</td><td></td></tr>
+<tr><td><code>Glim</code></td><td>燐砂</td><td>Glim</td><td>Powder</td><td>230</td><td>1</td><td>–</td><td>0.28</td><td></td></tr>
+<tr><td><code>Water</code></td><td>水</td><td>Water</td><td>Liquid</td><td>100</td><td>1</td><td>–</td><td>–</td><td>✓</td></tr>
+<tr><td><code>Oil</code></td><td>油</td><td>Oil</td><td>Liquid</td><td>80</td><td>1</td><td>90</td><td>–</td><td></td></tr>
+<tr><td><code>Acid</code></td><td>酸</td><td>Acid</td><td>Liquid</td><td>110</td><td>1</td><td>–</td><td>0.3</td><td>✓</td></tr>
+<tr><td><code>Lava</code></td><td>溶岩</td><td>Lava</td><td>Liquid</td><td>160</td><td>1</td><td>–</td><td>0.95</td><td></td></tr>
+<tr><td><code>Coolant</code></td><td>冷媒</td><td>Coolant</td><td>Liquid</td><td>105</td><td>1</td><td>–</td><td>0.15</td><td></td></tr>
+<tr><td><code>Sludge</code></td><td>毒泥</td><td>Sludge (toxic)</td><td>Liquid</td><td>120</td><td>1</td><td>–</td><td>–</td><td>✓</td></tr>
+<tr><td><code>Verdant</code></td><td>翠液</td><td>Verdant fluid (heals)</td><td>Liquid</td><td>95</td><td>1</td><td>–</td><td>0.45</td><td></td></tr>
+<tr><td><code>Steam</code></td><td>蒸気</td><td>Steam</td><td>Gas</td><td>2</td><td>1</td><td>–</td><td>–</td><td></td></tr>
+<tr><td><code>Gas</code></td><td>可燃ガス</td><td>Flammable gas</td><td>Gas</td><td>1</td><td>1</td><td>255</td><td>–</td><td></td></tr>
+<tr><td><code>Smoke</code></td><td>煙</td><td>Smoke</td><td>Gas</td><td>3</td><td>1</td><td>–</td><td>–</td><td></td></tr>
+<tr><td><code>Fire</code></td><td>炎</td><td>Fire</td><td>Fire</td><td>0</td><td>1</td><td>–</td><td>0.85</td><td></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="cartridges"><a class="header" href="#cartridges">Cartridges</a></h2>
+<p>Delay is in steps (60 per second). Depth is the first one where it appears.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Code</th><th>In the game</th><th>English</th><th>Icon</th><th>Role</th><th>Pressure</th><th>Delay</th><th>Price</th><th>Depth</th><th>Effect</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Spark</code></td><td>火花弾</td><td>Spark</td><td><code>*</code></td><td>Shot</td><td>4.0</td><td>6</td><td>40</td><td>1</td><td>Basic straight shot. Ignites oil and gas</td></tr>
+<tr><td><code>Drill</code></td><td>掘削弾</td><td>Drill</td><td><code>D</code></td><td>Shot</td><td>5.0</td><td>4</td><td>60</td><td>1</td><td>Short range. Digs deep into rock</td></tr>
+<tr><td><code>Bomb</code></td><td>榴弾</td><td>Bomb</td><td><code>O</code></td><td>Shot</td><td>26.0</td><td>26</td><td>90</td><td>1</td><td>Flies in an arc and explodes on impact</td></tr>
+<tr><td><code>Water</code></td><td>放水</td><td>Water jet</td><td><code>w</code></td><td>Shot</td><td>3.0</td><td>2</td><td>50</td><td>1</td><td>Sprays water: extinguishes, cools, conducts</td></tr>
+<tr><td><code>Oil</code></td><td>放油</td><td>Oil jet</td><td><code>o</code></td><td>Shot</td><td>3.0</td><td>2</td><td>50</td><td>1</td><td>Sprays oil. Combine it with fire</td></tr>
+<tr><td><code>Acid</code></td><td>酸弾</td><td>Acid shot</td><td><code>a</code></td><td>Shot</td><td>14.0</td><td>14</td><td>110</td><td>2</td><td>Bursts and scatters acid that dissolves even rock</td></tr>
+<tr><td><code>Flame</code></td><td>火炎</td><td>Flame</td><td><code>f</code></td><td>Shot</td><td>3.0</td><td>2</td><td>80</td><td>1</td><td>Short-range flamethrower</td></tr>
+<tr><td><code>Frost</code></td><td>凍結弾</td><td>Frost shot</td><td><code>F</code></td><td>Shot</td><td>9.0</td><td>10</td><td>100</td><td>2</td><td>Slows enemies, freezes water, hardens lava</td></tr>
+<tr><td><code>Arc</code></td><td>雷撃</td><td>Lightning</td><td><code>z</code></td><td>Shot</td><td>16.0</td><td>14</td><td>140</td><td>2</td><td>Discharges through water and steel at the impact</td></tr>
+<tr><td><code>Bounce</code></td><td>反射弾</td><td>Bouncer</td><td><code>%</code></td><td>Shot</td><td>5.0</td><td>7</td><td>70</td><td>1</td><td>Bounces off walls many times</td></tr>
+<tr><td><code>Seeker</code></td><td>追尾虫</td><td>Seeker</td><td><code>@</code></td><td>Shot</td><td>9.0</td><td>11</td><td>120</td><td>2</td><td>A living shot that turns toward enemies</td></tr>
+<tr><td><code>Magma</code></td><td>溶岩弾</td><td>Magma shot</td><td><code>L</code></td><td>Shot</td><td>22.0</td><td>22</td><td>160</td><td>3</td><td>Leaves lava at the impact. Mind your feet</td></tr>
+<tr><td><code>Warp</code></td><td>転移弾</td><td>Warp shot</td><td><code>T</code></td><td>Shot</td><td>24.0</td><td>16</td><td>170</td><td>2</td><td>Moves you to the impact</td></tr>
+<tr><td><code>Sand</code></td><td>砂壁</td><td>Sand wall</td><td><code>s</code></td><td>Shot</td><td>6.0</td><td>3</td><td>40</td><td>1</td><td>Sprays sand for footholds and filling holes</td></tr>
+<tr><td><code>Twin</code></td><td>二連結</td><td>Twin link</td><td><code>2</code></td><td>Link</td><td>2.0</td><td>2</td><td>110</td><td>1</td><td>Fires the next 2 shots together</td></tr>
+<tr><td><code>Triple</code></td><td>三連結</td><td>Triple link</td><td><code>3</code></td><td>Link</td><td>5.0</td><td>5</td><td>190</td><td>3</td><td>Fires the next 3 shots together</td></tr>
+<tr><td><code>Force</code></td><td>増圧</td><td>Force</td><td><code>+</code></td><td>Modifier</td><td>5.0</td><td>3</td><td>90</td><td>1</td><td>Damage +60%</td></tr>
+<tr><td><code>Haste</code></td><td>加速</td><td>Haste</td><td><code>&gt;</code></td><td>Modifier</td><td>1.0</td><td>0</td><td>50</td><td>1</td><td>Speed +60% and more range</td></tr>
+<tr><td><code>Homing</code></td><td>誘導</td><td>Homing</td><td><code>?</code></td><td>Modifier</td><td>5.0</td><td>2</td><td>130</td><td>2</td><td>The shot turns toward enemies</td></tr>
+<tr><td><code>Fuse</code></td><td>信管</td><td>Fuse</td><td><code>!</code></td><td>Fuse</td><td>4.0</td><td>2</td><td>150</td><td>2</td><td>The next shot carries the one after it and releases it on impact</td></tr>
+<tr><td><code>Burst</code></td><td>爆裂化</td><td>Burst</td><td><code>X</code></td><td>Modifier</td><td>14.0</td><td>10</td><td>170</td><td>2</td><td>Small explosion on impact</td></tr>
+<tr><td><code>OilTrail</code></td><td>油の尾</td><td>Oil trail</td><td><code>~</code></td><td>Modifier</td><td>3.0</td><td>1</td><td>70</td><td>1</td><td>Leaves oil along the path</td></tr>
+<tr><td><code>FireTrail</code></td><td>火の尾</td><td>Fire trail</td><td><code>^</code></td><td>Modifier</td><td>5.0</td><td>1</td><td>100</td><td>2</td><td>Leaves fire along the path</td></tr>
+<tr><td><code>Rapid</code></td><td>速射</td><td>Rapid</td><td><code>-</code></td><td>Modifier</td><td>0.0</td><td>-5</td><td>120</td><td>1</td><td>Shortens the time to the next shot</td></tr>
+<tr><td><code>Bore</code></td><td>穿孔</td><td>Bore</td><td><code>=</code></td><td>Modifier</td><td>6.0</td><td>3</td><td>140</td><td>2</td><td>Digs through rock and pierces enemies</td></tr>
+<tr><td><code>Rubber</code></td><td>ゴム被覆</td><td>Rubber coat</td><td><code>b</code></td><td>Modifier</td><td>1.0</td><td>0</td><td>60</td><td>1</td><td>Bounces 3 times</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="creatures"><a class="header" href="#creatures">Creatures</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Code</th><th>In the game</th><th>English</th><th>Health</th><th>Size</th><th>Touch damage</th><th>Flies</th><th>Spills</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Diver</code></td><td>潜工</td><td>Diver (you)</td><td>100.0</td><td>5x7</td><td>0.0</td><td></td><td>–</td></tr>
+<tr><td><code>Crab</code></td><td>泥ガニ</td><td>Mud crab</td><td>26.0</td><td>7x4</td><td>9.0</td><td></td><td>Sludge (toxic)</td></tr>
+<tr><td><code>Moth</code></td><td>灯籠蛾</td><td>Lantern moth</td><td>12.0</td><td>5x4</td><td>4.0</td><td>✓</td><td>Fire</td></tr>
+<tr><td><code>Stalk</code></td><td>噴き茸</td><td>Spore stalk</td><td>24.0</td><td>5x7</td><td>5.0</td><td></td><td>Sludge (toxic)</td></tr>
+<tr><td><code>Jelly</code></td><td>酸クラゲ</td><td>Acid jelly</td><td>30.0</td><td>7x6</td><td>7.0</td><td>✓</td><td>Acid</td></tr>
+<tr><td><code>Drone</code></td><td>鋲打ち機</td><td>Riveter</td><td>28.0</td><td>7x4</td><td>6.0</td><td>✓</td><td>Oil</td></tr>
+<tr><td><code>Wisp</code></td><td>霜だま</td><td>Frost orb</td><td>24.0</td><td>5x5</td><td>7.0</td><td>✓</td><td>Coolant</td></tr>
+<tr><td><code>Slug</code></td><td>熔ナメクジ</td><td>Molten slug</td><td>48.0</td><td>9x4</td><td>12.0</td><td></td><td>Lava</td></tr>
+<tr><td><code>Borer</code></td><td>岩食い</td><td>Rock eater</td><td>42.0</td><td>5x5</td><td>11.0</td><td>✓</td><td>Sludge (toxic)</td></tr>
+<tr><td><code>Keg</code></td><td>樽背負い</td><td>Keg carrier</td><td>14.0</td><td>6x5</td><td>0.0</td><td></td><td>Explosive</td></tr>
+<tr><td><code>Boiler</code></td><td>炉心の主「大釜」</td><td>Great Cauldron</td><td>1100.0</td><td>23x17</td><td>18.0</td><td>✓</td><td>Oil</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="refits"><a class="header" href="#refits">Refits</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Code</th><th>In the game</th><th>English</th><th>Effect</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Armor</code></td><td>増加装甲</td><td>Extra armor</td><td>Maximum health +40, repaired at once</td></tr>
+<tr><td><code>FireSuit</code></td><td>耐火服</td><td>Fire suit</td><td>You do not catch fire. Half damage from lava</td></tr>
+<tr><td><code>FuelTank</code></td><td>噴射燃料増槽</td><td>Fuel tank</td><td>About twice the jet fuel</td></tr>
+<tr><td><code>BlastPlate</code></td><td>防爆板</td><td>Blast plate</td><td>75% less damage from explosions</td></tr>
+<tr><td><code>AcidCoat</code></td><td>耐蝕塗装</td><td>Acid coating</td><td>Immune to acid and toxic sludge</td></tr>
+<tr><td><code>Salvage</code></td><td>部品回収</td><td>Salvage</td><td>Each kill restores 3 health</td></tr>
+<tr><td><code>Magnet</code></td><td>燐砂磁石</td><td>Glim magnet</td><td>Pulls in nearby glim</td></tr>
+<tr><td><code>Furnace</code></td><td>増圧炉</td><td>Pressure furnace</td><td>Nozzle pressure recovers 60% faster</td></tr>
+<tr><td><code>Servo</code></td><td>高速サーボ</td><td>Fast servos</td><td>Movement speed +25%</td></tr>
+<tr><td><code>Spare</code></td><td>予備動力</td><td>Reserve power</td><td>Returns you from destruction once</td></tr>
+<tr><td><code>Lamp</code></td><td>大型探照灯</td><td>Large lamp</td><td>Lights a much larger area</td></tr>
+<tr><td><code>Insulator</code></td><td>絶縁体</td><td>Insulator</td><td>Immune to discharge, shorter chill</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="places"><a class="header" href="#places">Places</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Place</th><th>In the game</th><th>English</th></tr>
+</thead>
+<tbody>
+<tr><td>Depth 1</td><td>沈泥坑道</td><td>Silt Galleries</td></tr>
+<tr><td>Depth 2</td><td>油槽街区</td><td>Oil Tank District</td></tr>
+<tr><td>Depth 3</td><td>霜晶洞</td><td>Rime Caverns</td></tr>
+<tr><td>Depth 4</td><td>熔鉱底</td><td>Foundry Floor</td></tr>
+<tr><td>Bottom</td><td>炉心</td><td>The Core</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="words-on-the-screen"><a class="header" href="#words-on-the-screen">Words on the screen</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>In the game</th><th>English</th></tr>
+</thead>
+<tbody>
+<tr><td>沈泥の潜工</td><td>The Diver of the Silt (subtitle)</td></tr>
+<tr><td>耐久 / ジェット / 圧力 / タンク</td><td>Health / jet fuel / pressure / tank</td></tr>
+<tr><td>燐砂</td><td>Glim, the money</td></tr>
+<tr><td>心火</td><td>Heartflame, the goal</td></tr>
+<tr><td>ハッチ</td><td>Hatch, the exit</td></tr>
+<tr><td>整備室</td><td>Workshop</td></tr>
+<tr><td>備品箱 / 動力核 / 修理台</td><td>Supply crate / power core / repair station</td></tr>
+<tr><td>延焼 / 毒 / 凍え / 濡れ</td><td>Burning / poisoned / chilled / wet</td></tr>
+<tr><td>ノズル整備 / カートリッジ袋</td><td>Nozzle editor / cartridge bag</td></tr>
+<tr><td>探査図</td><td>Map</td></tr>
+<tr><td>一時停止 / 消音</td><td>Paused / muted</td></tr>
+<tr><td>自己ベスト</td><td>Best score</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="controls"><a class="header" href="#controls">Controls</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Input</th><th>Action</th></tr>
+</thead>
+<tbody>
+<tr><td><code>A</code> <code>D</code> / <code>W</code> <code>Space</code></td><td>Move / jet</td></tr>
+<tr><td>Mouse or arrow keys</td><td>Aim</td></tr>
+<tr><td>Left button / <code>J</code></td><td>Fire the nozzle</td></tr>
+<tr><td>Right button / <code>K</code></td><td>Spray the tank</td></tr>
+<tr><td><code>F</code></td><td>Draw liquid into the tank</td></tr>
+<tr><td><code>1</code>–<code>4</code> / <code>Q</code> / wheel</td><td>Switch nozzles</td></tr>
+<tr><td><code>E</code></td><td>Take, buy, enter the hatch</td></tr>
+<tr><td><code>Tab</code></td><td>Edit cartridges (<code>X</code> dismantles)</td></tr>
+<tr><td><code>M</code> / <code>N</code> / <code>Esc</code> / <code>Ctrl+C</code></td><td>Map / mute / pause / quit</td></tr>
+</tbody>
+</table>
+</div>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="21-extending.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="appendix-b.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="21-extending.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="appendix-b.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-c2a407aa.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-a0b12cfe.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="language-9907bb63.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

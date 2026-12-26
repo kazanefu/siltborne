@@ -1,6 +1,6 @@
 # SILTBORNE — 沈泥の潜工
 
-[Clione](https://kazanefu.github.io/clione_docs/ja/) 0.2 で作った、ターミナル用の物質シミュレーション・アクションローグライトです。
+[Clione](https://kazanefu.github.io/clione_docs/ja/) 0.3 と `clione_pxphysics` で作った、ターミナル用の物質シミュレーション・アクションローグライトです。
 沈んだ錬金工場を潜水服の作業機械で潜り、4つの層と整備室を抜けて、最深部の「大釜」から心火を取り戻します。
 落ちる砂・流れる液体・燃え広がる火を武器にするジャンルのゲームですが、世界観・敵・武器・地形・音はすべてオリジナルです。
 
@@ -36,12 +36,21 @@ cargo run --release -- --mute      # 消音で始める
 
 | ファイル | 内容 |
 |---|---|
-| `mat.rs` `grid.rs` | 24種の物質と、そのシミュレーション(静止した区画は眠る) |
+| `mat.rs` | 24種の物質と反応を `clione_pxphysics` の `Materials` として定義 |
+| `grid.rs` | `PixelWorld` を包む層。霧、通電、苔の成長、爆薬の起爆、掘削を追加 |
 | `gun.rs` | ノズルとカートリッジ |
 | `actors.rs` `sim.rs` | コンポーネントと `FixedUpdate` のシステム |
 | `level.rs` | 地形生成 |
 | `view.rs` `ui.rs` | 半ブロック描画・光・霧、HUD と各画面 |
-| `term.rs` | マウスと全角文字に対応した、Clione の端末プラグインの代替 |
 | `sfx.rs` | 起動時に合成する効果音と曲 |
+
+## 作り方
+
+このゲームを空のフォルダーから作る手順書が `docs/` にあります([日本語](docs/ja/index.html) / [English](docs/en/index.html))。原稿は `book/` です。
+
+```sh
+mdbook build book/ja && mdbook build book/en   # docs/ に出力
+python book/check.py                           # 手順どおりに作れるかを検証
+```
 
 自己ベストは `%APPDATA%\siltborne\best.txt` に保存されます。テストは `cargo test`(端末も音声機器も不要)です。

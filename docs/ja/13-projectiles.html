@@ -1,0 +1,577 @@
+<!DOCTYPE HTML>
+<html lang="ja" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>弾 - SILTBORNE の作り方</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="Clione で作る、落ちる砂のターミナルアクションゲーム">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-2459343d.css">
+        <link rel="stylesheet" href="css/chrome-ae938929.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-79d49f08.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-087433d7.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">SILTBORNE の作り方</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="13-弾"><a class="header" href="#13-弾">13. 弾</a></h1>
+<!-- file: src/sim.rs add -->
+<p><strong><code>src/sim.rs</code></strong> — 続きに追加</p>
+<pre><code class="language-rust ignore">fn fly_projectiles(ctx: &amp;mut SystemContext) {
+    if !running(ctx) {
+        return;
+    }
+    let grid = ctx.resource_mut::&lt;Grid&gt;().unwrap();
+    let run = ctx.resource_mut::&lt;Run&gt;().unwrap();
+    let fx = ctx.resource_mut::&lt;Fx&gt;().unwrap();
+    let mut creatures = ctx.query_mut::&lt;&amp;mut Creature&gt;();
+    let mut projs = ctx.query_mut::&lt;&amp;mut Proj&gt;();
+    let mut released: Vec&lt;(Shot, f32, f32, f32)&gt; = Vec::new();
+    let mut warp = None;
+
+    for (e, p) in projs.iter_mut() {
+        p.age += 1;
+        p.life -= 1;
+        p.rest = (p.rest - 1).max(0);
+        let (gravity, homing) = match &amp;p.ammo {
+            Ammo::Player(s) =&gt; (
+                match s.cart {
+                    Cart::Bomb | Cart::Acid | Cart::Magma =&gt; 0.035,
+                    Cart::Bounce =&gt; 0.012,
+                    _ =&gt; 0.0,
+                },
+                s.mods.homing || s.cart == Cart::Seeker,
+            ),
+            Ammo::Spore | Ammo::Spit =&gt; (0.03, false),
+            _ =&gt; (0.0, false),
+        };
+        p.vy += gravity;
+        if homing {
+            let near = creatures
+                .iter_mut()
+                .filter(|(_, c)| !c.is_player() &amp;&amp; c.hp &gt; 0.0)
+                .map(|(_, c)| c.center())
+                .map(|(x, y)| ((x - p.x).hypot(y - p.y), x, y))
+                .filter(|t| t.0 &lt; 80.0)
+                .min_by(|a, b| a.0.total_cmp(&amp;b.0));
+            if let Some((d, x, y)) = near {
+                let v = p.vx.hypot(p.vy);
+                p.vx += (x - p.x) / d.max(1.0) * v * 0.13;
+                p.vy += (y - p.y) / d.max(1.0) * v * 0.13;
+                let k = v / p.vx.hypot(p.vy).max(0.01);
+                p.vx *= k;
+                p.vy *= k;
+            }
+        }</code></pre>
+<p>追尾は、向きだけを変えて速さを保ちます。速さを戻さないと、曲がるたびに加速してしまいます。</p>
+<!-- file: src/sim.rs cont -->
+<p><strong><code>src/sim.rs</code></strong> — 直後に追加(空行なし)</p>
+<pre><code class="language-rust ignore">        if let Ammo::Player(Shot { mods, .. }) = &amp;p.ammo
+            &amp;&amp; let Some(m) = mods.trail
+            &amp;&amp; grid.get(p.x as i32, p.y as i32) == Mat::Air
+            &amp;&amp; p.age &gt; 3
+        {
+            grid.set(p.x as i32, p.y as i32, m);
+        }</code></pre>
+<h2 id="すり抜けない移動"><a class="header" href="#すり抜けない移動">すり抜けない移動</a></h2>
+<p>速い弾は1ステップで4ピクセル以上進みます。一度に動かすと薄い壁を飛び越えるので、1ピクセルずつ進めて毎回調べます。</p>
+<!-- file: src/sim.rs add -->
+<p><strong><code>src/sim.rs</code></strong> — 続きに追加</p>
+<pre><code class="language-rust ignore">        let speed = p.vx.hypot(p.vy);
+        let n = speed.ceil().max(1.0);
+        let mut hit = false;
+        for _ in 0..n as i32 {
+            let (ox, oy) = (p.x, p.y);
+            p.x += p.vx / n;
+            p.y += p.vy / n;
+            let (ix, iy) = (p.x.floor() as i32, p.y.floor() as i32);
+            let m = grid.get(ix, iy);
+            if m.blocks() {
+                if p.dig &gt; 0 &amp;&amp; m != Mat::Bedrock {
+                    // Bite a hole and lose some of the digging budget.
+                    let r = if matches!(&amp;p.ammo, Ammo::Player(s) if s.cart == Cart::Drill) {
+                        4
+                    } else {
+                        3
+                    };
+                    grid.dig(ix, iy, r, 62.0, (-p.vx * 0.15, 0.0));
+                    p.dig -= r;
+                    if grid.blocks(ix, iy) {
+                        p.dig = 0;
+                    }
+                    continue;
+                }
+                if p.bounce &gt; 0 {
+                    p.bounce -= 1;
+                    let bx = grid.blocks(p.x.floor() as i32, oy.floor() as i32);
+                    let by = grid.blocks(ox.floor() as i32, p.y.floor() as i32);
+                    if bx || !by {
+                        p.vx = -p.vx;
+                    }
+                    if by || !bx {
+                        p.vy = -p.vy;
+                    }
+                    (p.x, p.y) = (ox, oy);
+                    continue;
+                }
+                (p.x, p.y) = (ox, oy);
+                hit = true;
+                break;
+            }
+            // Fire-carrying shots ignite what they pass through.
+            if m.info().burn &gt; 0
+                &amp;&amp; matches!(&amp;p.ammo, Ammo::Player(s) if matches!(s.cart, Cart::Spark | Cart::Flame | Cart::Bomb | Cart::Magma))
+            {
+                grid.ignite(ix, iy);
+            }
+            if p.rest &gt; 0 {
+                continue;
+            }
+            let friendly = matches!(p.ammo, Ammo::Player(_));
+            let body = creatures.iter_mut().map(|(_, c)| c).find(|c| {
+                c.is_player() != friendly
+                    &amp;&amp; c.hp &gt; 0.0
+                    &amp;&amp; c.contains(p.x, p.y, 0.6)
+                    &amp;&amp; (friendly || c.grace == 0)
+            });
+            if let Some(c) = body {
+                let mut dmg = p.dmg;
+                match &amp;p.ammo {
+                    Ammo::Player(s) =&gt; {
+                        match s.cart {
+                            Cart::Flame if !c.breed.fireproof() =&gt; c.burn = c.burn.max(100),
+                            Cart::Flame =&gt; dmg *= 0.2,
+                            Cart::Frost =&gt; {
+                                c.chill = c.chill.max(170);
+                                if c.breed.fireproof() {
+                                    dmg *= 2.2;
+                                }
+                            }
+                            Cart::Arc if c.wet &gt; 0 =&gt; dmg *= 1.8,
+                            _ =&gt; {}
+                        }
+                        fx.cues.push(Cue::Hit);
+                    }
+                    other =&gt; {
+                        run.killer = match other {
+                            Ammo::Spore =&gt; "噴き茸の胞子",
+                            Ammo::Rivet =&gt; "鋲",
+                            Ammo::Chill =&gt; "凍てつく弾",
+                            Ammo::Spit =&gt; "溶岩の飛沫",
+                            _ =&gt; "大釜の火球",
+                        };
+                        match other {
+                            Ammo::Spore =&gt; c.poison = c.poison.max(150),
+                            Ammo::Chill =&gt; {
+                                c.chill =
+                                    c.chill.max(if run.has(Refit::Insulator) { 25 } else { 90 })
+                            }
+                            _ =&gt; {}
+                        }
+                        c.grace = 14;
+                        run.shake = 1.5;
+                        fx.cues.push(Cue::Hurt);
+                    }
+                }
+                hurt(c, dmg);
+                if c.breed != Breed::Boiler {
+                    c.vx += p.vx * 0.14;
+                    c.vy += p.vy * 0.14;
+                }
+                let color = c.breed.info().blood.info().color;
+                fx.puff(&amp;mut grid.rng, p.x, p.y, 5, color, 0.9);
+                if friendly &amp;&amp; p.dig &gt; 0 {
+                    p.rest = 10;
+                    continue;
+                }
+                hit = true;
+                break;
+            }
+        }</code></pre>
+<p>壁に当たったときの優先順位は、<strong>掘る → 跳ね返る → 着弾</strong>です。掘る弾は予算 <code>dig</code> を使い切ると普通の弾に戻ります。跳ね返りは、横だけ、縦だけ動かした位置を調べて、どちらの向きの壁かを判断します。</p>
+<h2 id="着弾"><a class="header" href="#着弾">着弾</a></h2>
+<!-- file: src/sim.rs cont -->
+<p><strong><code>src/sim.rs</code></strong> — 直後に追加(空行なし)</p>
+<pre><code class="language-rust ignore">        if grid.get(p.x as i32, p.y as i32).kind() == Kind::Liquid {
+            p.vx *= 0.96;
+            p.vy *= 0.96;
+        }
+        if !(hit || p.life &lt;= 0) || p.dead {
+            continue;
+        }
+        p.dead = true;
+        ctx.commands().despawn(e);
+        let (x, y) = (p.x, p.y);
+        let r = &amp;mut grid.rng;
+        match &amp;p.ammo {
+            Ammo::Player(s) =&gt; {
+                match s.cart {
+                    Cart::Bomb =&gt; fx.blasts.push(Blast {
+                        x,
+                        y,
+                        r: 12.0,
+                        dmg: 42.0 * s.mods.dmg,
+                    }),
+                    Cart::Acid | Cart::Magma =&gt; {
+                        let (m, n) = if s.cart == Cart::Acid {
+                            (Mat::Acid, 46)
+                        } else {
+                            (Mat::Lava, 30)
+                        };
+                        for _ in 0..n {
+                            let a = r.range(0.0, std::f32::consts::TAU);
+                            let v = r.range(0.1, 1.1);
+                            fx.fling(x, y, a.cos() * v, a.sin() * v - 0.3, m, true);
+                        }
+                    }
+                    Cart::Frost =&gt; {
+                        for dy in -5i32..=5 {
+                            for dx in -5i32..=5 {
+                                if dx * dx + dy * dy &gt; 26 {
+                                    continue;
+                                }
+                                let (gx, gy) = (x as i32 + dx, y as i32 + dy);
+                                match grid.get(gx, gy) {
+                                    Mat::Water =&gt; grid.set(gx, gy, Mat::Ice),
+                                    Mat::Lava =&gt; grid.set(gx, gy, Mat::Rock),
+                                    Mat::Fire =&gt; grid.set(gx, gy, Mat::Air),
+                                    _ =&gt; {}
+                                }
+                            }
+                        }
+                        fx.puff(&amp;mut grid.rng, x, y, 14, [170, 240, 255], 1.0);
+                    }
+                    Cart::Arc =&gt; {
+                        let cells = grid.conduct(x as i32, y as i32, 700);
+                        fx.cues.push(Cue::Zap);
+                        for (_, c) in creatures.iter_mut() {
+                            if c.is_player() &amp;&amp; run.has(Refit::Insulator) {
+                                continue;
+                            }
+                            let n = cells
+                                .iter()
+                                .filter(|q| c.contains(q.0 as f32, q.1 as f32, 1.0))
+                                .count();
+                            if n &gt; 0 {
+                                hurt(
+                                    c,
+                                    if c.is_player() {
+                                        12.0
+                                    } else {
+                                        26.0 * s.mods.dmg
+                                    },
+                                );
+                                if c.is_player() {
+                                    run.killer = "感電";
+                                }
+                            }
+                        }
+                        if !cells.is_empty() {
+                            fx.arcs.push((cells, 12));
+                        }
+                        fx.puff(&amp;mut grid.rng, x, y, 10, [200, 200, 255], 1.4);
+                    }
+                    Cart::Flame | Cart::Spark =&gt; {
+                        let (gx, gy) = (x as i32, y as i32);
+                        if grid.get(gx, gy) == Mat::Air
+                            &amp;&amp; (s.cart == Cart::Flame || grid.rng.chance(0.25))
+                        {
+                            grid.set(gx, gy, Mat::Fire);
+                        }
+                        for (dx, dy) in [(0, 1), (1, 0), (-1, 0), (0, -1)] {
+                            grid.ignite(gx + dx, gy + dy);
+                        }
+                        fx.puff(&amp;mut grid.rng, x, y, 4, [255, 210, 110], 0.8);
+                    }
+                    Cart::Warp =&gt; warp = Some((x, y)),
+                    _ =&gt; fx.puff(&amp;mut grid.rng, x, y, 5, s.cart.info().color, 0.7),
+                }
+                if s.mods.burst {
+                    fx.blasts.push(Blast {
+                        x,
+                        y,
+                        r: 7.0,
+                        dmg: 16.0 * s.mods.dmg,
+                    });
+                }
+                let back = (-p.vy).atan2(-p.vx);
+                let a = if hit { back } else { p.vy.atan2(p.vx) };
+                for q in &amp;s.payload {
+                    released.push((q.clone(), x, y, a));
+                }
+            }
+            Ammo::Spore =&gt; {
+                for _ in 0..9 {
+                    let (vx, vy) = (r.range(-0.6, 0.6), r.range(-0.7, 0.2));
+                    fx.fling(x, y, vx, vy, Mat::Sludge, false);
+                }
+            }
+            Ammo::Spit =&gt; {
+                for _ in 0..7 {
+                    let (vx, vy) = (r.range(-0.5, 0.5), r.range(-0.7, 0.1));
+                    fx.fling(x, y, vx, vy, Mat::Lava, false);
+                }
+            }
+            Ammo::Chill =&gt; {
+                for _ in 0..5 {
+                    let (vx, vy) = (r.range(-0.5, 0.5), r.range(-0.6, 0.2));
+                    fx.fling(x, y, vx, vy, Mat::Coolant, false);
+                }
+            }
+            Ammo::Rivet =&gt; fx.puff(r, x, y, 4, [220, 220, 230], 0.7),
+            Ammo::Orb =&gt; {
+                fx.puff(r, x, y, 8, [255, 160, 60], 0.8);
+                if grid.get(x as i32, y as i32) == Mat::Air {
+                    grid.set(x as i32, y as i32, Mat::Fire);
+                }
+            }
+        }
+    }</code></pre>
+<p><code>p.dead</code> を先に立てるのは、削除の命令が後で効くからです。凍結弾は水を氷に、溶岩を岩に変え、雷撃は <code>conduct</code> でつながった水や鋼材に触れている全員へ届きます。自分も含みます。</p>
+<!-- file: src/sim.rs cont -->
+<p><strong><code>src/sim.rs</code></strong> — 直後に追加(空行なし)</p>
+<pre><code class="language-rust ignore">    for (s, x, y, a) in released {
+        launch(ctx, grid, fx, s, x, y, a);
+    }
+    if let Some((x, y)) = warp
+        &amp;&amp; let Some((_, c)) = creatures.iter_mut().find(|(_, c)| c.is_player())
+    {
+        fx.puff(
+            &amp;mut grid.rng,
+            c.x + 2.0,
+            c.y + 3.0,
+            20,
+            [220, 110, 255],
+            1.2,
+        );
+        // Find the closest spot around the impact where the body fits.
+        let spot = (0..14)
+            .flat_map(|r: i32| (-r..=r).flat_map(move |a| [(a, -r), (a, r), (-r, a), (r, a)]))
+            .map(|(dx, dy)| (x as i32 - 2 + dx, y as i32 - 3 + dy))
+            .find(|(x, y)| grid.box_free(*x, *y, 5, 7));
+        if let Some((nx, ny)) = spot {
+            (c.x, c.y, c.vx, c.vy) = (nx as f32, ny as f32, 0.0, 0.0);
+            fx.puff(&amp;mut grid.rng, x, y, 20, [220, 110, 255], 1.2);
+        }
+    }
+}</code></pre>
+<p>信管の中身は、弾の列を処理し終えてから放ちます。転移は、着弾点の近くで体が入る空きを探してから移動します。</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="12-foes.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="14-reactions.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="12-foes.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="14-reactions.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-c2a407aa.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-a0b12cfe.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="language-9907bb63.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

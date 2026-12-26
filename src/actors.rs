@@ -159,51 +159,30 @@ impl Creature {
         self.breed == Breed::Diver
     }
 
-    /// Moves by the current velocity, colliding with solid cells one cell at a time.
+    /// Moves by the current velocity. The body occupies whole cells; the fraction of its
+    /// position only accumulates.
     pub fn slide(&mut self, g: &mut Grid) {
         self.unbury(g);
-        let (w, h) = self.size();
         let slow = if self.chill > 0 { 0.5 } else { 1.0 };
-        let (mut left, dir) = ((self.vx * slow).abs(), self.vx.signum());
-        while left > 0.0 {
-            let d = left.min(1.0);
-            left -= d;
-            let nx = self.x + dir * d;
-            if g.box_free(nx.floor() as i32, self.y.floor() as i32, w, h) {
-                self.x = nx;
-                continue;
-            }
-            let climb = (1..=3).find(|up| {
-                g.box_free(nx.floor() as i32, self.y.floor() as i32 - up, w, h)
-                    && g.box_free(self.x.floor() as i32, self.y.floor() as i32 - up, w, h)
-            });
-            match climb {
-                Some(up) => {
-                    self.x = nx;
-                    self.y -= up as f32;
-                }
-                None => {
-                    self.vx = 0.0;
-                    break;
-                }
-            }
+        let cell = |x: f32, y: f32| (x.floor() as i32, y.floor() as i32);
+        let from = cell(self.x, self.y);
+        let nx = self.x + self.vx * slow;
+        let (x, y, hit, _) = g.walk(from, self.size(), (nx.floor() as i32 - from.0, 0), 3);
+        self.y -= (from.1 - y) as f32;
+        if hit {
+            (self.x, self.vx) = (x as f32, 0.0);
+        } else {
+            self.x = nx;
         }
-        let (mut left, dir) = ((self.vy * slow).abs(), self.vy.signum());
-        self.grounded = false;
-        while left > 0.0 {
-            let d = left.min(1.0);
-            left -= d;
-            let ny = self.y + dir * d;
-            if g.box_free(self.x.floor() as i32, ny.floor() as i32, w, h) {
-                self.y = ny;
-            } else {
-                if dir > 0.0 {
-                    self.grounded = true;
-                    self.y = self.y.floor();
-                }
-                self.vy = 0.0;
-                break;
-            }
+
+        let from = cell(self.x, self.y);
+        let ny = self.y + self.vy * slow;
+        let (_, y, _, hit) = g.walk(from, self.size(), (0, ny.floor() as i32 - from.1), 0);
+        self.grounded = hit && self.vy > 0.0;
+        if hit {
+            (self.y, self.vy) = (y as f32, 0.0);
+        } else {
+            self.y = ny;
         }
     }
 

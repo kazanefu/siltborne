@@ -1,6 +1,6 @@
 //! Headless playthroughs of the complete game. Set `SILT_SHOTS=dir` to dump frames.
 
-use crate::{actors::*, build_game, grid::Grid, gun::*, level::Place, mat::Mat, sim::*, term::Mouse, view::View};
+use crate::{actors::*, build_game, grid::Grid, gun::*, level::Place, mat::Mat, sim::*, view::View};
 use clione::prelude::*;
 use std::{fmt::Write, time::Duration};
 
@@ -8,6 +8,10 @@ const STEP: Duration = Duration::from_micros(16_667);
 
 fn key(app: &mut App, k: Key, state: ButtonState) {
     app.world_mut().send_message(InputEvent::Keyboard(KeyboardEvent { key: k, key_code: None, modifiers: KeyboardModifiers::default(), state }));
+}
+
+fn mouse(app: &mut App, x: i32, y: i32, kind: MouseEventKind) {
+    app.world_mut().send_message(InputEvent::Mouse(MouseEvent { position: Vec2i::new(x, y), kind, modifiers: KeyboardModifiers::default() }));
 }
 
 fn tap(app: &mut App, k: Key) {
@@ -86,6 +90,10 @@ fn every_screen_draws_at_every_size() {
         app.world_mut().send_message(InputEvent::Resize(Size::new(90, 30)));
         run_for(&mut app, 2);
         assert_eq!(app.world().resource::<OutputFrame>().unwrap().frame.size(), Size::new(90, 30));
+        // A minimized window may report no size at all.
+        tap(&mut app, Key::Escape);
+        app.world_mut().send_message(InputEvent::Resize(Size::new(0, 0)));
+        run_for(&mut app, 2);
     }
 }
 
@@ -170,7 +178,7 @@ fn every_cartridge_fires_with_every_modifier() {
             (n.pmax, n.pressure, n.delay, n.reload) = (999.0, 999.0, 1, 1);
             app.world_mut().resource_mut::<Run>().unwrap().nozzles = vec![n];
             hero(&mut app).hp = 100.0;
-            app.world_mut().resource_mut::<Mouse>().unwrap().left = true;
+            mouse(&mut app, 60, 8, MouseEventKind::Pressed(MouseButton::Left));
             run_for(&mut app, 12);
             assert_ne!(screen(&app), Screen::Dead);
         }
@@ -208,8 +216,11 @@ fn bots_survive_every_depth_without_panics() {
                 }
                 let r = app.world_mut().resource_mut::<Run>().unwrap();
                 r.nozzles[0] = Nozzle::random(&mut rng, 3);
-                let m = app.world_mut().resource_mut::<Mouse>().unwrap();
-                (m.col, m.row, m.left, m.right) = (rng.int(0, 200), rng.int(0, 56), rng.chance(0.8), rng.chance(0.3));
+                let (x, y) = (rng.int(0, 200), rng.int(0, 56));
+                for (b, p) in [(MouseButton::Left, 0.8), (MouseButton::Right, 0.3)] {
+                    let kind = if rng.chance(p) { MouseEventKind::Pressed(b) } else { MouseEventKind::Released(b) };
+                    mouse(&mut app, x, y, kind);
+                }
             }
             let c = hero(&mut app);
             c.hp = c.max;
