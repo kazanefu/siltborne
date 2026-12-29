@@ -10,6 +10,7 @@ This book builds **SILTBORNE**, an action game for the terminal, from an empty f
 - Weapons assembled from 26 kinds of cartridges
 - Four generated depths, workshops between them, and a final boss
 - Light and fog, a map, a HUD, and synthesized effects and music
+- An encyclopedia with the numbers of every cartridge, enemy, item, and material
 - Automated tests that play from the title to the ending without a terminal
 
 The language is Rust, the engine is [Clione](https://kazanefu.github.io/clione_docs/en/) 0.3, and `clione_pxphysics` computes the matter. There are no image or audio files.
@@ -45,5 +46,5 @@ The game's own text is Japanese. The code comments are English, and [Appendix A]
 2. **The world** (5–6): materials and simulation, ending in a sandbox you can play with
 3. **The parts** (7–9): weapons, creatures, and levels you can fly over
 4. **The rules** (10–14): movement, enemies, projectiles, explosions
-5. **Picture and sound** (15–17): it becomes a game
-6. **Finishing** (18–21): testing, tuning, publishing, extending
+5. **Picture and sound** (15–18): it becomes a game
+6. **Finishing** (19–22): testing, tuning, publishing, extending

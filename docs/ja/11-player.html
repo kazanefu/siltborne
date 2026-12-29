@@ -35,10 +35,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-79d49f08.js";
+            window.path_to_searchindex_js = "searchindex-d1e70c8d.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-087433d7.js"></script>
+        <script src="toc-7378ec74.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -434,7 +434,7 @@
                 true
             }
             Loot::Chest =&gt; {
-                for _ in 0..grid.rng.int(25, 60) {
+                for _ in 0..grid.rng.int(CHEST_GLIM.0, CHEST_GLIM.1 + 1) {
                     let (vx, vy) = (grid.rng.range(-0.7, 0.7), grid.rng.range(-1.6, -0.6));
                     fx.fling(item.x, item.y - 2.0, vx, vy, Mat::Glim, false);
                 }
@@ -455,8 +455,8 @@
                 true
             }
             Loot::Core =&gt; {
-                c.max += 20.0;
-                c.hp = (c.hp + 50.0).min(c.max);
+                c.max += CORE_BOOST.0;
+                c.hp = (c.hp + CORE_BOOST.1).min(c.max);
                 run.note("動力核: 最大耐久 +20");
                 true
             }
@@ -471,7 +471,7 @@
                 return;
             }
             Loot::Flame =&gt; {
-                run.score += 2000;
+                run.score += FLAME_SCORE;
                 run.ending = 1;
                 fx.cues.push(Cue::Win);
                 true
@@ -500,7 +500,7 @@
 <pre><code class="language-rust ignore">/// Spawns a player shot travelling at angle `a`.
 fn launch(ctx: &amp;mut SystemContext, grid: &amp;mut Grid, fx: &amp;mut Fx, s: Shot, x: f32, y: f32, a: f32) {
     if let Some(m) = s.cart.jet() {
-        for _ in 0..(4.0 * s.mods.dmg) as i32 {
+        for _ in 0..(JET_DROPS * s.mods.dmg) as i32 {
             let v = grid.rng.range(1.7, 2.4) * s.mods.speed;
             let b = a + grid.rng.range(-0.09, 0.09);
             fx.fling(x, y, b.cos() * v, b.sin() * v, m, true);
@@ -510,36 +510,18 @@ fn launch(ctx: &amp;mut SystemContext, grid: &amp;mut Grid, fx: &amp;mut Fx, s: 
         }
         return;
     }
-    let (v, life, dmg, bounce) = match s.cart {
-        Cart::Drill =&gt; (2.6, 9, 3.0, 0),
-        Cart::Bomb =&gt; (1.7, 200, 14.0, 0),
-        Cart::Acid =&gt; (1.8, 160, 8.0, 0),
-        Cart::Flame =&gt; (1.9, 20, 2.2, 0),
-        Cart::Frost =&gt; (2.4, 90, 7.0, 0),
-        Cart::Arc =&gt; (4.0, 40, 14.0, 0),
-        Cart::Bounce =&gt; (2.2, 170, 7.0, 6),
-        Cart::Seeker =&gt; (1.4, 170, 9.0, 0),
-        Cart::Magma =&gt; (1.5, 200, 14.0, 0),
-        Cart::Warp =&gt; (3.0, 60, 2.0, 0),
-        _ =&gt; (2.8, 75, 7.0, 0),
-    };
-    let v = v * s.mods.speed;
+    let fly = s.cart.flight();
+    let v = fly.speed * s.mods.speed;
     let p = Proj {
         x,
         y,
         vx: a.cos() * v,
         vy: a.sin() * v,
-        life,
+        life: fly.life,
         age: 0,
-        dmg: dmg * s.mods.dmg,
-        bounce: bounce + s.mods.bounce,
-        dig: if s.cart == Cart::Drill {
-            16
-        } else if s.mods.bore {
-            14
-        } else {
-            0
-        },
+        dmg: fly.dmg * s.mods.dmg,
+        bounce: fly.bounce + s.mods.bounce,
+        dig: fly.dig.max(if s.mods.bore { BORE_DIG } else { 0 }),
         dead: false,
         rest: 0,
         ammo: Ammo::Player(s),
@@ -547,7 +529,7 @@ fn launch(ctx: &amp;mut SystemContext, grid: &amp;mut Grid, fx: &amp;mut Fx, s: 
     let e = ctx.spawn();
     ctx.commands().insert(e, p);
 }</code></pre>
-<p>放水、放油、砂は、弾ではなく物質を直接飛ばします。それ以外は、種類ごとの速さ、寿命、威力、跳ね返り回数で <code>Proj</code> を作ります。</p>
+<p>放水、放油、砂は、弾ではなく物質を直接飛ばします。それ以外は、7章の <code>flight</code> の値に修飾を掛けて <code>Proj</code> を作ります。</p>
 
                     </main>
 

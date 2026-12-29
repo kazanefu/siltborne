@@ -35,10 +35,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-e517239e.js";
+            window.path_to_searchindex_js = "searchindex-298295d2.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-2fea54f4.js"></script>
+        <script src="toc-e16d0a74.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -184,7 +184,7 @@
 use crate::{
     actors::*,
     grid::Grid,
-    gun::{Cart, Fired, Nozzle, Shot},
+    gun::*,
     level::{self, Place},
     mat::{Kind, Mat},
     rng::Rng,
@@ -199,6 +199,7 @@ pub enum Screen {
     Edit,
     Map,
     Pause,
+    Codex,
     Dead,
     Win,
 }
@@ -408,7 +409,7 @@ fn running(ctx: &amp;mut SystemContext) -&gt; bool {
 <li><code>finish_run</code>, <code>settle_items</code></li>
 <li><code>step_grid</code> — finally, the world advances by one step</li>
 </ol>
-<p>Most ask <code>running</code> first whether the game is being played, so the world stops while you use the editor or the map.</p>
+<p>Most ask <code>running</code> first whether the game is being played, so the world stops while you use the editor, the map, or the encyclopedia.</p>
 <h2 id="loading-a-level"><a class="header" href="#loading-a-level">Loading a level</a></h2>
 <!-- file: src/sim.rs add -->
 <p><strong><code>src/sim.rs</code></strong> — add</p>

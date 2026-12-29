@@ -35,10 +35,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-79d49f08.js";
+            window.path_to_searchindex_js = "searchindex-d1e70c8d.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-087433d7.js"></script>
+        <script src="toc-7378ec74.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -195,11 +195,7 @@
         p.rest = (p.rest - 1).max(0);
         let (gravity, homing) = match &amp;p.ammo {
             Ammo::Player(s) =&gt; (
-                match s.cart {
-                    Cart::Bomb | Cart::Acid | Cart::Magma =&gt; 0.035,
-                    Cart::Bounce =&gt; 0.012,
-                    _ =&gt; 0.0,
-                },
+                s.cart.flight().gravity,
                 s.mods.homing || s.cart == Cart::Seeker,
             ),
             Ammo::Spore | Ammo::Spit =&gt; (0.03, false),
@@ -212,7 +208,7 @@
                 .filter(|(_, c)| !c.is_player() &amp;&amp; c.hp &gt; 0.0)
                 .map(|(_, c)| c.center())
                 .map(|(x, y)| ((x - p.x).hypot(y - p.y), x, y))
-                .filter(|t| t.0 &lt; 80.0)
+                .filter(|t| t.0 &lt; HOMING_RANGE)
                 .min_by(|a, b| a.0.total_cmp(&amp;b.0));
             if let Some((d, x, y)) = near {
                 let v = p.vx.hypot(p.vy);
@@ -300,14 +296,14 @@
                     Ammo::Player(s) =&gt; {
                         match s.cart {
                             Cart::Flame if !c.breed.fireproof() =&gt; c.burn = c.burn.max(100),
-                            Cart::Flame =&gt; dmg *= 0.2,
+                            Cart::Flame =&gt; dmg *= FLAME_ON_HOT,
                             Cart::Frost =&gt; {
                                 c.chill = c.chill.max(170);
                                 if c.breed.fireproof() {
-                                    dmg *= 2.2;
+                                    dmg *= FROST_ON_HOT;
                                 }
                             }
-                            Cart::Arc if c.wet &gt; 0 =&gt; dmg *= 1.8,
+                            Cart::Arc if c.wet &gt; 0 =&gt; dmg *= ARC_ON_WET,
                             _ =&gt; {}
                         }
                         fx.cues.push(Cue::Hit);
@@ -369,14 +365,14 @@
                     Cart::Bomb =&gt; fx.blasts.push(Blast {
                         x,
                         y,
-                        r: 12.0,
-                        dmg: 42.0 * s.mods.dmg,
+                        r: BOMB_BLAST.0,
+                        dmg: BOMB_BLAST.1 * s.mods.dmg,
                     }),
                     Cart::Acid | Cart::Magma =&gt; {
                         let (m, n) = if s.cart == Cart::Acid {
-                            (Mat::Acid, 46)
+                            (Mat::Acid, ACID_DROPS)
                         } else {
-                            (Mat::Lava, 30)
+                            (Mat::Lava, MAGMA_DROPS)
                         };
                         for _ in 0..n {
                             let a = r.range(0.0, std::f32::consts::TAU);
@@ -416,9 +412,9 @@
                                 hurt(
                                     c,
                                     if c.is_player() {
-                                        12.0
+                                        ARC_SHOCK.1
                                     } else {
-                                        26.0 * s.mods.dmg
+                                        ARC_SHOCK.0 * s.mods.dmg
                                     },
                                 );
                                 if c.is_player() {
@@ -450,8 +446,8 @@
                     fx.blasts.push(Blast {
                         x,
                         y,
-                        r: 7.0,
-                        dmg: 16.0 * s.mods.dmg,
+                        r: BURST_BLAST.0,
+                        dmg: BURST_BLAST.1 * s.mods.dmg,
                     });
                 }
                 let back = (-p.vy).atan2(-p.vx);

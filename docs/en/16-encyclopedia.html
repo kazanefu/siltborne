@@ -1,0 +1,822 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>An encyclopedia - Building SILTBORNE</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="A falling-matter action game for the terminal, built with Clione">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-2459343d.css">
+        <link rel="stylesheet" href="css/chrome-ae938929.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-298295d2.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-e16d0a74.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Building SILTBORNE</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="16-an-encyclopedia"><a class="header" href="#16-an-encyclopedia">16. An encyclopedia</a></h1>
+<p>In a game about combinations, seeing the numbers is part of the fun. Cartridges, enemies, items, and materials become four lists, and the page of the selected entry is shown beside them.</p>
+<p><img src="images/codex.png" alt="The page of an enemy"></p>
+<h2 id="descriptions-that-stay-true"><a class="header" href="#descriptions-that-stay-true">Descriptions that stay true</a></h2>
+<p>The hard part of an encyclopedia is not drawing it but keeping it <strong>correct</strong>. Sooner or later, somebody tunes the damage and forgets the description. So we do not copy numbers into sentences; we build the pages from the constants and tables of chapters 7 and 8.</p>
+<pre><code class="language-text">constants in gun.rs / actors.rs ─┬→ sim.rs    used by the rules
+                                 └→ codex.rs  shown to the player
+</code></pre>
+<p>Like the rest of the game, the pages are in Japanese. Appendix A has the English names.</p>
+<h2 id="what-is-open"><a class="header" href="#what-is-open">What is open</a></h2>
+<!-- file: src/codex.rs new -->
+<p><strong><code>src/codex.rs</code></strong> — new file</p>
+<pre><code class="language-rust ignore">//! The encyclopedia: every cartridge, foe, item, and material with its numbers.
+//!
+//! Numbers come from the constants and tables that the simulation uses, so that the
+//! pages cannot disagree with the game.
+
+use crate::{
+    actors::*,
+    gun::*,
+    level::{self, Place},
+    mat::{Kind, Mat},
+    sim::{RACK, Screen, TANK_CAP},
+    view::{fill, text, text_width},
+};
+use clione::{char_width, prelude::*};
+
+type Rgb = [u8; 3];
+const GOLD: Rgb = [255, 206, 66];
+const PALE: Rgb = [226, 228, 236];
+const DIM: Rgb = [138, 144, 160];
+const BLUE: Rgb = [150, 220, 255];
+const PANEL: Rgb = [15, 17, 25];
+
+const TABS: [&amp;str; 4] = ["カートリッジ", "敵", "アイテム", "物質"];
+/// Items that are not refits, in the order of the list.
+const THINGS: [&amp;str; 7] = ["ノズル", "備品箱", "動力核", "修理台", "ハッチ", "心火", "タンク"];
+/// First row and column of the list, and the column of the page.
+const TOP: i32 = 2;
+const LIST_W: i32 = 23;
+const PAGE_X: i32 = 26;
+
+/// What the encyclopedia shows.
+pub struct Codex {
+    pub tab: usize,
+    rows: [usize; TABS.len()],
+    /// The screen to return to.
+    pub back: Screen,
+}
+
+impl Default for Codex {
+    fn default() -&gt; Self {
+        Self { tab: 0, rows: [0; TABS.len()], back: Screen::Title }
+    }
+}
+
+impl Codex {
+    pub fn show(&amp;mut self, c: Cart) {
+        self.tab = 0;
+        self.rows[0] = c as usize;
+    }
+    #[cfg(test)]
+    pub fn row(&amp;self) -&gt; usize {
+        self.rows[self.tab]
+    }
+    pub fn turn(&amp;mut self, by: i32) {
+        self.tab = (self.tab as i32 + by).rem_euclid(TABS.len() as i32) as usize;
+    }
+    pub fn scroll(&amp;mut self, by: i32) {
+        let row = &amp;mut self.rows[self.tab];
+        *row = (*row as i32 + by).rem_euclid(count(self.tab) as i32) as usize;
+    }
+    pub fn click(&amp;mut self, at: Vec2i, rows: i32) {
+        if at.y == 0 {
+            if let Some(i) = (0..TABS.len()).find(|i| (tab_x(*i)..tab_x(i + 1) - 1).contains(&amp;at.x)) {
+                self.tab = i;
+            }
+        } else if at.x &lt; LIST_W &amp;&amp; (TOP..TOP + list_h(rows)).contains(&amp;at.y) {
+            let i = self.first(rows) + (at.y - TOP) as usize;
+            if i &lt; count(self.tab) {
+                self.rows[self.tab] = i;
+            }
+        }
+    }
+    /// First visible entry; the selected one stays near the middle.
+    fn first(&amp;self, rows: i32) -&gt; usize {
+        let h = list_h(rows).max(1) as usize;
+        self.rows[self.tab].saturating_sub(h / 2).min(count(self.tab).saturating_sub(h))
+    }
+}
+
+fn list_h(rows: i32) -&gt; i32 {
+    rows - TOP - 1
+}
+
+fn tab_label(i: usize) -&gt; String {
+    format!(" {} {} ", i + 1, TABS[i])
+}
+
+fn tab_x(i: usize) -&gt; i32 {
+    1 + (0..i).map(|i| text_width(&amp;tab_label(i)) + 1).sum::&lt;i32&gt;()
+}
+
+fn count(tab: usize) -&gt; usize {
+    match tab {
+        0 =&gt; Cart::ALL.len(),
+        1 =&gt; Breed::FOES.len(),
+        2 =&gt; THINGS.len() + Refit::ALL.len(),
+        _ =&gt; Mat::ALL.len() - 1, // without air
+    }
+}</code></pre>
+<p><code>back</code> is the screen to return to. Each tab has its own entry in <code>rows</code>, so switching between them does not lose your place.</p>
+<p>Only <code>first</code> computes which part of the list is visible, and both drawing and clicking use it.</p>
+<h2 id="the-shape-of-a-page"><a class="header" href="#the-shape-of-a-page">The shape of a page</a></h2>
+<!-- file: src/codex.rs add -->
+<p><strong><code>src/codex.rs</code></strong> — add</p>
+<pre><code class="language-rust ignore">struct Page {
+    name: &amp;'static str,
+    icon: char,
+    color: Rgb,
+    sprite: &amp;'static [&amp;'static str],
+    stats: Vec&lt;(&amp;'static str, String)&gt;,
+    notes: Vec&lt;String&gt;,
+}
+
+fn page(tab: usize, i: usize) -&gt; Page {
+    match tab {
+        0 =&gt; cart_page(Cart::ALL[i]),
+        1 =&gt; foe_page(Breed::FOES[i]),
+        2 if i &lt; THINGS.len() =&gt; thing_page(i),
+        2 =&gt; refit_page(Refit::ALL[i - THINGS.len()]),
+        _ =&gt; mat_page(Mat::ALL[i + 1]),
+    }
+}</code></pre>
+<p>Every kind of entry is turned into the same <code>Page</code>. The drawing code does not know whether it shows a shot or an enemy, and another tab only needs another function that makes a <code>Page</code>.</p>
+<!-- file: src/codex.rs add -->
+<p><strong><code>src/codex.rs</code></strong> — add</p>
+<pre><code class="language-rust ignore">/// Seconds of a number of steps.
+fn secs(steps: i32) -&gt; String {
+    format!("{:.1}秒", steps as f32 / 60.0)
+}
+
+/// A number without needless decimals.
+fn num(v: f32) -&gt; String {
+    let v = (v * 10.0).round() / 10.0;
+    if v.fract() == 0.0 { format!("{v:.0}") } else { format!("{v:.1}") }
+}
+
+/// Damage per second of a damage per step.
+fn per_sec(v: f32) -&gt; String {
+    format!("毎秒 {}", num(v * 60.0))
+}
+
+/// Damage in short form, with a space behind it. Empty if the cartridge does none by itself.
+pub fn power(c: Cart) -&gt; String {
+    if c.info().role != Role::Shot || c.jet().is_some() {
+        return String::new();
+    }
+    let hit = num(c.flight().dmg);
+    match c {
+        Cart::Bomb =&gt; format!("威力{hit}+爆発{} ", num(BOMB_BLAST.1)),
+        Cart::Arc =&gt; format!("威力{hit}+放電{} ", num(ARC_SHOCK.0)),
+        _ =&gt; format!("威力{hit} "),
+    }
+}
+
+fn blast_text((r, dmg): (f32, f32)) -&gt; String {
+    format!("最大 {} (半径 {}マス)", num(dmg), num(r))
+}</code></pre>
+<p>Internally, values are per step; readers get them per second. <code>power</code> is the short form, which the next chapter also uses in the editor and for cartridges on the ground.</p>
+<h2 id="cartridges"><a class="header" href="#cartridges">Cartridges</a></h2>
+<!-- file: src/codex.rs add -->
+<p><strong><code>src/codex.rs</code></strong> — add</p>
+<pre><code class="language-rust ignore">fn cart_page(c: Cart) -&gt; Page {
+    let i = c.info();
+    let f = c.flight();
+    let mut stats = Vec::new();
+    stats.push(("種類", match i.role {
+        Role::Shot if c.jet().is_some() =&gt; "弾(物質を噴射)".into(),
+        Role::Shot =&gt; "弾".into(),
+        Role::Mod =&gt; "修飾".into(),
+        Role::Link(n) =&gt; format!("連結({n}発同時)"),
+        Role::Fuse =&gt; "信管".into(),
+    }));
+    if i.role == Role::Shot {
+        if let Some(m) = c.jet() {
+            stats.push(("直撃", "なし".into()));
+            stats.push(("噴射量", format!("{} {}マス/回", m.info().name, num(JET_DROPS))));
+        } else {
+            stats.push(("直撃", num(f.dmg)));
+            match c {
+                Cart::Bomb =&gt; stats.push(("爆発", blast_text(BOMB_BLAST))),
+                Cart::Arc =&gt; stats.push(("放電", format!("{} (自分には {})", num(ARC_SHOCK.0), num(ARC_SHOCK.1)))),
+                Cart::Acid =&gt; stats.push(("飛散", format!("酸 {ACID_DROPS}マス"))),
+                Cart::Magma =&gt; stats.push(("飛散", format!("溶岩 {MAGMA_DROPS}マス"))),
+                Cart::Flame =&gt; stats.push(("延焼", format!("{} を1.7秒", per_sec(BURN_HARM)))),
+                _ =&gt; {}
+            }
+            stats.push(("速度", format!("{:.0}マス/秒", f.speed * 60.0)));
+            stats.push(if f.gravity &gt; 0.0 {
+                ("飛び方", format!("落ちていく (最長 {})", secs(f.life)))
+            } else {
+                ("射程", format!("約{:.0}マス", f.speed * f.life as f32))
+            });
+            if f.bounce &gt; 0 {
+                stats.push(("反射", format!("{}回", f.bounce)));
+            }
+        }
+    }
+    stats.push(("圧力", num(i.cost)));
+    stats.push(("発射間隔", format!("{:+.2}秒", i.delay as f32 / 60.0)));
+    stats.push(("値段", format!("燐砂 {} (分解で +{})", i.price, i.price / 5)));
+    stats.push(("出現", if i.tier == 0 { "第1層から".into() } else { format!("第{}層から (箱と店は1層早い)", i.tier + 1) }));
+
+    let more = match c {
+        Cart::Spark =&gt; "当たった場所のまわりの燃える物に火をつける。飛ぶ途中で触れた油やガスにも引火する。".into(),
+        Cart::Drill =&gt; "掘れる量を使い切るまで岩を貫き、敵も貫通する。緻密岩は少ししか削れず、鋼材と基岩は掘れない。".into(),
+        Cart::Bomb =&gt; format!("爆発は中心から離れるほど弱く、端で約3割になる。自分も爆発ダメージの{:.0}%を受ける。", BLAST_ON_DIVER * 100.0),
+        Cart::Water =&gt; "延焼を消し、敵を濡らす。濡れた敵には雷撃がよく効く。熔ナメクジと大釜には水そのものが大きなダメージになる。".into(),
+        Cart::Oil =&gt; "それだけでは無害。敵の足元にまいてから火花弾や火炎で燃やす。".into(),
+        Cart::Acid =&gt; format!("飛び散った酸に触れた敵は{}〜{}のダメージを受け続ける。増圧で増えるのは直撃だけ。", per_sec(acid_harm(1)), num(acid_harm(ACID_CELLS) * 60.0)),
+        Cart::Flame =&gt; format!("水に触れるまで敵を燃やす。熔ナメクジと大釜は燃えず、直撃も{:.0}%になる。", FLAME_ON_HOT * 100.0),
+        Cart::Frost =&gt; format!("敵の動きを約3秒間半分にする。熔ナメクジと大釜には直撃が{}倍。着弾点から半径5マスの水は氷、溶岩は岩になり、火は消える。", num(FROST_ON_HOT)),
+        Cart::Arc =&gt; format!("着弾点につながった水、酸、毒泥、鋼材を伝って放電し、触れている者すべてに当たる。濡れた敵には直撃が{}倍。同じ水に浸かっていると自分も感電する。", num(ARC_ON_WET)),
+        Cart::Bounce =&gt; "狭い坑道で撃つと、跳ね返って角の向こうまで届く。".into(),
+        Cart::Seeker =&gt; format!("{}マス以内で一番近い敵へ曲がる。壁はよけない。", num(HOMING_RANGE)),
+        Cart::Magma =&gt; format!("溶岩に触れた者は{}のダメージを受け、燃え上がる。増圧で増えるのは直撃だけ。", per_sec(LAVA_HARM)),
+        Cart::Warp =&gt; "着弾するか射程の端に着くと、その場所へ移動する。体が入らないときは近くの空きを探す。".into(),
+        Cart::Sand =&gt; "砂は積もって足場になる。溶岩や酸の池を埋めるのにも使える。".into(),
+        Cart::Twin | Cart::Triple =&gt; "弾は少し広がって飛ぶ。連結と同じ引き金で先に効いた修飾は、同時に出る弾すべてにかかる。".into(),
+        Cart::Force =&gt; "直撃と、その弾が起こす爆発や放電の威力が増える。重ねると掛け算で強くなる。放水などの噴射では量が増える。".into(),
+        Cart::Haste =&gt; "重ねると掛け算で速くなる。放物線の弾は遠くまで届くようになる。".into(),
+        Cart::Homing =&gt; format!("{}マス以内で一番近い敵へ曲がる。放水などの噴射には効かない。", num(HOMING_RANGE)),
+        Cart::Fuse =&gt; "着弾するか寿命が尽きると、抱えた弾を放つ。壁や敵に当たったときは来た方向へ跳ね返すように出る。抱えた弾を強めたいときは、修飾を1発目の後ろに置く。".into(),
+        Cart::Burst =&gt; format!("爆発は{}。増圧も効く。近くで使うと自分も巻き込まれる。放水などの噴射には効かない。", blast_text(BURST_BLAST)),
+        Cart::OilTrail =&gt; "弾が通った空気のマスを油に変える。あとから火をつけると軌跡ごと燃える。".into(),
+        Cart::FireTrail =&gt; "弾が通った空気のマスに火を置く。木材や油の近くでは燃え広がるので注意。".into(),
+        Cart::Rapid =&gt; "圧力を使わない。ノズルの間隔と合わせて、最短で1/60秒まで縮む。".into(),
+        Cart::Bore =&gt; format!("掘削弾の約{:.0}%の量を掘り、掘れる間は敵も貫く。", BORE_DIG as f32 / Cart::Drill.flight().dig as f32 * 100.0),
+        Cart::Rubber =&gt; format!("重ねると{RUBBER_BOUNCES}回ずつ増える。反射弾にも足される。"),
+    };
+    Page { name: i.name, icon: i.icon, color: i.color, sprite: &amp;[], stats, notes: vec![format!("{}。", i.desc), more] }
+}</code></pre>
+<p>Only lines that mean something are shown: a jet has no range, and a modifier has no direct hit.</p>
+<p>Note that the <code>match</code> has no <code>_</code> arm. After you add a cartridge, the project does not compile until you describe it. <strong>Let the compiler find what people forget.</strong></p>
+<h2 id="enemies"><a class="header" href="#enemies">Enemies</a></h2>
+<!-- file: src/codex.rs add -->
+<p><strong><code>src/codex.rs</code></strong> — add</p>
+<pre><code class="language-rust ignore">fn foe_page(b: Breed) -&gt; Page {
+    let i = b.info();
+    let mut stats = vec![("耐久", num(i.hp))];
+    if i.touch &gt; 0.0 {
+        stats.push(("接触", num(i.touch)));
+    }
+    let shot = |(dmg, every): (f32, i32)| format!("{} / {}ごと", num(dmg), secs(every));
+    match b {
+        Breed::Stalk =&gt; stats.push(("胞子", shot(STALK_SPORE))),
+        Breed::Slug =&gt; stats.push(("溶岩の飛沫", shot(SLUG_SPIT))),
+        Breed::Drone =&gt; stats.push(("鋲", format!("{} x2発 / {}ごと", num(DRONE_RIVET.0), secs(DRONE_RIVET.1)))),
+        Breed::Wisp =&gt; stats.push(("凍てつく弾", shot(WISP_CHILL))),
+        Breed::Keg =&gt; stats.push(("爆発", blast_text(KEG_BLAST))),
+        Breed::Boiler =&gt; {
+            stats.push(("火球", num(BOILER_ORB)));
+            stats.push(("飛沫と鋲", num(BOILER_SHOT)));
+        }
+        _ =&gt; {}
+    }
+    stats.push(("移動", match (i.flies, i.speed) {
+        (_, 0.0) =&gt; "動かない".into(),
+        (true, v) =&gt; format!("飛行 {:.0}マス/秒", v * 60.0),
+        (false, v) =&gt; format!("歩行 {:.0}マス/秒", v * 60.0),
+    }));
+    let mut proof = Vec::new();
+    if b.fireproof() {
+        proof.push("炎と溶岩");
+    }
+    for (m, s) in [(Mat::Acid, "酸"), (Mat::Sludge, "毒泥"), (Mat::Coolant, "冷媒")] {
+        if b.immune(m) {
+            proof.push(s);
+        }
+    }
+    if !proof.is_empty() {
+        stats.push(("効かない", proof.join("、")));
+    }
+    match b {
+        Breed::Slug =&gt; stats.push(("弱点", format!("水と冷媒 {}", per_sec(QUENCH_SLUG)))),
+        Breed::Boiler =&gt; stats.push(("弱点", "水と冷媒".into())),
+        _ =&gt; {}
+    }
+    stats.push(("出現", if b == Breed::Boiler {
+        Place::Arena.name()
+    } else {
+        let at: Vec&lt;String&gt; = (0..level::DEPTHS).filter(|d| level::FOES[*d].contains(&amp;b)).map(|d| (d + 1).to_string()).collect();
+        format!("第{}層", at.join("、"))
+    }));
+    stats.push(("落とす物", format!("燐砂 {}、まれに弾 ({:.0}%)", b.glim(), CART_DROP * 100.0)));
+    stats.push(("得点", i.score.to_string()));
+
+    let more = match b {
+        Breed::Diver =&gt; String::new(),
+        Breed::Crab =&gt; "気づくと地面を走って追い、近づくと跳びかかる。水や穴の向こうからなら安全に撃てる。倒すと毒泥を残す。".into(),
+        Breed::Moth =&gt; "ふらつきながら近づいてくる。弱いが、倒すと火をまき散らすので、油やガスの近くでは離れて撃つ。".into(),
+        Breed::Stalk =&gt; format!("その場から山なりに胞子を飛ばす。当たると{}の毒を2.5秒受け、毒泥が飛び散る。壁を挟めば撃ってこない。", per_sec(POISON_HARM)),
+        Breed::Jelly =&gt; "頭上に寄ってきて酸を垂らす。真下に立たず、横や上から狙う。倒すと酸が飛び散る。".into(),
+        Breed::Drone =&gt; "一定の距離を保ち、赤く光った直後に鋲を2連射する。光ったら動くか、壁に隠れる。倒すと油を残す。".into(),
+        Breed::Wisp =&gt; "少し離れて回りながら撃ってくる。当たると1.5秒間、動きが半分になる。倒すと冷媒を残す。".into(),
+        Breed::Slug =&gt; format!("通った跡に火を残し、溶岩を吐く。凍結弾の直撃は{}倍。放水を浴びせ続けるのが早い。倒すと溶岩が飛び散るので、とどめは離れて。", num(FROST_ON_HOT)),
+        Breed::Borer =&gt; "岩を食い破って壁の中からまっすぐ来る。ときどき1秒ほど加速する。緻密岩と鋼材は食べられない。".into(),
+        Breed::Keg =&gt; format!("走ってきて、{}マスまで近づくと自爆する。倒しても爆発するので、遠くで仕留めてほかの敵を巻き込む。自分が受けるのは爆発の{:.0}%。", num(KEG_FUSE), BLAST_ON_DIVER * 100.0),
+        Breed::Boiler =&gt; format!(
+            "放射状の火球、溶岩の飛沫、鋲の3連を順に使い、うなったあとに突進する。耐久が半分を切ると攻撃が速くなり、手下も灯籠蛾から熔ナメクジに変わる。触れている水1マスごとに{}、冷媒ならその2倍のダメージ。天井の貯水槽を壊して浴びせよう。凍結弾の直撃は{}倍。",
+            per_sec(QUENCH_BOILER), num(FROST_ON_HOT)
+        ),
+    };
+    Page { name: i.name, icon: ' ', color: [255, 150, 120], sprite: i.sprite, stats, notes: vec![more] }
+}</code></pre>
+<p>The depths come from <code>level::FOES</code>, and what has no effect comes from <code>immune</code>. Change the tables, and the encyclopedia follows.</p>
+<h2 id="items-and-refits"><a class="header" href="#items-and-refits">Items and refits</a></h2>
+<!-- file: src/codex.rs add -->
+<p><strong><code>src/codex.rs</code></strong> — add</p>
+<pre><code class="language-rust ignore">fn thing_page(i: usize) -&gt; Page {
+    let (icon, color, stats, notes): (char, Rgb, Vec&lt;(&amp;str, String)&gt;, Vec&lt;String&gt;) = match i {
+        0 =&gt; ('/', [200, 210, 226], vec![
+            ("持てる数", format!("{RACK}本")),
+            ("値段", format!("燐砂 {}〜{} (整備室)", level::nozzle_price(0), level::nozzle_price(level::DEPTHS - 1))),
+            ("場所", "廃墟の部屋、整備室".into()),
+        ], vec![
+            "カートリッジを詰めて撃つ武器の本体。左の枠から順に作動し、最後まで進むと装填に入る。深い層のものほど枠、圧力、回復が良くなりやすい。".into(),
+            "間隔: 1回撃つごとの待ち時間。弾の発射間隔が足される。".into(),
+            "装填: 最後の枠まで撃ったあとの待ち時間。".into(),
+            "圧力: 弾を撃つための力。足りない弾は飛ばされる。".into(),
+            "回復: 1秒ごとに戻る圧力。持ち替えている間も回復する。".into(),
+        ]),
+        1 =&gt; ('=', [214, 150, 86], vec![
+            ("燐砂", format!("{}〜{}", CHEST_GLIM.0, CHEST_GLIM.1)),
+            ("弾", "2個".into()),
+            ("場所", "廃墟の部屋".into()),
+        ], vec!["開けると燐砂が飛び散り、カートリッジが2つ出る。今の層より1つ深い層のものが混ざることもある。".into()]),
+        2 =&gt; ('+', [255, 110, 120], vec![
+            ("最大耐久", format!("+{}", num(CORE_BOOST.0))),
+            ("回復", num(CORE_BOOST.1)),
+            ("場所", "廃墟の部屋 (各層に1つ)".into()),
+        ], vec!["最大耐久の上昇は潜航が終わるまで続く。危なくなるまで取らずに残し、回復に使う手もある。".into()]),
+        3 =&gt; ('H', [110, 245, 160], vec![("回復", "全回復".into()), ("値段", "無料 (1回だけ)".into()), ("場所", "整備室".into())],
+            vec!["整備室に着くたびに1回使える。部屋の水槽の翠液でも回復でき、タンクに吸って持ち出せる。".into()]),
+        4 =&gt; ('v', [130, 230, 240], vec![("場所", "各層の底、整備室".into())],
+            vec!["次の場所へ降りる。前の場所には戻れないので、降りる前に燐砂と部屋を見て回ろう。".into()]),
+        5 =&gt; ('*', [255, 170, 80], vec![("得点", format!("+{FLAME_SCORE}")), ("場所", "最深部".into())],
+            vec!["大釜を倒すと現れる、工場の火種。回収すれば任務完了。".into()]),
+        _ =&gt; ('u', [90, 150, 255], vec![("容量", format!("{TANK_CAP}マス")), ("初期", "水 250マス".into())], vec![
+            "最初から持っている装備。[F]で照準先の液体を吸い、右クリックか[K]で噴射する。圧力は使わない。".into(),
+            "入るのは1種類だけ。別の液体を吸うには、先に使い切る。".into(),
+            "水は消火と熱い敵に、油は着火に、酸は壁や敵に、翠液は回復用の持ち歩きに向く。".into(),
+        ]),
+    };
+    Page { name: THINGS[i], icon, color, sprite: &amp;[], stats, notes }
+}</code></pre>
+<!-- file: src/codex.rs add -->
+<p><strong><code>src/codex.rs</code></strong> — add</p>
+<pre><code class="language-rust ignore">fn refit_page(r: Refit) -&gt; Page {
+    let (name, desc) = r.text();
+    let more = match r {
+        Refit::Armor =&gt; "修理も兼ねるので、耐久が減っているときほど得になる。".into(),
+        Refit::FireSuit =&gt; format!("溶岩に触れたときのダメージが{}から{}に下がる。", per_sec(LAVA_HARM), num(LAVA_IN_SUIT * 60.0)),
+        Refit::FuelTank =&gt; "燃料が100から200になる。着地したときの回復の速さは変わらない。".into(),
+        Refit::BlastPlate =&gt; format!("受ける爆発ダメージが{:.0}%から{:.0}%に下がる。榴弾や爆裂化を近くで使いやすくなる。", BLAST_ON_DIVER * 100.0, BLAST_ON_PLATE * 100.0),
+        Refit::AcidCoat =&gt; "液体に触れたときだけでなく、池に浸かっても平気になる。胞子が当たったときの毒は防げない。".into(),
+        Refit::Salvage =&gt; format!("1体につき{}。弱い敵でも同じだけ回復する。", num(SALVAGE_HEAL)),
+        Refit::Magnet =&gt; "届く距離が2マスから14マスに広がる。壁の中の燐砂も拾える。".into(),
+        Refit::Furnace =&gt; "手に持っていないノズルにも効く。圧力の重い弾ほど役に立つ。".into(),
+        Refit::Servo =&gt; "地上でも空中でも効く。".into(),
+        Refit::Spare =&gt; "最大耐久の半分で復帰し、2.5秒間は敵の弾と接触を受けない。使うとなくなる。".into(),
+        Refit::Lamp =&gt; "暗い層で敵や燐砂を早く見つけられる。".into(),
+        Refit::Insulator =&gt; "自分の雷撃で感電しなくなる。凍えの時間は、冷媒で1/4、凍てつく弾で約1/4になる。".into(),
+    };
+    Page {
+        name, icon: '&amp;', color: [255, 176, 90], sprite: &amp;[],
+        stats: vec![("種類", "改造".into()), ("値段", "無料 (3つから1つ)".into()), ("場所", "整備室".into())],
+        notes: vec![format!("{desc}。"), more],
+    }
+}</code></pre>
+<h2 id="materials"><a class="header" href="#materials">Materials</a></h2>
+<!-- file: src/codex.rs add -->
+<p><strong><code>src/codex.rs</code></strong> — add</p>
+<pre><code class="language-rust ignore">fn mat_page(m: Mat) -&gt; Page {
+    let i = m.info();
+    let mut stats = vec![("種類", match i.kind {
+        Kind::Solid =&gt; "固体",
+        Kind::Powder =&gt; "粉",
+        Kind::Liquid =&gt; "液体",
+        Kind::Gas =&gt; "気体",
+        _ =&gt; "火",
+    }.to_string())];
+    match i.kind {
+        Kind::Solid if i.hard == 255 =&gt; stats.push(("硬さ", "壊せない".into())),
+        Kind::Solid =&gt; stats.push(("硬さ", i.hard.to_string())),
+        Kind::Powder | Kind::Liquid =&gt; stats.push(("重さ", format!("{} (水は{})", i.density, Mat::Water.info().density))),
+        _ =&gt; {}
+    }
+    stats.push(("燃え方", match i.burn {
+        0 =&gt; "燃えない",
+        1..40 =&gt; "ゆっくり燃える",
+        40..200 =&gt; "燃えやすい",
+        _ =&gt; "一瞬で燃え広がる",
+    }.into()));
+    stats.push(("電気", if i.conducts { "通す" } else { "通さない" }.into()));
+    match m {
+        Mat::Acid =&gt; stats.push(("接触", format!("{}〜{}", per_sec(acid_harm(1)), num(acid_harm(ACID_CELLS) * 60.0)))),
+        Mat::Lava =&gt; stats.push(("接触", format!("{} + 延焼", per_sec(LAVA_HARM)))),
+        Mat::Fire =&gt; stats.push(("延焼", per_sec(BURN_HARM))),
+        Mat::Sludge =&gt; stats.push(("毒", per_sec(POISON_HARM))),
+        Mat::Verdant =&gt; stats.push(("回復", format!("1マスで {}", num(VERDANT_HEAL)))),
+        Mat::Powder =&gt; stats.push(("爆発", blast_text(POWDER_BLAST))),
+        _ =&gt; {}
+    }
+    let note = match m {
+        Mat::Air =&gt; "",
+        Mat::Bedrock =&gt; "世界の外枠と、出発点やハッチの足場。どんな方法でも壊せない。",
+        Mat::Rock =&gt; "一番よくある壁。掘削弾で掘れ、爆発や酸でも崩れる。支えを失うと瓦礫になって落ちる。",
+        Mat::Dense =&gt; "硬い岩。掘削弾では少しずつしか削れないので、爆発を使うか、よけて掘る。",
+        Mat::Ice =&gt; "火で溶け、溶岩に触れると水になる。冷媒が水に触れるとできる。",
+        Mat::Wood =&gt; "坑道の部屋や棚の材料。火がつくと長く燃える。",
+        Mat::Metal =&gt; "掘削弾では掘れない。爆発の中心近くなら壊せ、酸でゆっくり溶ける。電気を通すので雷撃に注意。",
+        Mat::Coal =&gt; "火がつきにくいが、一度つくと一番長く燃え続ける。",
+        Mat::Moss =&gt; "水のそばの岩に少しずつ広がる。火がつくとすぐ燃え尽きる。",
+        Mat::Sand =&gt; "崩れて積もる。水や油には沈む。砂壁のカートリッジで出せる。",
+        Mat::Rubble =&gt; "壊れた固体のかけら。掘削弾で簡単にどかせる。",
+        Mat::Powder =&gt; "火がつくと連鎖して爆発する。木箱のように積まれていたら、離れて火花弾を1発。",
+        Mat::Glim =&gt; "お金になる黄色い砂。触れると1粒で燐砂1になる。掘っても酸をかけても失われない。",
+        Mat::Water =&gt; "火と延焼を消し、溶岩を岩に変える。浴びると1.5秒濡れ、その間は燃えないが、雷撃に弱くなる。",
+        Mat::Oil =&gt; "水に浮く。火がつくと水面でも燃え広がる。",
+        Mat::Acid =&gt; "基岩、燐砂、溶岩、翠液のほかは、ほとんどの物を溶かして減っていく。水に触れると薄まって水になる。触れる量が多いほど痛い。",
+        Mat::Lava =&gt; "まわりの燃える物に火をつける。水、冷媒、毒泥に触れると岩に固まる。",
+        Mat::Coolant =&gt; "水を凍らせ、溶岩を固め、火を消す。触れると約1秒、動きが半分になる。大釜には水の2倍効く。",
+        Mat::Sludge =&gt; "触れると毒を受け、離れても約1秒続く。泥ガニ、噴き茸、岩食いには効かない。",
+        Mat::Verdant =&gt; "浸かると吸収して耐久が戻り、毒も消える。各層に2か所ほどあり、タンクで持ち運べる。",
+        Mat::Steam =&gt; "上へ昇り、冷えると半分ほどが水に戻る。触れても害はない。",
+        Mat::Gas =&gt; "天井にたまる。火花1つで一気に燃え上がるので、火を使う前に確かめる。",
+        Mat::Smoke =&gt; "燃えたり溶けたりした跡に出る。しばらくすると消える。害はない。",
+        Mat::Fire =&gt; "まわりの燃える物に移っていく。燃え移った体は水に触れると消える。",
+    };
+    Page { name: i.name, icon: '#', color: i.color.map(|v| v.max(70)), sprite: &amp;[], stats, notes: vec![note.into()] }
+}</code></pre>
+<p>Words say more about flammability than a number in 1/256. We only decide where one word ends and the next begins.</p>
+<h2 id="layout-and-drawing"><a class="header" href="#layout-and-drawing">Layout and drawing</a></h2>
+<!-- file: src/codex.rs add -->
+<p><strong><code>src/codex.rs</code></strong> — add</p>
+<pre><code class="language-rust ignore">/// Splits text into lines of at most `width` columns.
+fn wrap(s: &amp;str, width: i32) -&gt; Vec&lt;String&gt; {
+    let mut lines = vec![String::new()];
+    let mut x = 0;
+    for c in s.chars() {
+        let w = i32::from(char_width(c));
+        // Closing punctuation hangs over the margin rather than starting a line.
+        if x + w &gt; width - 2 &amp;&amp; !"、。)」%".contains(c) {
+            lines.push(String::new());
+            x = 0;
+        }
+        lines.last_mut().unwrap().push(c);
+        x += w;
+    }
+    lines
+}
+
+fn draw_sprite(f: &amp;mut Frame, x0: i32, y0: i32, sprite: &amp;[&amp;str]) {
+    let at = |x: usize, y: usize| sprite.get(y).and_then(|r| palette(r.as_bytes()[x] as char)).unwrap_or(PANEL);
+    let color = |c: Rgb| Color::rgb(c[0], c[1], c[2]);
+    for y in (0..sprite.len()).step_by(2) {
+        for x in 0..sprite[0].len() {
+            let cell = Cell { glyph: Some('▀'), foreground: color(at(x, y)), background: color(at(x, y + 1)) };
+            f.set(Vec2i::new(x0 + x as i32, y0 + y as i32 / 2), cell);
+        }
+    }
+}
+
+/// Draws a page and returns the row below it.
+fn draw_page(f: &amp;mut Frame, p: &amp;Page, x: i32, y: i32, width: i32) -&gt; i32 {
+    let head = if p.icon == ' ' { p.name.to_string() } else { format!("{} {}", p.icon, p.name) };
+    text(f, x, y, &amp;head, p.color, None);
+    let mut y = y + 2;
+    // The picture stands to the right of the numbers.
+    if let Some(row) = p.sprite.first() {
+        draw_sprite(f, x + width - row.len() as i32, y - 1, p.sprite);
+    }
+    let floor = y - 1 + (p.sprite.len() as i32 + 1) / 2;
+    for (k, v) in &amp;p.stats {
+        text(f, x, y, k, BLUE, None);
+        text(f, x + 11, y, v, PALE, None);
+        y += 1;
+    }
+    y = y.max(floor) + 1;
+    for n in &amp;p.notes {
+        for line in wrap(n, width) {
+            text(f, x, y, &amp;line, PALE, None);
+            y += 1;
+        }
+    }
+    y
+}</code></pre>
+<p>Japanese has no spaces, so lines are broken by adding up the widths of characters. Closing punctuation hangs over the right margin instead of starting a line. For a translation into English, break at spaces instead.</p>
+<p>The pictures of enemies use <code>▀</code> to put two pixels into one cell, as in chapter 15.</p>
+<!-- file: src/codex.rs add -->
+<p><strong><code>src/codex.rs</code></strong> — add</p>
+<pre><code class="language-rust ignore">pub fn draw(f: &amp;mut Frame, c: &amp;Codex, cols: i32, rows: i32) {
+    fill(f, 0, 0, cols, rows, PANEL);
+    for i in 0..TABS.len() {
+        let (fg, bg) = if i == c.tab { ([20, 18, 14], GOLD) } else { (DIM, [30, 33, 44]) };
+        text(f, tab_x(i), 0, &amp;tab_label(i), fg, Some(bg));
+    }
+    let first = c.first(rows);
+    for (y, i) in (first..count(c.tab)).take(list_h(rows).max(0) as usize).enumerate() {
+        let p = page(c.tab, i);
+        let on = i == c.rows[c.tab];
+        let y = TOP + y as i32;
+        if on {
+            fill(f, 0, y, LIST_W, 1, [62, 54, 34]);
+        }
+        text(f, 1, y, &amp;p.icon.to_string(), p.color, None);
+        text(f, 3, y, p.name, if on { GOLD } else { PALE }, None);
+    }
+    // More entries above or below.
+    if first &gt; 0 {
+        text(f, LIST_W, TOP, "^", DIM, None);
+    }
+    if first + (list_h(rows).max(0) as usize) &lt; count(c.tab) {
+        text(f, LIST_W, rows - 2, "v", DIM, None);
+    }
+    draw_page(f, &amp;page(c.tab, c.rows[c.tab]), PAGE_X, TOP, (cols - PAGE_X - 1).min(72));
+    text(f, 1, rows - 1, "[W/S] 選ぶ  [A/D] 分類  [B] 閉じる  1マス=横1文字、縦は半文字", DIM, None);
+}</code></pre>
+<h2 id="proving-that-it-fits"><a class="header" href="#proving-that-it-fits">Proving that it fits</a></h2>
+<!-- file: src/codex.rs add -->
+<p><strong><code>src/codex.rs</code></strong> — add</p>
+<pre><code class="language-rust ignore">#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_page_fits_the_smallest_window() {
+        let (cols, rows) = (76, 22);
+        for tab in 0..TABS.len() {
+            for i in 0..count(tab) {
+                let p = page(tab, i);
+                let mut f = Frame::new(Size::new(cols as u16, rows as u16));
+                let width = cols - PAGE_X - 1;
+                let end = draw_page(&amp;mut f, &amp;p, PAGE_X, TOP, width);
+                assert!(end &lt; rows, "{} needs {end} rows", p.name);
+                assert!(text_width(p.name) + 3 &lt;= LIST_W, "{}", p.name);
+                // Numbers must neither leave the window nor touch the picture.
+                let art = p.sprite.first().map_or(0, |r| r.len() as i32 + 1);
+                for (n, (k, v)) in p.stats.iter().enumerate() {
+                    let beside = (n as i32) &lt; p.sprite.len() as i32 / 2;
+                    let room = width - 11 - if beside { art } else { 0 };
+                    assert!(text_width(k) &lt;= 10 &amp;&amp; text_width(v) &lt;= room, "{}: {k} {v}", p.name);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn lists_scroll_and_react_to_clicks() {
+        let mut c = Codex::default();
+        c.scroll(-1);
+        assert_eq!(c.rows[0], Cart::ALL.len() - 1);
+        let first = c.first(24);
+        c.click(Vec2i::new(5, TOP), 24);
+        assert_eq!(c.rows[0], first);
+        c.click(Vec2i::new(tab_x(3) + 1, 0), 24);
+        assert_eq!(c.tab, 3);
+        c.click(Vec2i::new(5, TOP + 1), 24);
+        assert_eq!(c.rows[3], 1);
+        c.turn(1);
+        assert_eq!(c.tab, 0);
+        c.show(Cart::Arc);
+        assert_eq!(page(c.tab, c.rows[0]).name, Cart::Arc.info().name);
+    }
+}</code></pre>
+<p>In the smallest window (76x22), no page may run over the bottom, and no number may touch the picture or the right edge. Nobody has to look at all 78 pages after changing a sentence.</p>
+<p>Add one line to <code>src/main.rs</code>:</p>
+<!-- mod: codex -->
+<p><strong><code>src/main.rs</code></strong> — add at the end of the <code>mod</code> list</p>
+<pre><code class="language-rust ignore">mod codex;</code></pre>
+<p><strong>Checkpoint</strong></p>
+<!-- run: cargo test -->
+<pre><code class="language-console">cargo test
+</code></pre>
+<p>There are 15 tests now. The key that opens the encyclopedia follows in the next chapter.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="15-rendering.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="17-ui.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="15-rendering.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="17-ui.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-c2a407aa.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-a0b12cfe.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="language-9907bb63.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

@@ -165,6 +165,9 @@ fn pick_music(ctx: &mut SystemContext) {
     let screen = *ctx.resource::<State<Screen>>().unwrap().get();
     let muted = ctx.resource::<Ui>().unwrap().muted;
     ctx.resource_mut::<AudioSettings>().unwrap().muted = muted;
+    if screen == Screen::Codex {
+        return; // Keep playing whatever the screen below chose.
+    }
     let assets = ctx.resource::<Assets<&'static str, AudioSource>>().unwrap();
     let track = match (screen, run.place) {
         (Screen::Title | Screen::Help | Screen::Win, _) | (_, Place::Workshop(_)) => 4,

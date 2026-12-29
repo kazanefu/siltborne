@@ -4,7 +4,7 @@ The game does not need either of them. Put them into a folder named `tools`.
 
 ## Frames to PNG
 
-This runs in PowerShell 7 on Windows. Chapter 18 shows how to use it.
+This runs in PowerShell 7 on Windows. Chapter 19 shows how to use it.
 
 <!-- file: tools/shot.ps1 new -->
 **`tools/shot.ps1`** — new file

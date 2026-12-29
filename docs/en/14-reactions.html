@@ -35,10 +35,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-e517239e.js";
+            window.path_to_searchindex_js = "searchindex-298295d2.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-2fea54f4.js"></script>
+        <script src="toc-e16d0a74.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -190,8 +190,8 @@
         fx.blasts.push(Blast {
             x: x as f32,
             y: y as f32,
-            r: 7.0,
-            dmg: 16.0,
+            r: POWDER_BLAST.0,
+            dmg: POWDER_BLAST.1,
         });
     }
     for b in std::mem::take(&amp;mut fx.blasts) {
@@ -219,9 +219,9 @@
             let mut dmg = b.dmg * k;
             if c.is_player() {
                 dmg *= if run.has(Refit::BlastPlate) {
-                    0.18
+                    BLAST_ON_PLATE
                 } else {
-                    0.7
+                    BLAST_ON_DIVER
                 };
                 run.killer = "爆発";
                 fx.cues.push(Cue::Hurt);
@@ -353,7 +353,7 @@ fn soak_creatures(ctx: &amp;mut SystemContext) {
                     }
                     Mat::Verdant if hero &amp;&amp; c.hp &lt; c.max &amp;&amp; grid.rng.chance(0.25) =&gt; {
                         grid.set(x, y, Mat::Air);
-                        c.hp = (c.hp + 0.7).min(c.max);
+                        c.hp = (c.hp + VERDANT_HEAL).min(c.max);
                         c.poison = 0;
                     }
                     _ =&gt; {}
@@ -376,20 +376,20 @@ fn soak_creatures(ctx: &amp;mut SystemContext) {
         }
         if c.breed == Breed::Boiler {
             // Quenching a red-hot boiler cracks it.
-            c.hp -= (water + 2 * cold) as f32 * 0.075;
+            c.hp -= (water + 2 * cold) as f32 * QUENCH_BOILER;
             if water + cold &gt; 6 {
                 c.flash = 2;
                 c.chill = c.chill.max(20);
             }
         } else if c.breed == Breed::Slug &amp;&amp; water + cold &gt; 3 {
-            c.hp -= 0.5;
+            c.hp -= QUENCH_SLUG;
         }
         if !proof {
             if lava &gt; 0 {
                 c.hp -= if hero &amp;&amp; run.has(Refit::FireSuit) {
-                    0.35
+                    LAVA_IN_SUIT
                 } else {
-                    0.8
+                    LAVA_HARM
                 };
                 run.killer = if hero { "溶岩" } else { run.killer };
             }
@@ -397,17 +397,17 @@ fn soak_creatures(ctx: &amp;mut SystemContext) {
                 c.burn = c.burn.max(80);
             }
         }
-        if acid &gt; 0 &amp;&amp; c.breed != Breed::Jelly &amp;&amp; !(hero &amp;&amp; run.has(Refit::AcidCoat)) {
-            c.hp -= 0.012 * acid.min(24) as f32 + 0.05;
+        if acid &gt; 0 &amp;&amp; !c.breed.immune(Mat::Acid) &amp;&amp; !(hero &amp;&amp; run.has(Refit::AcidCoat)) {
+            c.hp -= acid_harm(acid);
             run.killer = if hero { "酸" } else { run.killer };
         }
         if sludge &gt; 2
-            &amp;&amp; !matches!(c.breed, Breed::Crab | Breed::Stalk | Breed::Borer)
+            &amp;&amp; !c.breed.immune(Mat::Sludge)
             &amp;&amp; !(hero &amp;&amp; run.has(Refit::AcidCoat))
         {
             c.poison = c.poison.max(70);
         }
-        if cold &gt; 2 &amp;&amp; c.breed != Breed::Wisp {
+        if cold &gt; 2 &amp;&amp; !c.breed.immune(Mat::Coolant) {
             c.chill = c.chill.max(if hero &amp;&amp; run.has(Refit::Insulator) {
                 15
             } else {
@@ -416,7 +416,7 @@ fn soak_creatures(ctx: &amp;mut SystemContext) {
         }
         if c.burn &gt; 0 {
             c.burn -= 1;
-            c.hp -= 0.075;
+            c.hp -= BURN_HARM;
             run.killer = if hero { "炎" } else { run.killer };
             if grid.rng.chance(0.1) {
                 let (x, y) = (x0 + grid.rng.int(0, w), y0 - 1);
@@ -427,7 +427,7 @@ fn soak_creatures(ctx: &amp;mut SystemContext) {
         }
         if c.poison &gt; 0 {
             c.poison -= 1;
-            c.hp -= 0.04;
+            c.hp -= POISON_HARM;
             run.killer = if hero { "毒" } else { run.killer };
         }
         if hero &amp;&amp; before - c.hp &gt; 0.02 &amp;&amp; c.flash == 0 {
@@ -477,7 +477,7 @@ fn soak_creatures(ctx: &amp;mut SystemContext) {
             let (vx, vy) = (grid.rng.range(-0.9, 0.9), grid.rng.range(-1.3, 0.2));
             fx.fling(cx, cy, vx, vy, info.blood, false);
         }
-        for _ in 0..5 + info.score.min(60) / 3 {
+        for _ in 0..c.breed.glim() {
             let (vx, vy) = (grid.rng.range(-0.6, 0.6), grid.rng.range(-1.2, -0.2));
             fx.fling(cx, cy, vx, vy, Mat::Glim, false);
         }
@@ -485,16 +485,16 @@ fn soak_creatures(ctx: &amp;mut SystemContext) {
             Breed::Keg =&gt; fx.blasts.push(Blast {
                 x: cx,
                 y: cy,
-                r: 12.0,
-                dmg: 34.0,
+                r: KEG_BLAST.0,
+                dmg: KEG_BLAST.1,
             }),
             Breed::Boiler =&gt; boss_down = Some((cx, cy)),
             _ =&gt; {}
         }
         if run.has(Refit::Salvage) {
-            healed += 3.0;
+            healed += SALVAGE_HEAL;
         }
-        if grid.rng.chance(0.05) {
+        if grid.rng.chance(CART_DROP) {
             let k = Cart::random(&amp;mut grid.rng, run.place.tier());
             let d = ctx.spawn();
             ctx.commands().insert(

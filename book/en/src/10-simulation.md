@@ -64,7 +64,7 @@ Systems run in the order of registration:
 5. `finish_run`, `settle_items`
 6. `step_grid` — finally, the world advances by one step
 
-Most ask `running` first whether the game is being played, so the world stops while you use the editor or the map.
+Most ask `running` first whether the game is being played, so the world stops while you use the editor, the map, or the encyclopedia.
 
 ## Loading a level
 

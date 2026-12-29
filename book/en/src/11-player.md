@@ -68,4 +68,4 @@ If the muzzle is inside a wall, the shot starts at the nearest free point toward
 {{#include ../../code/src/sim.rs:launch}}
 ```
 
-Water, oil, and sand throw matter directly. Everything else becomes a `Proj` with its own speed, lifetime, damage, and bounces.
+Water, oil, and sand throw matter directly. Everything else becomes a `Proj` from the values of `flight` in chapter 7, changed by the modifiers.

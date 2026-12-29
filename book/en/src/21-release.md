@@ -1,4 +1,4 @@
-# 20. Publishing
+# 21. Publishing
 
 ## The game
 

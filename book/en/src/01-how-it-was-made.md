@@ -17,6 +17,8 @@ The first version used Clione 0.2 with a hand-written simulation and hand-writte
 
 Clione 0.3 then added both, and `clione_pxphysics` appeared, so the hand-written parts were thrown away. The rules of the game hardly changed, because all matter was hidden behind one type, `Grid`. **Wrap what you depend on in your own words.** The book uses the same structure.
 
+The encyclopedia came after the first release, when the damage of shots and details about enemies were asked for. Damage values and intervals that had been written inside the rules became constants, so that the rules and the encyclopedia read the same numbers. This book shows the code after that change.
+
 ## Things that went wrong
 
 | Symptom | Cause | Fix |
@@ -26,8 +28,9 @@ Clione 0.3 then added both, and `clione_pxphysics` appeared, so the hand-written
 | Dark picture, busy background | Chosen by numbers alone | Looked at images, then changed the light and the wall pattern |
 | The boss weakened by itself | It flew into the water tanks at the ceiling | A limit on the height of its target (chapter 12) |
 | A system stopped at startup | It requested the same type twice | Split the system (chapter 4) |
+| The wheel scrolled the encyclopedia backwards | Its positive direction was assumed, not checked | Noticed by driving the real executable; corrected, and a test was added |
 
-A test or an image found each of these. None was fixed by guessing.
+A test, an image, or the driven executable found each of these. None was fixed by guessing.
 
 ## If you work with an AI
 

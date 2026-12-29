@@ -35,10 +35,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-e517239e.js";
+            window.path_to_searchindex_js = "searchindex-298295d2.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-2fea54f4.js"></script>
+        <script src="toc-e16d0a74.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -186,7 +186,49 @@ use crate::{
     mat::Mat,
 };
 
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+/// Damage of foe shots and the steps between them.
+pub const STALK_SPORE: (f32, i32) = (9.0, 100);
+pub const SLUG_SPIT: (f32, i32) = (10.0, 130);
+/// Two rivets each time.
+pub const DRONE_RIVET: (f32, i32) = (8.0, 85);
+pub const WISP_CHILL: (f32, i32) = (7.0, 95);
+pub const BOILER_ORB: f32 = 10.0;
+pub const BOILER_SHOT: f32 = 11.0;
+/// Distance at which a keg blows up, and the radius and damage of its blast.
+pub const KEG_FUSE: f32 = 9.0;
+pub const KEG_BLAST: (f32, f32) = (12.0, 34.0);
+pub const POWDER_BLAST: (f32, f32) = (7.0, 16.0);
+/// Share of a blast that the diver takes, without and with the blast plate.
+pub const BLAST_ON_DIVER: f32 = 0.7;
+pub const BLAST_ON_PLATE: f32 = 0.18;
+
+/// Damage per step while the condition lasts.
+pub const BURN_HARM: f32 = 0.075;
+pub const POISON_HARM: f32 = 0.04;
+pub const LAVA_HARM: f32 = 0.8;
+pub const LAVA_IN_SUIT: f32 = 0.35;
+/// Water on a slug, and each touching cell of water on the boiler.
+pub const QUENCH_SLUG: f32 = 0.5;
+pub const QUENCH_BOILER: f32 = 0.075;
+/// Acid hurts more the more cells of it touch the body.
+pub const ACID_CELLS: i32 = 24;
+pub fn acid_harm(cells: i32) -&gt; f32 {
+    0.012 * cells.min(ACID_CELLS) as f32 + 0.05
+}
+
+/// Healing per absorbed cell.
+pub const VERDANT_HEAL: f32 = 0.7;
+pub const SALVAGE_HEAL: f32 = 3.0;
+/// Maximum and current health gained from a core.
+pub const CORE_BOOST: (f32, f32) = (20.0, 50.0);
+/// Fewest and most grains in a chest.
+pub const CHEST_GLIM: (i32, i32) = (25, 59);
+pub const CART_DROP: f32 = 0.05;
+pub const FLAME_SCORE: u32 = 2000;</code></pre>
+<p>These are the numbers for enemy attacks, harm to bodies, and healing. As with the weapons, both the rules and the encyclopedia read them. Values such as <code>BURN_HARM</code> are per step; multiply them by 60 for the damage per second.</p>
+<!-- file: src/actors.rs add -->
+<p><strong><code>src/actors.rs</code></strong> — add</p>
+<pre><code class="language-rust ignore">#[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Breed {
     Diver,
     Crab,
@@ -262,11 +304,33 @@ pub struct BreedInfo {
         }
     }
 
+    pub const FOES: [Breed; 10] = [
+        Breed::Crab, Breed::Moth, Breed::Stalk, Breed::Jelly, Breed::Drone,
+        Breed::Wisp, Breed::Slug, Breed::Borer, Breed::Keg, Breed::Boiler,
+    ];
+
+    /// Whether touching the liquid has no effect.
+    pub fn immune(self, m: Mat) -&gt; bool {
+        match m {
+            Mat::Acid =&gt; self == Breed::Jelly,
+            Mat::Sludge =&gt; matches!(self, Breed::Crab | Breed::Stalk | Breed::Borer),
+            Mat::Coolant =&gt; self == Breed::Wisp,
+            Mat::Lava =&gt; self.fireproof(),
+            _ =&gt; false,
+        }
+    }
+
+    /// Grains of glim left behind.
+    pub fn glim(self) -&gt; u32 {
+        5 + self.info().score.min(60) / 3
+    }
+
     pub fn fireproof(self) -&gt; bool {
         matches!(self, Breed::Slug | Breed::Boiler)
     }
 }</code></pre>
 <p>Sprites are text: one character is one pixel, and <code>.</code> is transparent. Without image files, even changes to the art are readable in a diff. <strong>Keep the sprite the same size as <code>w</code> and <code>h</code></strong>, which are what collisions use.</p>
+<p><code>immune</code> tells which liquids do nothing to a creature. The exceptions are in one place instead of being scattered over the rules.</p>
 <p><code>blood</code> is what a creature spills when it dies: fire for the moth, acid for the jellyfish, oil for the riveter. Kill a moth near oil and you have a blaze. The character of an enemy comes from its matter, not from special code.</p>
 <!-- file: src/actors.rs add -->
 <p><strong><code>src/actors.rs</code></strong> — add</p>

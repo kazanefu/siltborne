@@ -66,6 +66,24 @@ Delay is in steps (60 per second). Depth is the first one where it appears.
 | `Bore` | 穿孔 | Bore | `=` | Modifier | 6.0 | 3 | 140 | 2 | Digs through rock and pierces enemies |
 | `Rubber` | ゴム被覆 | Rubber coat | `b` | Modifier | 1.0 | 0 | 60 | 1 | Bounces 3 times |
 
+## Damage and flight
+
+Speed is in pixels per step, and lifetime is in steps. The water, oil, and sand jets have no direct hit and release 4 pixels per shot.
+
+| Code | Direct hit | Speed | Lifetime | Also |
+|---|---|---|---|---|
+| `Spark` | 7.0 | 2.8 | 75 | – |
+| `Drill` | 3.0 | 2.6 | 9 | Digs 16 |
+| `Bomb` | 14.0 | 1.7 | 200 | Blast 42, radius 12 |
+| `Acid` | 8.0 | 1.8 | 160 | 46 pixels of acid |
+| `Flame` | 2.2 | 1.9 | 20 | Burning, 4.5 per second |
+| `Frost` | 7.0 | 2.4 | 90 | Freezes radius 5 |
+| `Arc` | 14.0 | 4.0 | 40 | Discharge 26 (12 to you) |
+| `Bounce` | 7.0 | 2.2 | 170 | 6 bounces |
+| `Seeker` | 9.0 | 1.4 | 170 | Follows enemies within 80 pixels |
+| `Magma` | 14.0 | 1.5 | 200 | 30 pixels of lava |
+| `Warp` | 2.0 | 3.0 | 60 | Moves you |
+
 ## Creatures
 
 | Code | In the game | English | Health | Size | Touch damage | Flies | Spills |
@@ -81,6 +99,19 @@ Delay is in steps (60 per second). Depth is the first one where it appears.
 | `Borer` | 岩食い | Rock eater | 42.0 | 5x5 | 11.0 | ✓ | Sludge (toxic) |
 | `Keg` | 樽背負い | Keg carrier | 14.0 | 6x5 | 0.0 |  | Explosive |
 | `Boiler` | 炉心の主「大釜」 | Great Cauldron | 1100.0 | 23x17 | 18.0 | ✓ | Oil |
+
+## Enemy attacks
+
+Intervals are in steps.
+
+| Code | Attack | Damage | Interval |
+|---|---|---|---|
+| `Stalk` | Spore (toxic) | 9 | 100 |
+| `Slug` | Lava spit | 10 | 130 |
+| `Drone` | Two rivets | 8 × 2 | 85 |
+| `Wisp` | Chilling shot | 7 | 95 |
+| `Keg` | Blows itself up, radius 12 | 34 | Within 9 pixels, or when it dies |
+| `Boiler` | Fireballs / spit and rivets | 10 / 11 | 95, or 62 in the second phase |
 
 ## Refits
 
@@ -138,4 +169,5 @@ Delay is in steps (60 per second). Depth is the first one where it appears.
 | `1`–`4` / `Q` / wheel | Switch nozzles |
 | `E` | Take, buy, enter the hatch |
 | `Tab` | Edit cartridges (`X` dismantles) |
+| `B` | Encyclopedia (tabs: cartridges, enemies, items, materials) |
 | `M` / `N` / `Esc` / `Ctrl+C` | Map / mute / pause / quit |

@@ -35,10 +35,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-e517239e.js";
+            window.path_to_searchindex_js = "searchindex-298295d2.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-2fea54f4.js"></script>
+        <script src="toc-e16d0a74.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -248,6 +248,28 @@
 </tbody>
 </table>
 </div>
+<h2 id="damage-and-flight"><a class="header" href="#damage-and-flight">Damage and flight</a></h2>
+<p>Speed is in pixels per step, and lifetime is in steps. The water, oil, and sand jets have no direct hit and release 4 pixels per shot.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Code</th><th>Direct hit</th><th>Speed</th><th>Lifetime</th><th>Also</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Spark</code></td><td>7.0</td><td>2.8</td><td>75</td><td>–</td></tr>
+<tr><td><code>Drill</code></td><td>3.0</td><td>2.6</td><td>9</td><td>Digs 16</td></tr>
+<tr><td><code>Bomb</code></td><td>14.0</td><td>1.7</td><td>200</td><td>Blast 42, radius 12</td></tr>
+<tr><td><code>Acid</code></td><td>8.0</td><td>1.8</td><td>160</td><td>46 pixels of acid</td></tr>
+<tr><td><code>Flame</code></td><td>2.2</td><td>1.9</td><td>20</td><td>Burning, 4.5 per second</td></tr>
+<tr><td><code>Frost</code></td><td>7.0</td><td>2.4</td><td>90</td><td>Freezes radius 5</td></tr>
+<tr><td><code>Arc</code></td><td>14.0</td><td>4.0</td><td>40</td><td>Discharge 26 (12 to you)</td></tr>
+<tr><td><code>Bounce</code></td><td>7.0</td><td>2.2</td><td>170</td><td>6 bounces</td></tr>
+<tr><td><code>Seeker</code></td><td>9.0</td><td>1.4</td><td>170</td><td>Follows enemies within 80 pixels</td></tr>
+<tr><td><code>Magma</code></td><td>14.0</td><td>1.5</td><td>200</td><td>30 pixels of lava</td></tr>
+<tr><td><code>Warp</code></td><td>2.0</td><td>3.0</td><td>60</td><td>Moves you</td></tr>
+</tbody>
+</table>
+</div>
 <h2 id="creatures"><a class="header" href="#creatures">Creatures</a></h2>
 <div class="table-wrapper">
 <table>
@@ -266,6 +288,23 @@
 <tr><td><code>Borer</code></td><td>岩食い</td><td>Rock eater</td><td>42.0</td><td>5x5</td><td>11.0</td><td>✓</td><td>Sludge (toxic)</td></tr>
 <tr><td><code>Keg</code></td><td>樽背負い</td><td>Keg carrier</td><td>14.0</td><td>6x5</td><td>0.0</td><td></td><td>Explosive</td></tr>
 <tr><td><code>Boiler</code></td><td>炉心の主「大釜」</td><td>Great Cauldron</td><td>1100.0</td><td>23x17</td><td>18.0</td><td>✓</td><td>Oil</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="enemy-attacks"><a class="header" href="#enemy-attacks">Enemy attacks</a></h2>
+<p>Intervals are in steps.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Code</th><th>Attack</th><th>Damage</th><th>Interval</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Stalk</code></td><td>Spore (toxic)</td><td>9</td><td>100</td></tr>
+<tr><td><code>Slug</code></td><td>Lava spit</td><td>10</td><td>130</td></tr>
+<tr><td><code>Drone</code></td><td>Two rivets</td><td>8 × 2</td><td>85</td></tr>
+<tr><td><code>Wisp</code></td><td>Chilling shot</td><td>7</td><td>95</td></tr>
+<tr><td><code>Keg</code></td><td>Blows itself up, radius 12</td><td>34</td><td>Within 9 pixels, or when it dies</td></tr>
+<tr><td><code>Boiler</code></td><td>Fireballs / spit and rivets</td><td>10 / 11</td><td>95, or 62 in the second phase</td></tr>
 </tbody>
 </table>
 </div>
@@ -343,6 +382,7 @@
 <tr><td><code>1</code>–<code>4</code> / <code>Q</code> / wheel</td><td>Switch nozzles</td></tr>
 <tr><td><code>E</code></td><td>Take, buy, enter the hatch</td></tr>
 <tr><td><code>Tab</code></td><td>Edit cartridges (<code>X</code> dismantles)</td></tr>
+<tr><td><code>B</code></td><td>Encyclopedia (tabs: cartridges, enemies, items, materials)</td></tr>
 <tr><td><code>M</code> / <code>N</code> / <code>Esc</code> / <code>Ctrl+C</code></td><td>Map / mute / pause / quit</td></tr>
 </tbody>
 </table>
@@ -352,7 +392,7 @@
 
                     <nav class="nav-wrapper" aria-label="Page navigation">
                         <!-- Mobile navigation buttons -->
-                            <a rel="prev" href="21-extending.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                            <a rel="prev" href="22-extending.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                             </a>
 
@@ -366,7 +406,7 @@
             </div>
 
             <nav class="nav-wide-wrapper" aria-label="Page navigation">
-                    <a rel="prev" href="21-extending.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                    <a rel="prev" href="22-extending.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                     </a>
 

@@ -31,15 +31,16 @@
 # 画面と音
 
 - [世界を描く](15-rendering.md)
-- [操作と画面](16-ui.md)
-- [音を合成する](17-audio.md)
+- [図鑑を作る](16-encyclopedia.md)
+- [操作と画面](17-ui.md)
+- [音を合成する](18-audio.md)
 
 # 仕上げ
 
-- [確かめる](18-testing.md)
-- [調整する](19-tuning.md)
-- [公開する](20-release.md)
-- [自分のゲームにする](21-extending.md)
+- [確かめる](19-testing.md)
+- [調整する](20-tuning.md)
+- [公開する](21-release.md)
+- [自分のゲームにする](22-extending.md)
 
 ---
 

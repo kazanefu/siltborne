@@ -2,6 +2,7 @@
 
 use crate::{
     actors::*,
+    codex::{self, Codex},
     grid::Grid,
     gun::{Cart, Nozzle, Role},
     level::Place,
@@ -27,12 +28,13 @@ pub struct Ui {
     pub record: bool,
     pub muted: bool,
     pub seed: Option<u64>,
+    pub codex: Codex,
 }
 
 pub fn install(app: &mut App, seed: Option<u64>) {
     app.insert_resource(Ui {
         angle: 0.0, keyboard_aim: false, cursor: (0, 0), held: None, best: load_best(), record: false,
-        muted: false, seed,
+        muted: false, seed, codex: Codex::default(),
     })
     .insert_resource(View::new());
     app.add_systems(ScheduleStage::Update, handle_input)
@@ -102,7 +104,33 @@ fn handle_input(ctx: &mut SystemContext) {
     if hit('n') {
         ui.muted = !ui.muted;
     }
-    match *state.get() {
+    let now = *state.get();
+    if hit('b') && !matches!(now, Screen::Codex | Screen::Dead | Screen::Win) {
+        ui.codex.back = now;
+        // From the workbench, open the page of the cartridge under the cursor.
+        if now == Screen::Edit
+            && let Some(k) = selected(run, ui.cursor)
+        {
+            ui.codex.show(k);
+        }
+        state.set(Screen::Codex);
+        return;
+    }
+    match now {
+        Screen::Codex => {
+            if esc || hit('b') {
+                state.set(ui.codex.back);
+            }
+            let step = |c: char, k: Key| i32::from(hit(c) || keys.just_pressed(k));
+            ui.codex.turn(step('d', Key::Right) + i32::from(tab) - step('a', Key::Left));
+            ui.codex.scroll(step('s', Key::Down) - step('w', Key::Up) + mouse.scroll().y);
+            if let Some(i) = ['1', '2', '3', '4'].into_iter().position(hit) {
+                ui.codex.tab = i;
+            }
+            if clicked {
+                ui.codex.click(at, i32::from(size.height));
+            }
+        }
         Screen::Title => {
             if ok || clicked {
                 *run = Run::new(ui.seed.unwrap_or_else(clock_seed));
@@ -245,6 +273,11 @@ fn clock_seed() -> u64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(7, |d| d.as_nanos() as u64) % 100_000_000
 }
 
+/// The cartridge under the cursor of the workbench.
+fn selected(run: &Run, (r, c): (usize, usize)) -> Option<Cart> {
+    run.nozzles.get(r).map_or(&run.bag, |n| &n.slots).get(c).copied().flatten()
+}
+
 fn slot(run: &mut Run, (r, c): (usize, usize)) -> &mut Option<Cart> {
     if r < run.nozzles.len() { &mut run.nozzles[r].slots[c] } else { &mut run.bag[c] }
 }
@@ -271,7 +304,7 @@ fn center(f: &mut Frame, y: i32, s: &str, c: Rgb) {
 }
 
 fn in_world(s: Screen) -> bool {
-    !matches!(s, Screen::Title | Screen::Help | Screen::Map)
+    !matches!(s, Screen::Title | Screen::Help | Screen::Map | Screen::Codex)
 }
 
 fn draw_scene(ctx: &mut SystemContext) {
@@ -313,6 +346,7 @@ fn draw_overlay(ctx: &mut SystemContext) {
             draw_title(f, view.clock, ui, cols, rows);
         }
         Screen::Help => draw_help(f, cols, rows),
+        Screen::Codex => codex::draw(f, &ui.codex, cols, rows),
         Screen::Play => {}
         Screen::Map => {
             let hatch = items.iter().map(|(_, i)| i).find(|i| matches!(i.loot, Loot::Hatch) && view::seen(grid, i.x, i.y));
@@ -325,7 +359,7 @@ fn draw_overlay(ctx: &mut SystemContext) {
             center(f, y + 1, "一時停止", GOLD);
             center(f, y + 3, "[Enter] 続ける    [Q] 潜航を諦める", PALE);
             center(f, y + 5, &format!("シード {}", run.seed), DIM);
-            center(f, y + 6, "[N] 消音切替   Ctrl+C で終了", DIM);
+            center(f, y + 6, "[B] 図鑑   [N] 消音切替   Ctrl+C で終了", DIM);
         }
         Screen::Dead => {
             window(f, cols, rows, 50, 12);
@@ -406,7 +440,7 @@ fn draw_hud(f: &mut Frame, run: &Run, ui: &Ui, me: Option<&Creature>, cols: i32,
         }
     }
     if x == 27 {
-        text(f, x, y + 3, "[Tab]装填 [M]地図 [E]調べる [F]吸引 [Esc]停止", [92, 98, 114], None);
+        text(f, x, y + 3, "[Tab]装填 [M]地図 [E]調べる [F]吸引 [Esc]停止 [B]図鑑", [92, 98, 114], None);
     }
 
     for (i, (s, t)) in run.notes.iter().enumerate() {
@@ -444,7 +478,7 @@ fn cart_stats(c: Cart) -> String {
         Role::Link(_) => "連結",
         Role::Fuse => "信管",
     };
-    format!("<{role}> 圧力{:.0} 間隔{:+.2}秒", i.cost, i.delay as f32 / 60.0)
+    format!("<{role}> {}圧力{:.0} 間隔{:+.2}秒", codex::power(c), i.cost, i.delay as f32 / 60.0)
 }
 
 /// Describes the item within reach, at the bottom of the playfield.
@@ -490,7 +524,7 @@ fn draw_edit(f: &mut Frame, run: &Run, ui: &Ui, cols: i32) {
     fill(f, x0 - 1, 0, EDIT_W + 2, h + 1, [86, 70, 44]);
     fill(f, x0, 1, EDIT_W, h - 1, PANEL);
     text(f, x0 + 2, 1, "ノズル整備", GOLD, None);
-    text(f, x0 + 14, 1, "移動[WASD] 掴む/置く[Space] 分解[X] 閉じる[Tab]", DIM, None);
+    text(f, x0 + 14, 1, "移動[WASD] 掴む/置く[Space] 分解[X] 図鑑[B] 閉じる[Tab]", DIM, None);
     let at = |f: &mut Frame, r: usize, c: usize, s: Option<Cart>| {
         let (x, y) = slot_pos(cols, nn, r, c);
         draw_slot(f, x, y, s, ui.held == Some((r, c)), ui.cursor == (r, c));
@@ -512,9 +546,7 @@ fn draw_edit(f: &mut Frame, run: &Run, ui: &Ui, cols: i32) {
     for (c, s) in run.bag.iter().enumerate() {
         at(f, nn, c, *s);
     }
-    let (r, c) = ui.cursor;
-    let cur = if r < nn { run.nozzles[r].slots.get(c).copied().flatten() } else { run.bag.get(c).copied().flatten() };
-    if let Some(k) = cur {
+    if let Some(k) = selected(run, ui.cursor) {
         let i = k.info();
         text(f, x0 + 2, y + 3, &format!("{} {}", i.name, cart_stats(k)), i.color, None);
         text(f, x0 + 2, y + 4, i.desc, PALE, None);
@@ -566,7 +598,7 @@ fn draw_title(f: &mut Frame, clock: u32, ui: &Ui, cols: i32, rows: i32) {
     if clock / 30 % 3 != 0 {
         center(f, y + 5, "[Enter] または クリックで潜航開始", GOLD);
     }
-    center(f, y + 7, "[H] 遊び方    [N] 消音    [Q] 終了", DIM);
+    center(f, y + 7, "[H] 遊び方    [B] 図鑑    [N] 消音    [Q] 終了", DIM);
     if ui.best > 0 {
         center(f, y + 9, &format!("自己ベスト {}", ui.best), PALE);
     }
@@ -575,7 +607,7 @@ fn draw_title(f: &mut Frame, clock: u32, ui: &Ui, cols: i32, rows: i32) {
 
 fn draw_help(f: &mut Frame, cols: i32, rows: i32) {
     fill(f, 0, 0, cols, rows, PANEL);
-    let lines: [(&str, &str); 19] = [
+    let lines: [(&str, &str); 20] = [
         ("操作", ""),
         ("A / D", "移動"),
         ("W / Space", "ジェット(着地で燃料回復)"),
@@ -587,6 +619,7 @@ fn draw_help(f: &mut Frame, cols: i32, rows: i32) {
         ("E", "拾う、買う、ハッチに入る"),
         ("Tab", "カートリッジの組み替え"),
         ("M / Esc / N", "地図 / 停止 / 消音"),
+        ("B", "図鑑(弾、敵、アイテム、物質の詳細)"),
         ("心得", ""),
         ("油とガス", "火で燃え広がる。爆薬は連鎖して吹き飛ぶ"),
         ("水", "火を消し、溶岩を岩に変え、電気を通す"),

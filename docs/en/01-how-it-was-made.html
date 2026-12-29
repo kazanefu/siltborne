@@ -35,10 +35,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-e517239e.js";
+            window.path_to_searchindex_js = "searchindex-298295d2.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-2fea54f4.js"></script>
+        <script src="toc-e16d0a74.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -188,6 +188,7 @@
 <h2 id="the-big-rewrite"><a class="header" href="#the-big-rewrite">The big rewrite</a></h2>
 <p>The first version used Clione 0.2 with a hand-written simulation and hand-written terminal input and output, because the standard plugins of 0.2 did not handle the mouse or the width of Japanese characters.</p>
 <p>Clione 0.3 then added both, and <code>clione_pxphysics</code> appeared, so the hand-written parts were thrown away. The rules of the game hardly changed, because all matter was hidden behind one type, <code>Grid</code>. <strong>Wrap what you depend on in your own words.</strong> The book uses the same structure.</p>
+<p>The encyclopedia came after the first release, when the damage of shots and details about enemies were asked for. Damage values and intervals that had been written inside the rules became constants, so that the rules and the encyclopedia read the same numbers. This book shows the code after that change.</p>
 <h2 id="things-that-went-wrong"><a class="header" href="#things-that-went-wrong">Things that went wrong</a></h2>
 <div class="table-wrapper">
 <table>
@@ -200,10 +201,11 @@
 <tr><td>Dark picture, busy background</td><td>Chosen by numbers alone</td><td>Looked at images, then changed the light and the wall pattern</td></tr>
 <tr><td>The boss weakened by itself</td><td>It flew into the water tanks at the ceiling</td><td>A limit on the height of its target (chapter 12)</td></tr>
 <tr><td>A system stopped at startup</td><td>It requested the same type twice</td><td>Split the system (chapter 4)</td></tr>
+<tr><td>The wheel scrolled the encyclopedia backwards</td><td>Its positive direction was assumed, not checked</td><td>Noticed by driving the real executable; corrected, and a test was added</td></tr>
 </tbody>
 </table>
 </div>
-<p>A test or an image found each of these. None was fixed by guessing.</p>
+<p>A test, an image, or the driven executable found each of these. None was fixed by guessing.</p>
 <h2 id="if-you-work-with-an-ai"><a class="header" href="#if-you-work-with-an-ai">If you work with an AI</a></h2>
 <ul>
 <li><strong>State when it is finished.</strong> Name the end (“until it is complete”) and the target environment.</li>

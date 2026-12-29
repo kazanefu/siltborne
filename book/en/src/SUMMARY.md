@@ -31,15 +31,16 @@
 # Picture and sound
 
 - [Drawing the world](15-rendering.md)
-- [Controls and screens](16-ui.md)
-- [Synthesizing the sound](17-audio.md)
+- [An encyclopedia](16-encyclopedia.md)
+- [Controls and screens](17-ui.md)
+- [Synthesizing the sound](18-audio.md)
 
 # Finishing
 
-- [Making sure](18-testing.md)
-- [Tuning](19-tuning.md)
-- [Publishing](20-release.md)
-- [Make it your own](21-extending.md)
+- [Making sure](19-testing.md)
+- [Tuning](20-tuning.md)
+- [Publishing](21-release.md)
+- [Make it your own](22-extending.md)
 
 ---
 

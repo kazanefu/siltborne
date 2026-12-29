@@ -29,6 +29,22 @@
 **`src/gun.rs`** — 続きに追加
 
 ```rust,ignore
+{{#include ../../code/src/gun.rs:numbers}}
+```
+
+`Flight` は弾の飛び方と直撃の威力です。威力や半径は、使う場所に直接書かず、ここに名前を付けて集めます。13章の処理と16章の図鑑が同じ値を読むので、調整しても説明がずれません。
+
+<!-- file: src/gun.rs add -->
+**`src/gun.rs`** — 続きに追加
+
+```rust,ignore
+{{#include ../../code/src/gun.rs:info}}
+```
+
+<!-- file: src/gun.rs add -->
+**`src/gun.rs`** — 続きに追加
+
+```rust,ignore
 {{#include ../../code/src/gun.rs:table}}
 ```
 

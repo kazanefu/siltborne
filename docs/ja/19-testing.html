@@ -1,0 +1,561 @@
+<!DOCTYPE HTML>
+<html lang="ja" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>確かめる - SILTBORNE の作り方</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="Clione で作る、落ちる砂のターミナルアクションゲーム">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-2459343d.css">
+        <link rel="stylesheet" href="css/chrome-ae938929.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-d1e70c8d.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-7378ec74.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">SILTBORNE の作り方</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="19-確かめる"><a class="header" href="#19-確かめる">19. 確かめる</a></h1>
+<h2 id="端末なしで最後まで遊ぶテスト"><a class="header" href="#端末なしで最後まで遊ぶテスト">端末なしで最後まで遊ぶテスト</a></h2>
+<!-- file: src/tests.rs new -->
+<p><strong><code>src/tests.rs</code></strong> — 新規作成</p>
+<pre><code class="language-rust ignore">//! Headless playthroughs of the complete game. Set `SILT_SHOTS=dir` to dump frames.
+
+use crate::{actors::*, build_game, grid::Grid, gun::*, level::Place, mat::Mat, sim::*, view::View};
+use clione::prelude::*;
+use std::{fmt::Write, time::Duration};
+
+const STEP: Duration = Duration::from_micros(16_667);
+
+fn key(app: &amp;mut App, k: Key, state: ButtonState) {
+    app.world_mut().send_message(InputEvent::Keyboard(KeyboardEvent { key: k, key_code: None, modifiers: KeyboardModifiers::default(), state }));
+}
+
+fn mouse(app: &amp;mut App, x: i32, y: i32, kind: MouseEventKind) {
+    app.world_mut().send_message(InputEvent::Mouse(MouseEvent { position: Vec2i::new(x, y), kind, modifiers: KeyboardModifiers::default() }));
+}
+
+fn tap(app: &amp;mut App, k: Key) {
+    key(app, k, ButtonState::Pressed);
+    app.update_with_delta(STEP);
+    key(app, k, ButtonState::Released);
+    app.update_with_delta(STEP);
+}
+
+fn run_for(app: &amp;mut App, n: usize) {
+    for _ in 0..n {
+        app.update_with_delta(STEP);
+    }
+}
+
+fn screen(app: &amp;App) -&gt; Screen {
+    *app.world().resource::&lt;State&lt;Screen&gt;&gt;().unwrap().get()
+}
+
+fn start(w: u16, h: u16) -&gt; App {
+    let mut app = build_game(Size::new(w, h), Some(3));
+    run_for(&amp;mut app, 2);
+    tap(&amp;mut app, Key::Enter);
+    run_for(&amp;mut app, 3);
+    assert_eq!(screen(&amp;app), Screen::Play);
+    app
+}
+
+fn go(app: &amp;mut App, p: Place) {
+    app.world_mut().resource_mut::&lt;Run&gt;().unwrap().load = Some(p);
+    app.world_mut().resource_mut::&lt;View&gt;().unwrap().snap = true;
+    run_for(app, 3);
+}
+
+fn hero(app: &amp;mut App) -&gt; &amp;mut Creature {
+    let w = app.world_mut();
+    let e = w.entities_with::&lt;Creature&gt;().into_iter().find(|e| w.get::&lt;Creature&gt;(*e).unwrap().is_player()).unwrap();
+    w.get_mut::&lt;Creature&gt;(e).unwrap()
+}
+
+fn shot(app: &amp;App, name: &amp;str) {
+    let Ok(dir) = std::env::var("SILT_SHOTS") else { return };
+    let f = &amp;app.world().resource::&lt;OutputFrame&gt;().unwrap().frame;
+    let mut s = format!("{} {}\n", f.size().width, f.size().height);
+    let hex = |c: Color| if let Color::Rgb { r, g, b } = c { format!("{r:02x}{g:02x}{b:02x}") } else { "000000".into() };
+    for c in f.cells() {
+        writeln!(s, "{:x} {} {}", c.glyph.unwrap_or(' ') as u32, hex(c.foreground), hex(c.background)).unwrap();
+    }
+    std::fs::create_dir_all(&amp;dir).unwrap();
+    std::fs::write(format!("{dir}/{name}.txt"), s).unwrap();
+}</code></pre>
+<p><code>update_with_delta</code> で、時間を自分で進めます。実際の1分間のプレイが1秒もかからず終わり、結果は毎回同じです。</p>
+<!-- file: src/tests.rs add -->
+<p><strong><code>src/tests.rs</code></strong> — 続きに追加</p>
+<pre><code class="language-rust ignore">#[test]
+fn every_screen_draws_at_every_size() {
+    for (w, h) in [(10, 5), (80, 24), (140, 45), (400, 120)] {
+        let mut app = build_game(Size::new(w, h), Some(3));
+        run_for(&amp;mut app, 2);
+        shot(&amp;app, &amp;format!("title_{w}"));
+        tap(&amp;mut app, Key::Char('h'));
+        assert_eq!(screen(&amp;app), Screen::Help);
+        shot(&amp;app, &amp;format!("help_{w}"));
+        tap(&amp;mut app, Key::Enter);
+        tap(&amp;mut app, Key::Enter);
+        run_for(&amp;mut app, 60);
+        shot(&amp;app, &amp;format!("play_{w}"));
+        tap(&amp;mut app, Key::Code(KeyCode::Tab));
+        assert_eq!(screen(&amp;app), Screen::Edit);
+        shot(&amp;app, &amp;format!("edit_{w}"));
+        tap(&amp;mut app, Key::Code(KeyCode::Tab));
+        tap(&amp;mut app, Key::Char('m'));
+        shot(&amp;app, &amp;format!("map_{w}"));
+        tap(&amp;mut app, Key::Char('m'));
+        tap(&amp;mut app, Key::Escape);
+        assert_eq!(screen(&amp;app), Screen::Pause);
+        shot(&amp;app, &amp;format!("pause_{w}"));
+        app.world_mut().send_message(InputEvent::Resize(Size::new(90, 30)));
+        run_for(&amp;mut app, 2);
+        assert_eq!(app.world().resource::&lt;OutputFrame&gt;().unwrap().frame.size(), Size::new(90, 30));
+        // A minimized window may report no size at all.
+        tap(&amp;mut app, Key::Escape);
+        app.world_mut().send_message(InputEvent::Resize(Size::new(0, 0)));
+        run_for(&amp;mut app, 2);
+    }
+}</code></pre>
+<p>極端に小さい画面、大きい画面、サイズ0の画面でも止まらないことを確かめます。</p>
+<!-- file: src/tests.rs add -->
+<p><strong><code>src/tests.rs</code></strong> — 続きに追加</p>
+<pre><code class="language-rust ignore">#[test]
+fn full_descent_reaches_the_ending() {
+    let mut app = start(140, 45);
+    for d in 0..4 {
+        assert_eq!(app.world().resource::&lt;Run&gt;().unwrap().place, Place::Depth(d));
+        run_for(&amp;mut app, 90);
+        shot(&amp;app, &amp;format!("depth{d}"));
+        for _ in 0..2 {
+            // Stand on the hatch and use it.
+            let w = app.world();
+            let hatch = w.entities_with::&lt;Item&gt;().into_iter().map(|e| w.get::&lt;Item&gt;(e).unwrap())
+                .find(|i| matches!(i.loot, Loot::Hatch)).map(|i| (i.x, i.y)).unwrap();
+            let c = hero(&amp;mut app);
+            (c.x, c.y, c.hp) = (hatch.0 - 2.0, hatch.1 - 4.0, c.max);
+            app.world_mut().resource_mut::&lt;View&gt;().unwrap().snap = true;
+            run_for(&amp;mut app, 3);
+            tap(&amp;mut app, Key::Char('e'));
+            run_for(&amp;mut app, 30);
+        }
+    }
+    assert_eq!(app.world().resource::&lt;Run&gt;().unwrap().place, Place::Arena);
+    run_for(&amp;mut app, 200);
+    shot(&amp;app, "arena");
+    let w = app.world_mut();
+    for e in w.entities_with::&lt;Creature&gt;() {
+        let c = w.get_mut::&lt;Creature&gt;(e).unwrap();
+        if c.breed == Breed::Boiler {
+            c.hp = 1.0;
+            c.hp = 0.0;
+        } else if c.is_player() {
+            (c.hp, c.max) = (9000.0, 9000.0);
+        }
+    }
+    run_for(&amp;mut app, 60);
+    let c = hero(&amp;mut app);
+    (c.x, c.y) = (113.0, 60.0);
+    run_for(&amp;mut app, 60);
+    tap(&amp;mut app, Key::Char('e'));
+    run_for(&amp;mut app, 90);
+    assert_eq!(screen(&amp;app), Screen::Win);
+    shot(&amp;app, "win");
+    tap(&amp;mut app, Key::Enter);
+    assert_eq!(screen(&amp;app), Screen::Title);
+    // A second run starts from scratch.
+    tap(&amp;mut app, Key::Enter);
+    run_for(&amp;mut app, 3);
+    assert_eq!(app.world().resource::&lt;Run&gt;().unwrap().place, Place::Depth(0));
+    assert_eq!(hero(&amp;mut app).max, 100.0);
+}</code></pre>
+<p>本物のキー入力で、タイトルから結末まで通します。ただし、出口までの移動とボスの体力は、テストが直接書き換えます。<strong>このテストが示すのは「最後までつながっていること」で、「人が勝てる難しさ」ではありません。</strong></p>
+<!-- file: src/tests.rs add -->
+<p><strong><code>src/tests.rs</code></strong> — 続きに追加</p>
+<pre><code class="language-rust ignore">#[test]
+fn workshop_heals_sells_and_refits() {
+    let mut app = start(140, 45);
+    go(&amp;mut app, Place::Workshop(0));
+    app.world_mut().resource_mut::&lt;Run&gt;().unwrap().glim = 5000;
+    hero(&amp;mut app).hp = 10.0;
+    for (x, name) in [(50.0, "repair"), (68.0, "refit"), (108.0, "cart"), (154.0, "nozzle")] {
+        let c = hero(&amp;mut app);
+        (c.x, c.y) = (x - 2.0, 48.0);
+        app.world_mut().resource_mut::&lt;View&gt;().unwrap().snap = true;
+        run_for(&amp;mut app, 20);
+        shot(&amp;app, &amp;format!("shop_{name}"));
+        tap(&amp;mut app, Key::Char('e'));
+    }
+    let r = app.world().resource::&lt;Run&gt;().unwrap();
+    assert_eq!((r.refits.len(), r.nozzles.len()), (1, 3));
+    assert_eq!(r.bag.iter().flatten().count(), 2);
+    assert!(r.glim &lt; 5000);
+    assert!(hero(&amp;mut app).hp &gt; 90.0);
+}
+
+#[test]
+fn every_cartridge_fires_with_every_modifier() {
+    let mut app = start(80, 24);
+    let mods: Vec&lt;Cart&gt; = Cart::ALL.into_iter().filter(|c| c.info().role != Role::Shot).collect();
+    for c in Cart::ALL.into_iter().filter(|c| c.info().role == Role::Shot) {
+        for m in &amp;mods {
+            let mut n = Nozzle::new("t", 5, &amp;[*m, c, c, Cart::Spark]);
+            (n.pmax, n.pressure, n.delay, n.reload) = (999.0, 999.0, 1, 1);
+            app.world_mut().resource_mut::&lt;Run&gt;().unwrap().nozzles = vec![n];
+            hero(&amp;mut app).hp = 100.0;
+            mouse(&amp;mut app, 60, 8, MouseEventKind::Pressed(MouseButton::Left));
+            run_for(&amp;mut app, 12);
+            assert_ne!(screen(&amp;app), Screen::Dead);
+        }
+    }
+}
+
+#[test]
+fn death_ends_the_run_and_spare_power_prevents_it_once() {
+    let mut app = start(80, 24);
+    app.world_mut().resource_mut::&lt;Run&gt;().unwrap().refits.push(Refit::Spare);
+    hero(&amp;mut app).hp = 0.0;
+    run_for(&amp;mut app, 2);
+    assert!(hero(&amp;mut app).hp &gt; 40.0);
+    hero(&amp;mut app).hp = 0.0;
+    run_for(&amp;mut app, 100);
+    assert_eq!(screen(&amp;app), Screen::Dead);
+    shot(&amp;app, "dead");
+}</code></pre>
+<p>全カートリッジ × 全修飾の組み合わせも撃ちます。組み合わせで遊ぶゲームは、組み合わせで壊れるからです。</p>
+<!-- file: src/tests.rs add -->
+<p><strong><code>src/tests.rs</code></strong> — 続きに追加</p>
+<pre><code class="language-rust ignore">/// The encyclopedia opens from anywhere, pauses the game, and returns to where it was.
+#[test]
+fn encyclopedia_opens_everywhere_and_returns() {
+    let mut app = build_game(Size::new(100, 34), Some(3));
+    run_for(&amp;mut app, 2);
+    tap(&amp;mut app, Key::Char('b'));
+    assert_eq!(screen(&amp;app), Screen::Codex);
+    for tab in 1..=4 {
+        tap(&amp;mut app, Key::Char(char::from_digit(tab, 10).unwrap()));
+        for i in 0..27 {
+            shot(&amp;app, &amp;format!("codex{tab}_{i}"));
+            tap(&amp;mut app, Key::Char('s'));
+        }
+    }
+    // Turning the wheel down moves down the list.
+    let row = |app: &amp;App| app.world().resource::&lt;crate::ui::Ui&gt;().unwrap().codex.row();
+    let before = row(&amp;app);
+    mouse(&amp;mut app, 5, 5, MouseEventKind::Scrolled(Vec2i::new(0, 1)));
+    run_for(&amp;mut app, 1);
+    assert_eq!(row(&amp;app), before + 1);
+    tap(&amp;mut app, Key::Char('b'));
+    assert_eq!(screen(&amp;app), Screen::Title);
+    tap(&amp;mut app, Key::Enter);
+    run_for(&amp;mut app, 3);
+    for (open, from) in [(None, Screen::Play), (Some(Key::Code(KeyCode::Tab)), Screen::Edit)] {
+        if let Some(k) = open {
+            tap(&amp;mut app, k);
+        }
+        let steps = app.world().resource::&lt;Run&gt;().unwrap().steps;
+        tap(&amp;mut app, Key::Char('b'));
+        run_for(&amp;mut app, 10);
+        assert_eq!(screen(&amp;app), Screen::Codex);
+        assert!(app.world().resource::&lt;Run&gt;().unwrap().steps &lt;= steps + 1);
+        shot(&amp;app, &amp;format!("codex_from_{from:?}"));
+        tap(&amp;mut app, Key::Escape);
+        assert_eq!(screen(&amp;app), from);
+    }
+}</code></pre>
+<p>図鑑をタイトル、プレイ中、編集画面から開き、全ページを描いて、元の画面に戻ることを確かめます。開いている間にゲームの時間が進まないことと、ホイールの向きも調べます。</p>
+<!-- file: src/tests.rs add -->
+<p><strong><code>src/tests.rs</code></strong> — 続きに追加</p>
+<pre><code class="language-rust ignore">/// A crude player that wanders, shoots, and digs, to shake out panics and lag.
+#[test]
+fn bots_survive_every_depth_without_panics() {
+    let mut rng = crate::rng::Rng::new(5);
+    let mut worst = Duration::ZERO;
+    for (i, place) in [Place::Depth(0), Place::Depth(1), Place::Depth(2), Place::Depth(3), Place::Arena].into_iter().enumerate() {
+        let mut app = start(200, 60);
+        go(&amp;mut app, place);
+        let t = std::time::Instant::now();
+        let steps = 3000;
+        for s in 0..steps {
+            if s % 40 == 0 {
+                for k in ['a', 'd', 'w', 'f'] {
+                    let st = if rng.chance(0.5) { ButtonState::Pressed } else { ButtonState::Released };
+                    key(&amp;mut app, Key::Char(k), st);
+                }
+                let r = app.world_mut().resource_mut::&lt;Run&gt;().unwrap();
+                r.nozzles[0] = Nozzle::random(&amp;mut rng, 3);
+                let (x, y) = (rng.int(0, 200), rng.int(0, 56));
+                for (b, p) in [(MouseButton::Left, 0.8), (MouseButton::Right, 0.3)] {
+                    let kind = if rng.chance(p) { MouseEventKind::Pressed(b) } else { MouseEventKind::Released(b) };
+                    mouse(&amp;mut app, x, y, kind);
+                }
+            }
+            let c = hero(&amp;mut app);
+            c.hp = c.max;
+            app.update_with_delta(STEP);
+            assert!(c_inside(&amp;mut app), "the diver left the world");
+        }
+        worst = worst.max(t.elapsed() / steps);
+        shot(&amp;app, &amp;format!("bot{i}"));
+    }
+    eprintln!("worst average tick: {worst:?}");
+    if !cfg!(debug_assertions) {
+        assert!(worst &lt; Duration::from_millis(12));
+    }
+}
+
+fn c_inside(app: &amp;mut App) -&gt; bool {
+    let (x, y) = hero(app).center();
+    let g = app.world().resource::&lt;Grid&gt;().unwrap();
+    g.inside(x as i32, y as i32) &amp;&amp; x.is_finite() &amp;&amp; g.get(1, 1) == Mat::Bedrock
+}</code></pre>
+<p>でたらめに動くボットを各面で3000ステップ走らせます。<code>--release</code> のときだけ、1ステップの平均が12ミリ秒未満であることも確かめます。</p>
+<p><strong>ここで確認</strong></p>
+<!-- run: cargo test -->
+<pre><code class="language-console">cargo test
+</code></pre>
+<!-- run: cargo test --release -->
+<pre><code class="language-console">cargo test --release
+</code></pre>
+<p>22件すべてが通れば、ゲームは完成です。</p>
+<h2 id="画面を画像で見る"><a class="header" href="#画面を画像で見る">画面を画像で見る</a></h2>
+<p><code>shot</code> は、環境変数があるときだけ画面を書き出します。付録 C の <code>shot.ps1</code> で PNG にできます。</p>
+<pre><code class="language-powershell">$env:SILT_SHOTS = "target/shots"
+cargo test --release
+./tools/shot.ps1 -Dir target/shots -Names play_140,arena
+</code></pre>
+<p>この本の画像も、この方法で作りました。</p>
+<p><img src="images/bot.png" alt="第2層で戦うボット"></p>
+<h2 id="本物の-exe-を操作する"><a class="header" href="#本物の-exe-を操作する">本物の exe を操作する</a></h2>
+<p>テストは、端末との境目を通りません。付録 C の <code>drive.py</code> は、非表示のコンソールで exe を起動し、キーとマウスを送り、画面の文字を読み取ります。終了コードと、端末の設定が元に戻ったことも調べます。</p>
+<pre><code class="language-console">cargo build --release
+python tools/drive.py target\release\siltborne.exe target\drive.log
+</code></pre>
+<p><code>target\drive.log</code> の最後の行が、すべて <code>True</code> なら成功です。</p>
+<h2 id="それでも残るもの"><a class="header" href="#それでも残るもの">それでも残るもの</a></h2>
+<p>次の3つは、人が確かめるしかありません。</p>
+<ul>
+<li>Windows Terminal での実際のなめらかさ</li>
+<li>音の聞こえ方と音量のつり合い</li>
+<li>難しさと面白さ</li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="18-audio.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="20-tuning.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="18-audio.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="20-tuning.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-c2a407aa.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-a0b12cfe.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="language-9907bb63.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

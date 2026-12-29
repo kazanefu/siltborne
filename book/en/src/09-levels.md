@@ -9,6 +9,8 @@ Four depths, the workshops, and the boss arena.
 {{#include ../../code/src/level.rs:place}}
 ```
 
+`FOES` lists what lives at each depth. An enemy that is listed twice appears twice as often.
+
 `next` is the whole progression: depth → workshop → next depth, and `Arena` at the end.
 
 <!-- file: src/level.rs add -->

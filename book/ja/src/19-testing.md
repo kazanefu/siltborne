@@ -1,4 +1,4 @@
-# 18. 確かめる
+# 19. 確かめる
 
 ## 端末なしで最後まで遊ぶテスト
 
@@ -42,6 +42,15 @@
 **`src/tests.rs`** — 続きに追加
 
 ```rust,ignore
+{{#include ../../code/src/tests.rs:codex}}
+```
+
+図鑑をタイトル、プレイ中、編集画面から開き、全ページを描いて、元の画面に戻ることを確かめます。開いている間にゲームの時間が進まないことと、ホイールの向きも調べます。
+
+<!-- file: src/tests.rs add -->
+**`src/tests.rs`** — 続きに追加
+
+```rust,ignore
 {{#include ../../code/src/tests.rs:bots}}
 ```
 
@@ -59,7 +68,7 @@ cargo test
 cargo test --release
 ```
 
-19件すべてが通れば、ゲームは完成です。
+22件すべてが通れば、ゲームは完成です。
 
 ## 画面を画像で見る
 

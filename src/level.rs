@@ -9,6 +9,13 @@ use crate::{
 };
 
 pub const DEPTHS: usize = 4;
+/// What lives at each depth. Repeated entries are more common.
+pub const FOES: [&[Breed]; DEPTHS] = [
+    &[Breed::Crab, Breed::Crab, Breed::Moth, Breed::Stalk],
+    &[Breed::Crab, Breed::Moth, Breed::Drone, Breed::Keg, Breed::Drone],
+    &[Breed::Wisp, Breed::Jelly, Breed::Borer, Breed::Wisp, Breed::Crab],
+    &[Breed::Slug, Breed::Drone, Breed::Keg, Breed::Borer, Breed::Slug, Breed::Jelly],
+];
 pub const ZONE_NAMES: [&str; 5] = ["沈泥坑道", "油槽街区", "霜晶洞", "熔鉱底", "炉心"];
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -304,19 +311,13 @@ fn depth(d: usize, seed: u64) -> Level {
     // Liquids may have frozen or hardened in the way while settling.
     reopen(&mut g, &route);
 
-    let table: &[Breed] = match d {
-        0 => &[Breed::Crab, Breed::Crab, Breed::Moth, Breed::Stalk],
-        1 => &[Breed::Crab, Breed::Moth, Breed::Drone, Breed::Keg, Breed::Drone],
-        2 => &[Breed::Wisp, Breed::Jelly, Breed::Borer, Breed::Wisp, Breed::Crab],
-        _ => &[Breed::Slug, Breed::Drone, Breed::Keg, Breed::Borer, Breed::Slug, Breed::Jelly],
-    };
     let mut foes = Vec::new();
     let want = 24 + 5 * d;
     for _ in 0..6000 {
         if foes.len() >= want {
             break;
         }
-        let b = rng.pick(table);
+        let b = rng.pick(FOES[d]);
         let i = b.info();
         let (x, mut y) = (rng.int(12, w - 20), rng.int(50, h - 24));
         if !g.box_free(x, y, i.w, i.h) || (x as f32 - start.0).hypot(y as f32 - start.1) < 60.0 {
@@ -334,6 +335,11 @@ fn depth(d: usize, seed: u64) -> Level {
     }
     items.push(item(Loot::Hatch, exit.0, exit.1 + 1.0, 0));
     Level { grid: g, start: (start.0 - 2.0, start.1 - 1.0), exit, foes, items }
+}
+
+/// What the workshop after depth `d` asks for a nozzle.
+pub fn nozzle_price(d: usize) -> u32 {
+    180 + 70 * d as u32
 }
 
 fn workshop(d: usize, seed: u64) -> Level {
@@ -362,7 +368,7 @@ fn workshop(d: usize, seed: u64) -> Level {
         items.push(item(Loot::Cart(c), 108.0 + 11.0 * i as f32, y, c.info().price));
     }
     let n = Nozzle::random(&mut rng, tier);
-    items.push(item(Loot::Nozzle(Box::new(n)), 154.0, y, 180 + 70 * d as u32));
+    items.push(item(Loot::Nozzle(Box::new(n)), 154.0, y, nozzle_price(d)));
     items.push(item(Loot::Hatch, 171.0, y, 0));
     Level { grid: g, start: (16.0, 46.0), exit: (171.0, y), foes: vec![], items }
 }

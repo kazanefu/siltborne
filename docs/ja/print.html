@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-79d49f08.js";
+            window.path_to_searchindex_js = "searchindex-d1e70c8d.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-087433d7.js"></script>
+        <script src="toc-7378ec74.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -184,6 +184,7 @@
 <li>26種類のカートリッジを並べて組み立てる武器</li>
 <li>自動生成の4つの層、間にある整備室、最後のボス</li>
 <li>光と霧、地図、HUD、合成した効果音と曲</li>
+<li>弾、敵、アイテム、物質の数値と解説が読める図鑑</li>
 <li>端末なしで開始からクリアまで通す自動テスト</li>
 </ul>
 <p>言語は Rust、エンジンは <a href="https://kazanefu.github.io/clione_docs/ja/">Clione</a> 0.3、物質の計算は <code>clione_pxphysics</code> です。画像も音声ファイルも使いません。</p>
@@ -217,8 +218,8 @@
 <li><strong>世界</strong>(5〜6章): 物質とシミュレーション。砂遊びができるようになる</li>
 <li><strong>部品</strong>(7〜9章): 武器、生き物、地形。生成した層を見て回れるようになる</li>
 <li><strong>ルール</strong>(10〜14章): 移動、敵、弾、爆発</li>
-<li><strong>画面と音</strong>(15〜17章): 遊べるゲームになる</li>
-<li><strong>仕上げ</strong>(18〜21章): テスト、調整、公開、拡張</li>
+<li><strong>画面と音</strong>(15〜18章): 遊べるゲームになる</li>
+<li><strong>仕上げ</strong>(19〜22章): テスト、調整、公開、拡張</li>
 </ol>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="1-このゲームはどう作られたか"><a class="header" href="#1-このゲームはどう作られたか">1. このゲームはどう作られたか</a></h1>
@@ -235,6 +236,7 @@
 <h2 id="途中で大きく作り直したこと"><a class="header" href="#途中で大きく作り直したこと">途中で大きく作り直したこと</a></h2>
 <p>最初の版は Clione 0.2 で作り、物質の計算も端末の入出力も自作でした。0.2 の標準プラグインはマウスを扱わず、全角文字の幅も考慮していなかったからです。</p>
 <p>その後、Clione 0.3 でこれらが標準機能になり、<code>clione_pxphysics</code> も公開されたので、自作部分を捨てて載せ替えました。ゲームのルールはほとんど変えずに済みました。物質の計算を <code>Grid</code> という1つの型の裏に隠していたためです。<strong>外部に頼る部分は、自分の言葉で包む。</strong> この本でも同じ構造を使います。</p>
+<p>図鑑は、完成後に「弾の威力や敵の詳細を見たい」という要望で足しました。このとき、処理の中に直接書いていた威力や間隔を定数に出し、ルールと図鑑が同じ値を読む形に直しています。この本には、直した後のコードが載っています。</p>
 <h2 id="実際に起きた失敗"><a class="header" href="#実際に起きた失敗">実際に起きた失敗</a></h2>
 <div class="table-wrapper">
 <table>
@@ -247,10 +249,11 @@
 <tr><td>画面が暗く、背景がうるさい</td><td>数値だけで決めていた</td><td>画像にして確認し、明るさと背景の模様を変更</td></tr>
 <tr><td>ボスが勝手に弱る</td><td>天井の水槽に自分から突っ込んだ</td><td>移動目標の高さに上限を付けた(12章)</td></tr>
 <tr><td>システムが起動時に止まる</td><td>1つのシステムが同じ型を2回要求した</td><td>システムを分割(4章)</td></tr>
+<tr><td>図鑑のホイールが上下逆</td><td>回転の正の向きを確かめずに書いた</td><td>本物の exe を操作して気づき、向きを直してテストも足した</td></tr>
 </tbody>
 </table>
 </div>
-<p>どれも、テストか画像が見つけてくれたものです。推測で直したものはありません。</p>
+<p>どれも、テスト、画像、本物の exe の操作のどれかが見つけてくれたものです。推測で直したものはありません。</p>
 <h2 id="ai-に頼むときの要点"><a class="header" href="#ai-に頼むときの要点">AI に頼むときの要点</a></h2>
 <ul>
 <li><strong>完成の条件を書く。</strong> 「完成まで」「この環境で」のように、終わりと対象をはっきりさせます。</li>
@@ -1291,9 +1294,46 @@ pub enum Cart {
     Rapid,
     Bore,
     Rubber,
-}
+}</code></pre>
+<!-- file: src/gun.rs add -->
+<p><strong><code>src/gun.rs</code></strong> — 続きに追加</p>
+<pre><code class="language-rust ignore">/// Radius and damage of the explosions that shots cause.
+pub const BOMB_BLAST: (f32, f32) = (12.0, 42.0);
+pub const BURST_BLAST: (f32, f32) = (7.0, 16.0);
+/// Damage of a discharge to foes, and to the diver who caused it.
+pub const ARC_SHOCK: (f32, f32) = (26.0, 12.0);
+/// Factors on direct hits: frost and flames on heat-proof foes, lightning on wet ones.
+pub const FROST_ON_HOT: f32 = 2.2;
+pub const FLAME_ON_HOT: f32 = 0.2;
+pub const ARC_ON_WET: f32 = 1.8;
+/// Cells of matter that a jet, an acid shell, and a magma shell release.
+pub const JET_DROPS: f32 = 4.0;
+pub const ACID_DROPS: i32 = 46;
+pub const MAGMA_DROPS: i32 = 30;
+/// How far homing shots look for a target.
+pub const HOMING_RANGE: f32 = 80.0;
+/// Effects of modifiers.
+pub const FORCE: f32 = 1.6;
+pub const HASTE: f32 = 1.6;
+pub const RUBBER_BOUNCES: i32 = 3;
+pub const BORE_DIG: i32 = 14;
 
-#[derive(Clone, Copy, PartialEq, Debug)]
+/// How a shot flies and how hard it hits, before modifiers.
+pub struct Flight {
+    /// Cells per step.
+    pub speed: f32,
+    /// Steps until it fizzles out.
+    pub life: i32,
+    pub dmg: f32,
+    pub bounce: i32,
+    pub gravity: f32,
+    /// How much rock it can bite through.
+    pub dig: i32,
+}</code></pre>
+<p><code>Flight</code> は弾の飛び方と直撃の威力です。威力や半径は、使う場所に直接書かず、ここに名前を付けて集めます。13章の処理と16章の図鑑が同じ値を読むので、調整しても説明がずれません。</p>
+<!-- file: src/gun.rs add -->
+<p><strong><code>src/gun.rs</code></strong> — 続きに追加</p>
+<pre><code class="language-rust ignore">#[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Role {
     Shot,
     Mod,
@@ -1369,6 +1409,22 @@ const fn c(
             if c.info().tier &lt;= depth {
                 return c;
             }
+        }
+    }
+    pub fn flight(self) -&gt; Flight {
+        let f = |speed, life, dmg| Flight { speed, life, dmg, bounce: 0, gravity: 0.0, dig: 0 };
+        match self {
+            Cart::Drill =&gt; Flight { dig: 16, ..f(2.6, 9, 3.0) },
+            Cart::Bomb =&gt; Flight { gravity: 0.035, ..f(1.7, 200, 14.0) },
+            Cart::Acid =&gt; Flight { gravity: 0.035, ..f(1.8, 160, 8.0) },
+            Cart::Flame =&gt; f(1.9, 20, 2.2),
+            Cart::Frost =&gt; f(2.4, 90, 7.0),
+            Cart::Arc =&gt; f(4.0, 40, 14.0),
+            Cart::Bounce =&gt; Flight { bounce: 6, gravity: 0.012, ..f(2.2, 170, 7.0) },
+            Cart::Seeker =&gt; f(1.4, 170, 9.0),
+            Cart::Magma =&gt; Flight { gravity: 0.035, ..f(1.5, 200, 14.0) },
+            Cart::Warp =&gt; f(3.0, 60, 2.0),
+            _ =&gt; f(2.8, 75, 7.0),
         }
     }
     /// The liquid or powder that jet cartridges spray directly.
@@ -1530,12 +1586,12 @@ pub enum Fired {
                 Role::Link(n) =&gt; need += n - 1,
                 Role::Fuse =&gt; fuse = true,
                 Role::Mod =&gt; match cart {
-                    Cart::Force =&gt; mods.dmg *= 1.6,
-                    Cart::Haste =&gt; mods.speed *= 1.6,
+                    Cart::Force =&gt; mods.dmg *= FORCE,
+                    Cart::Haste =&gt; mods.speed *= HASTE,
                     Cart::Homing =&gt; mods.homing = true,
                     Cart::Burst =&gt; mods.burst = true,
                     Cart::Bore =&gt; mods.bore = true,
-                    Cart::Rubber =&gt; mods.bounce += 3,
+                    Cart::Rubber =&gt; mods.bounce += RUBBER_BOUNCES,
                     Cart::OilTrail =&gt; mods.trail = Some(Mat::Oil),
                     Cart::FireTrail =&gt; mods.trail = Some(Mat::Fire),
                     _ =&gt; {}
@@ -1629,7 +1685,49 @@ use crate::{
     mat::Mat,
 };
 
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+/// Damage of foe shots and the steps between them.
+pub const STALK_SPORE: (f32, i32) = (9.0, 100);
+pub const SLUG_SPIT: (f32, i32) = (10.0, 130);
+/// Two rivets each time.
+pub const DRONE_RIVET: (f32, i32) = (8.0, 85);
+pub const WISP_CHILL: (f32, i32) = (7.0, 95);
+pub const BOILER_ORB: f32 = 10.0;
+pub const BOILER_SHOT: f32 = 11.0;
+/// Distance at which a keg blows up, and the radius and damage of its blast.
+pub const KEG_FUSE: f32 = 9.0;
+pub const KEG_BLAST: (f32, f32) = (12.0, 34.0);
+pub const POWDER_BLAST: (f32, f32) = (7.0, 16.0);
+/// Share of a blast that the diver takes, without and with the blast plate.
+pub const BLAST_ON_DIVER: f32 = 0.7;
+pub const BLAST_ON_PLATE: f32 = 0.18;
+
+/// Damage per step while the condition lasts.
+pub const BURN_HARM: f32 = 0.075;
+pub const POISON_HARM: f32 = 0.04;
+pub const LAVA_HARM: f32 = 0.8;
+pub const LAVA_IN_SUIT: f32 = 0.35;
+/// Water on a slug, and each touching cell of water on the boiler.
+pub const QUENCH_SLUG: f32 = 0.5;
+pub const QUENCH_BOILER: f32 = 0.075;
+/// Acid hurts more the more cells of it touch the body.
+pub const ACID_CELLS: i32 = 24;
+pub fn acid_harm(cells: i32) -&gt; f32 {
+    0.012 * cells.min(ACID_CELLS) as f32 + 0.05
+}
+
+/// Healing per absorbed cell.
+pub const VERDANT_HEAL: f32 = 0.7;
+pub const SALVAGE_HEAL: f32 = 3.0;
+/// Maximum and current health gained from a core.
+pub const CORE_BOOST: (f32, f32) = (20.0, 50.0);
+/// Fewest and most grains in a chest.
+pub const CHEST_GLIM: (i32, i32) = (25, 59);
+pub const CART_DROP: f32 = 0.05;
+pub const FLAME_SCORE: u32 = 2000;</code></pre>
+<p>敵の攻撃、体への影響、回復などの値です。武器と同じく、ルールと図鑑の両方がここを読みます。<code>BURN_HARM</code> のような値は1ステップあたりなので、60倍すると1秒あたりのダメージになります。</p>
+<!-- file: src/actors.rs add -->
+<p><strong><code>src/actors.rs</code></strong> — 続きに追加</p>
+<pre><code class="language-rust ignore">#[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Breed {
     Diver,
     Crab,
@@ -1705,11 +1803,33 @@ pub struct BreedInfo {
         }
     }
 
+    pub const FOES: [Breed; 10] = [
+        Breed::Crab, Breed::Moth, Breed::Stalk, Breed::Jelly, Breed::Drone,
+        Breed::Wisp, Breed::Slug, Breed::Borer, Breed::Keg, Breed::Boiler,
+    ];
+
+    /// Whether touching the liquid has no effect.
+    pub fn immune(self, m: Mat) -&gt; bool {
+        match m {
+            Mat::Acid =&gt; self == Breed::Jelly,
+            Mat::Sludge =&gt; matches!(self, Breed::Crab | Breed::Stalk | Breed::Borer),
+            Mat::Coolant =&gt; self == Breed::Wisp,
+            Mat::Lava =&gt; self.fireproof(),
+            _ =&gt; false,
+        }
+    }
+
+    /// Grains of glim left behind.
+    pub fn glim(self) -&gt; u32 {
+        5 + self.info().score.min(60) / 3
+    }
+
     pub fn fireproof(self) -&gt; bool {
         matches!(self, Breed::Slug | Breed::Boiler)
     }
 }</code></pre>
 <p>絵は文字の並びで、1文字が1ピクセル、<code>.</code> は透明です。画像ファイルを使わないので、コードの差分で絵の変更も読めます。<strong>絵の幅と高さは <code>w</code> と <code>h</code> に合わせてください。</strong> 当たり判定は <code>w</code> と <code>h</code> で決まります。</p>
+<p><code>immune</code> は「触れても平気な液体」です。種類ごとの例外を、ルールの中に散らさず1か所に集めます。</p>
 <p><code>blood</code> は倒したときに飛び散る物質です。灯籠蛾は炎、酸クラゲは酸、鋲打ち機は油。油まみれの場所で蛾を倒せば火事になります。敵の個性を、専用の処理ではなく物質で作っています。</p>
 <!-- file: src/actors.rs add -->
 <p><strong><code>src/actors.rs</code></strong> — 続きに追加</p>
@@ -1997,6 +2117,13 @@ use crate::{
 };
 
 pub const DEPTHS: usize = 4;
+/// What lives at each depth. Repeated entries are more common.
+pub const FOES: [&amp;[Breed]; DEPTHS] = [
+    &amp;[Breed::Crab, Breed::Crab, Breed::Moth, Breed::Stalk],
+    &amp;[Breed::Crab, Breed::Moth, Breed::Drone, Breed::Keg, Breed::Drone],
+    &amp;[Breed::Wisp, Breed::Jelly, Breed::Borer, Breed::Wisp, Breed::Crab],
+    &amp;[Breed::Slug, Breed::Drone, Breed::Keg, Breed::Borer, Breed::Slug, Breed::Jelly],
+];
 pub const ZONE_NAMES: [&amp;str; 5] = ["沈泥坑道", "油槽街区", "霜晶洞", "熔鉱底", "炉心"];
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -2029,6 +2156,7 @@ impl Place {
         }
     }
 }</code></pre>
+<p><code>FOES</code> は、層ごとの敵の出現表です。同じ敵を2回書くと、2倍出やすくなります。</p>
 <p><code>next</code> が進行のすべてです。層 → 整備室 → 次の層と進み、最後は <code>Arena</code> になります。</p>
 <!-- file: src/level.rs add -->
 <p><strong><code>src/level.rs</code></strong> — 続きに追加</p>
@@ -2321,19 +2449,13 @@ fn depth(d: usize, seed: u64) -&gt; Level {
 <p>敵は最後に置きます。</p>
 <!-- file: src/level.rs add -->
 <p><strong><code>src/level.rs</code></strong> — 続きに追加</p>
-<pre><code class="language-rust ignore">    let table: &amp;[Breed] = match d {
-        0 =&gt; &amp;[Breed::Crab, Breed::Crab, Breed::Moth, Breed::Stalk],
-        1 =&gt; &amp;[Breed::Crab, Breed::Moth, Breed::Drone, Breed::Keg, Breed::Drone],
-        2 =&gt; &amp;[Breed::Wisp, Breed::Jelly, Breed::Borer, Breed::Wisp, Breed::Crab],
-        _ =&gt; &amp;[Breed::Slug, Breed::Drone, Breed::Keg, Breed::Borer, Breed::Slug, Breed::Jelly],
-    };
-    let mut foes = Vec::new();
+<pre><code class="language-rust ignore">    let mut foes = Vec::new();
     let want = 24 + 5 * d;
     for _ in 0..6000 {
         if foes.len() &gt;= want {
             break;
         }
-        let b = rng.pick(table);
+        let b = rng.pick(FOES[d]);
         let i = b.info();
         let (x, mut y) = (rng.int(12, w - 20), rng.int(50, h - 24));
         if !g.box_free(x, y, i.w, i.h) || (x as f32 - start.0).hypot(y as f32 - start.1) &lt; 60.0 {
@@ -2351,6 +2473,11 @@ fn depth(d: usize, seed: u64) -&gt; Level {
     }
     items.push(item(Loot::Hatch, exit.0, exit.1 + 1.0, 0));
     Level { grid: g, start: (start.0 - 2.0, start.1 - 1.0), exit, foes, items }
+}
+
+/// What the workshop after depth `d` asks for a nozzle.
+pub fn nozzle_price(d: usize) -&gt; u32 {
+    180 + 70 * d as u32
 }</code></pre>
 <p>開始地点から60ピクセル以内には置かず、歩く敵は床まで下ろし、液体の中には置きません。</p>
 <h2 id="整備室とボスの部屋"><a class="header" href="#整備室とボスの部屋">整備室とボスの部屋</a></h2>
@@ -2382,7 +2509,7 @@ fn depth(d: usize, seed: u64) -&gt; Level {
         items.push(item(Loot::Cart(c), 108.0 + 11.0 * i as f32, y, c.info().price));
     }
     let n = Nozzle::random(&amp;mut rng, tier);
-    items.push(item(Loot::Nozzle(Box::new(n)), 154.0, y, 180 + 70 * d as u32));
+    items.push(item(Loot::Nozzle(Box::new(n)), 154.0, y, nozzle_price(d)));
     items.push(item(Loot::Hatch, 171.0, y, 0));
     Level { grid: g, start: (16.0, 46.0), exit: (171.0, y), foes: vec![], items }
 }</code></pre>
@@ -2594,7 +2721,7 @@ fn draw(ctx: &amp;mut SystemContext) {
 use crate::{
     actors::*,
     grid::Grid,
-    gun::{Cart, Fired, Nozzle, Shot},
+    gun::*,
     level::{self, Place},
     mat::{Kind, Mat},
     rng::Rng,
@@ -2609,6 +2736,7 @@ pub enum Screen {
     Edit,
     Map,
     Pause,
+    Codex,
     Dead,
     Win,
 }
@@ -2818,7 +2946,7 @@ fn running(ctx: &amp;mut SystemContext) -&gt; bool {
 <li><code>finish_run</code>、<code>settle_items</code></li>
 <li><code>step_grid</code> — 最後に世界を1ステップ進める</li>
 </ol>
-<p>ほとんどのシステムは <code>running</code> で、遊んでいる最中かを確かめます。編集画面や地図を開くと、世界が止まります。</p>
+<p>ほとんどのシステムは <code>running</code> で、遊んでいる最中かを確かめます。編集画面、地図、図鑑を開くと、世界が止まります。</p>
 <h2 id="面を読み込む"><a class="header" href="#面を読み込む">面を読み込む</a></h2>
 <!-- file: src/sim.rs add -->
 <p><strong><code>src/sim.rs</code></strong> — 続きに追加</p>
@@ -3147,7 +3275,7 @@ fn hurt(c: &amp;mut Creature, dmg: f32) {
                 true
             }
             Loot::Chest =&gt; {
-                for _ in 0..grid.rng.int(25, 60) {
+                for _ in 0..grid.rng.int(CHEST_GLIM.0, CHEST_GLIM.1 + 1) {
                     let (vx, vy) = (grid.rng.range(-0.7, 0.7), grid.rng.range(-1.6, -0.6));
                     fx.fling(item.x, item.y - 2.0, vx, vy, Mat::Glim, false);
                 }
@@ -3168,8 +3296,8 @@ fn hurt(c: &amp;mut Creature, dmg: f32) {
                 true
             }
             Loot::Core =&gt; {
-                c.max += 20.0;
-                c.hp = (c.hp + 50.0).min(c.max);
+                c.max += CORE_BOOST.0;
+                c.hp = (c.hp + CORE_BOOST.1).min(c.max);
                 run.note("動力核: 最大耐久 +20");
                 true
             }
@@ -3184,7 +3312,7 @@ fn hurt(c: &amp;mut Creature, dmg: f32) {
                 return;
             }
             Loot::Flame =&gt; {
-                run.score += 2000;
+                run.score += FLAME_SCORE;
                 run.ending = 1;
                 fx.cues.push(Cue::Win);
                 true
@@ -3213,7 +3341,7 @@ fn hurt(c: &amp;mut Creature, dmg: f32) {
 <pre><code class="language-rust ignore">/// Spawns a player shot travelling at angle `a`.
 fn launch(ctx: &amp;mut SystemContext, grid: &amp;mut Grid, fx: &amp;mut Fx, s: Shot, x: f32, y: f32, a: f32) {
     if let Some(m) = s.cart.jet() {
-        for _ in 0..(4.0 * s.mods.dmg) as i32 {
+        for _ in 0..(JET_DROPS * s.mods.dmg) as i32 {
             let v = grid.rng.range(1.7, 2.4) * s.mods.speed;
             let b = a + grid.rng.range(-0.09, 0.09);
             fx.fling(x, y, b.cos() * v, b.sin() * v, m, true);
@@ -3223,36 +3351,18 @@ fn launch(ctx: &amp;mut SystemContext, grid: &amp;mut Grid, fx: &amp;mut Fx, s: 
         }
         return;
     }
-    let (v, life, dmg, bounce) = match s.cart {
-        Cart::Drill =&gt; (2.6, 9, 3.0, 0),
-        Cart::Bomb =&gt; (1.7, 200, 14.0, 0),
-        Cart::Acid =&gt; (1.8, 160, 8.0, 0),
-        Cart::Flame =&gt; (1.9, 20, 2.2, 0),
-        Cart::Frost =&gt; (2.4, 90, 7.0, 0),
-        Cart::Arc =&gt; (4.0, 40, 14.0, 0),
-        Cart::Bounce =&gt; (2.2, 170, 7.0, 6),
-        Cart::Seeker =&gt; (1.4, 170, 9.0, 0),
-        Cart::Magma =&gt; (1.5, 200, 14.0, 0),
-        Cart::Warp =&gt; (3.0, 60, 2.0, 0),
-        _ =&gt; (2.8, 75, 7.0, 0),
-    };
-    let v = v * s.mods.speed;
+    let fly = s.cart.flight();
+    let v = fly.speed * s.mods.speed;
     let p = Proj {
         x,
         y,
         vx: a.cos() * v,
         vy: a.sin() * v,
-        life,
+        life: fly.life,
         age: 0,
-        dmg: dmg * s.mods.dmg,
-        bounce: bounce + s.mods.bounce,
-        dig: if s.cart == Cart::Drill {
-            16
-        } else if s.mods.bore {
-            14
-        } else {
-            0
-        },
+        dmg: fly.dmg * s.mods.dmg,
+        bounce: fly.bounce + s.mods.bounce,
+        dig: fly.dig.max(if s.mods.bore { BORE_DIG } else { 0 }),
         dead: false,
         rest: 0,
         ammo: Ammo::Player(s),
@@ -3260,7 +3370,7 @@ fn launch(ctx: &amp;mut SystemContext, grid: &amp;mut Grid, fx: &amp;mut Fx, s: 
     let e = ctx.spawn();
     ctx.commands().insert(e, p);
 }</code></pre>
-<p>放水、放油、砂は、弾ではなく物質を直接飛ばします。それ以外は、種類ごとの速さ、寿命、威力、跳ね返り回数で <code>Proj</code> を作ります。</p>
+<p>放水、放油、砂は、弾ではなく物質を直接飛ばします。それ以外は、7章の <code>flight</code> の値に修飾を掛けて <code>Proj</code> を作ります。</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="12-敵"><a class="header" href="#12-敵">12. 敵</a></h1>
 <p>全種類を1つの関数で扱います。最初の部分は共通です。</p>
@@ -3326,13 +3436,13 @@ fn launch(ctx: &amp;mut SystemContext, grid: &amp;mut Grid, fx: &amp;mut Fx, s: 
                     c.vy = -1.45;
                     c.vx = ux.signum() * sp * 1.7;
                 }
-                if c.breed == Breed::Keg &amp;&amp; dist &lt; 9.0 {
+                if c.breed == Breed::Keg &amp;&amp; dist &lt; KEG_FUSE {
                     c.hp = 0.0;
                 }
             }
             Breed::Stalk =&gt; {
-                if sees &amp;&amp; c.t % 100 == 0 {
-                    fire_at(Ammo::Spore, (dist * 0.021).clamp(0.7, 1.7), 9.0, 0.75);
+                if sees &amp;&amp; c.t % STALK_SPORE.1 == 0 {
+                    fire_at(Ammo::Spore, (dist * 0.021).clamp(0.7, 1.7), STALK_SPORE.0, 0.75);
                 }
             }
             Breed::Slug =&gt; {
@@ -3344,8 +3454,8 @@ fn launch(ctx: &amp;mut SystemContext, grid: &amp;mut Grid, fx: &amp;mut Fx, s: 
                         grid.set(x, y, Mat::Fire);
                     }
                 }
-                if sees &amp;&amp; c.t % 130 == 0 {
-                    fire_at(Ammo::Spit, (dist * 0.02).clamp(0.9, 1.8), 10.0, 0.6);
+                if sees &amp;&amp; c.t % SLUG_SPIT.1 == 0 {
+                    fire_at(Ammo::Spit, (dist * 0.02).clamp(0.9, 1.8), SLUG_SPIT.0, 0.6);
                 }
             }</code></pre>
 <ul>
@@ -3388,7 +3498,7 @@ fn launch(ctx: &amp;mut SystemContext, grid: &amp;mut Grid, fx: &amp;mut Fx, s: 
                 let bob = (c.t as f32 * 0.05).sin() * 0.25;
                 c.vx += (ux * k - c.vx) * 0.06;
                 c.vy += (uy * k + bob - c.vy) * 0.06;
-                if sees &amp;&amp; c.t % 85 == 60 {
+                if sees &amp;&amp; c.t % DRONE_RIVET.1 == 60 {
                     fx.puff(
                         &amp;mut grid.rng,
                         cx + ux * 5.0,
@@ -3398,8 +3508,8 @@ fn launch(ctx: &amp;mut SystemContext, grid: &amp;mut Grid, fx: &amp;mut Fx, s: 
                         0.4,
                     );
                 }
-                if sees &amp;&amp; matches!(c.t % 85, 80 | 0) {
-                    fire_at(Ammo::Rivet, 2.0, 8.0, 0.0);
+                if sees &amp;&amp; matches!(c.t % DRONE_RIVET.1, 80 | 0) {
+                    fire_at(Ammo::Rivet, 2.0, DRONE_RIVET.0, 0.0);
                 }
             }
             Breed::Wisp =&gt; {
@@ -3411,8 +3521,8 @@ fn launch(ctx: &amp;mut SystemContext, grid: &amp;mut Grid, fx: &amp;mut Fx, s: 
                 };
                 c.vx += (ux * k - uy * swirl * 0.5 - c.vx) * 0.06;
                 c.vy += (uy * k + ux * swirl * 0.5 - c.vy) * 0.06;
-                if sees &amp;&amp; c.t % 95 == 0 {
-                    fire_at(Ammo::Chill, 1.6, 7.0, 0.0);
+                if sees &amp;&amp; c.t % WISP_CHILL.1 == 0 {
+                    fire_at(Ammo::Chill, 1.6, WISP_CHILL.0, 0.0);
                 }
             }
             Breed::Borer =&gt; {
@@ -3512,7 +3622,7 @@ fn launch(ctx: &amp;mut SystemContext, grid: &amp;mut Grid, fx: &amp;mut Fx, s: 
                                     cy,
                                     a.cos() * 1.05,
                                     a.sin() * 1.05,
-                                    10.0,
+                                    BOILER_ORB,
                                 ));
                             }
                         }
@@ -3524,7 +3634,7 @@ fn launch(ctx: &amp;mut SystemContext, grid: &amp;mut Grid, fx: &amp;mut Fx, s: 
                                     cy + 5.0,
                                     ux * 1.2 + i as f32 * 0.32,
                                     -0.9,
-                                    11.0,
+                                    BOILER_SHOT,
                                 ));
                             }
                         }
@@ -3537,7 +3647,7 @@ fn launch(ctx: &amp;mut SystemContext, grid: &amp;mut Grid, fx: &amp;mut Fx, s: 
                                     cy,
                                     a.cos() * 2.1,
                                     a.sin() * 2.1,
-                                    11.0,
+                                    BOILER_SHOT,
                                 ));
                             }
                         }
@@ -3635,11 +3745,7 @@ fn launch(ctx: &amp;mut SystemContext, grid: &amp;mut Grid, fx: &amp;mut Fx, s: 
         p.rest = (p.rest - 1).max(0);
         let (gravity, homing) = match &amp;p.ammo {
             Ammo::Player(s) =&gt; (
-                match s.cart {
-                    Cart::Bomb | Cart::Acid | Cart::Magma =&gt; 0.035,
-                    Cart::Bounce =&gt; 0.012,
-                    _ =&gt; 0.0,
-                },
+                s.cart.flight().gravity,
                 s.mods.homing || s.cart == Cart::Seeker,
             ),
             Ammo::Spore | Ammo::Spit =&gt; (0.03, false),
@@ -3652,7 +3758,7 @@ fn launch(ctx: &amp;mut SystemContext, grid: &amp;mut Grid, fx: &amp;mut Fx, s: 
                 .filter(|(_, c)| !c.is_player() &amp;&amp; c.hp &gt; 0.0)
                 .map(|(_, c)| c.center())
                 .map(|(x, y)| ((x - p.x).hypot(y - p.y), x, y))
-                .filter(|t| t.0 &lt; 80.0)
+                .filter(|t| t.0 &lt; HOMING_RANGE)
                 .min_by(|a, b| a.0.total_cmp(&amp;b.0));
             if let Some((d, x, y)) = near {
                 let v = p.vx.hypot(p.vy);
@@ -3740,14 +3846,14 @@ fn launch(ctx: &amp;mut SystemContext, grid: &amp;mut Grid, fx: &amp;mut Fx, s: 
                     Ammo::Player(s) =&gt; {
                         match s.cart {
                             Cart::Flame if !c.breed.fireproof() =&gt; c.burn = c.burn.max(100),
-                            Cart::Flame =&gt; dmg *= 0.2,
+                            Cart::Flame =&gt; dmg *= FLAME_ON_HOT,
                             Cart::Frost =&gt; {
                                 c.chill = c.chill.max(170);
                                 if c.breed.fireproof() {
-                                    dmg *= 2.2;
+                                    dmg *= FROST_ON_HOT;
                                 }
                             }
-                            Cart::Arc if c.wet &gt; 0 =&gt; dmg *= 1.8,
+                            Cart::Arc if c.wet &gt; 0 =&gt; dmg *= ARC_ON_WET,
                             _ =&gt; {}
                         }
                         fx.cues.push(Cue::Hit);
@@ -3809,14 +3915,14 @@ fn launch(ctx: &amp;mut SystemContext, grid: &amp;mut Grid, fx: &amp;mut Fx, s: 
                     Cart::Bomb =&gt; fx.blasts.push(Blast {
                         x,
                         y,
-                        r: 12.0,
-                        dmg: 42.0 * s.mods.dmg,
+                        r: BOMB_BLAST.0,
+                        dmg: BOMB_BLAST.1 * s.mods.dmg,
                     }),
                     Cart::Acid | Cart::Magma =&gt; {
                         let (m, n) = if s.cart == Cart::Acid {
-                            (Mat::Acid, 46)
+                            (Mat::Acid, ACID_DROPS)
                         } else {
-                            (Mat::Lava, 30)
+                            (Mat::Lava, MAGMA_DROPS)
                         };
                         for _ in 0..n {
                             let a = r.range(0.0, std::f32::consts::TAU);
@@ -3856,9 +3962,9 @@ fn launch(ctx: &amp;mut SystemContext, grid: &amp;mut Grid, fx: &amp;mut Fx, s: 
                                 hurt(
                                     c,
                                     if c.is_player() {
-                                        12.0
+                                        ARC_SHOCK.1
                                     } else {
-                                        26.0 * s.mods.dmg
+                                        ARC_SHOCK.0 * s.mods.dmg
                                     },
                                 );
                                 if c.is_player() {
@@ -3890,8 +3996,8 @@ fn launch(ctx: &amp;mut SystemContext, grid: &amp;mut Grid, fx: &amp;mut Fx, s: 
                     fx.blasts.push(Blast {
                         x,
                         y,
-                        r: 7.0,
-                        dmg: 16.0 * s.mods.dmg,
+                        r: BURST_BLAST.0,
+                        dmg: BURST_BLAST.1 * s.mods.dmg,
                     });
                 }
                 let back = (-p.vy).atan2(-p.vx);
@@ -3973,8 +4079,8 @@ fn launch(ctx: &amp;mut SystemContext, grid: &amp;mut Grid, fx: &amp;mut Fx, s: 
         fx.blasts.push(Blast {
             x: x as f32,
             y: y as f32,
-            r: 7.0,
-            dmg: 16.0,
+            r: POWDER_BLAST.0,
+            dmg: POWDER_BLAST.1,
         });
     }
     for b in std::mem::take(&amp;mut fx.blasts) {
@@ -4002,9 +4108,9 @@ fn launch(ctx: &amp;mut SystemContext, grid: &amp;mut Grid, fx: &amp;mut Fx, s: 
             let mut dmg = b.dmg * k;
             if c.is_player() {
                 dmg *= if run.has(Refit::BlastPlate) {
-                    0.18
+                    BLAST_ON_PLATE
                 } else {
-                    0.7
+                    BLAST_ON_DIVER
                 };
                 run.killer = "爆発";
                 fx.cues.push(Cue::Hurt);
@@ -4136,7 +4242,7 @@ fn soak_creatures(ctx: &amp;mut SystemContext) {
                     }
                     Mat::Verdant if hero &amp;&amp; c.hp &lt; c.max &amp;&amp; grid.rng.chance(0.25) =&gt; {
                         grid.set(x, y, Mat::Air);
-                        c.hp = (c.hp + 0.7).min(c.max);
+                        c.hp = (c.hp + VERDANT_HEAL).min(c.max);
                         c.poison = 0;
                     }
                     _ =&gt; {}
@@ -4159,20 +4265,20 @@ fn soak_creatures(ctx: &amp;mut SystemContext) {
         }
         if c.breed == Breed::Boiler {
             // Quenching a red-hot boiler cracks it.
-            c.hp -= (water + 2 * cold) as f32 * 0.075;
+            c.hp -= (water + 2 * cold) as f32 * QUENCH_BOILER;
             if water + cold &gt; 6 {
                 c.flash = 2;
                 c.chill = c.chill.max(20);
             }
         } else if c.breed == Breed::Slug &amp;&amp; water + cold &gt; 3 {
-            c.hp -= 0.5;
+            c.hp -= QUENCH_SLUG;
         }
         if !proof {
             if lava &gt; 0 {
                 c.hp -= if hero &amp;&amp; run.has(Refit::FireSuit) {
-                    0.35
+                    LAVA_IN_SUIT
                 } else {
-                    0.8
+                    LAVA_HARM
                 };
                 run.killer = if hero { "溶岩" } else { run.killer };
             }
@@ -4180,17 +4286,17 @@ fn soak_creatures(ctx: &amp;mut SystemContext) {
                 c.burn = c.burn.max(80);
             }
         }
-        if acid &gt; 0 &amp;&amp; c.breed != Breed::Jelly &amp;&amp; !(hero &amp;&amp; run.has(Refit::AcidCoat)) {
-            c.hp -= 0.012 * acid.min(24) as f32 + 0.05;
+        if acid &gt; 0 &amp;&amp; !c.breed.immune(Mat::Acid) &amp;&amp; !(hero &amp;&amp; run.has(Refit::AcidCoat)) {
+            c.hp -= acid_harm(acid);
             run.killer = if hero { "酸" } else { run.killer };
         }
         if sludge &gt; 2
-            &amp;&amp; !matches!(c.breed, Breed::Crab | Breed::Stalk | Breed::Borer)
+            &amp;&amp; !c.breed.immune(Mat::Sludge)
             &amp;&amp; !(hero &amp;&amp; run.has(Refit::AcidCoat))
         {
             c.poison = c.poison.max(70);
         }
-        if cold &gt; 2 &amp;&amp; c.breed != Breed::Wisp {
+        if cold &gt; 2 &amp;&amp; !c.breed.immune(Mat::Coolant) {
             c.chill = c.chill.max(if hero &amp;&amp; run.has(Refit::Insulator) {
                 15
             } else {
@@ -4199,7 +4305,7 @@ fn soak_creatures(ctx: &amp;mut SystemContext) {
         }
         if c.burn &gt; 0 {
             c.burn -= 1;
-            c.hp -= 0.075;
+            c.hp -= BURN_HARM;
             run.killer = if hero { "炎" } else { run.killer };
             if grid.rng.chance(0.1) {
                 let (x, y) = (x0 + grid.rng.int(0, w), y0 - 1);
@@ -4210,7 +4316,7 @@ fn soak_creatures(ctx: &amp;mut SystemContext) {
         }
         if c.poison &gt; 0 {
             c.poison -= 1;
-            c.hp -= 0.04;
+            c.hp -= POISON_HARM;
             run.killer = if hero { "毒" } else { run.killer };
         }
         if hero &amp;&amp; before - c.hp &gt; 0.02 &amp;&amp; c.flash == 0 {
@@ -4260,7 +4366,7 @@ fn soak_creatures(ctx: &amp;mut SystemContext) {
             let (vx, vy) = (grid.rng.range(-0.9, 0.9), grid.rng.range(-1.3, 0.2));
             fx.fling(cx, cy, vx, vy, info.blood, false);
         }
-        for _ in 0..5 + info.score.min(60) / 3 {
+        for _ in 0..c.breed.glim() {
             let (vx, vy) = (grid.rng.range(-0.6, 0.6), grid.rng.range(-1.2, -0.2));
             fx.fling(cx, cy, vx, vy, Mat::Glim, false);
         }
@@ -4268,16 +4374,16 @@ fn soak_creatures(ctx: &amp;mut SystemContext) {
             Breed::Keg =&gt; fx.blasts.push(Blast {
                 x: cx,
                 y: cy,
-                r: 12.0,
-                dmg: 34.0,
+                r: KEG_BLAST.0,
+                dmg: KEG_BLAST.1,
             }),
             Breed::Boiler =&gt; boss_down = Some((cx, cy)),
             _ =&gt; {}
         }
         if run.has(Refit::Salvage) {
-            healed += 3.0;
+            healed += SALVAGE_HEAL;
         }
-        if grid.rng.chance(0.05) {
+        if grid.rng.chance(CART_DROP) {
             let k = Cart::random(&amp;mut grid.rng, run.place.tier());
             let d = ctx.spawn();
             ctx.commands().insert(
@@ -4834,7 +4940,594 @@ pub fn seen(g: &amp;Grid, x: f32, y: f32) -&gt; bool {
 <pre><code class="language-console">cargo build
 </code></pre>
 <div style="break-before: page; page-break-before: always;"></div>
-<h1 id="16-操作と画面"><a class="header" href="#16-操作と画面">16. 操作と画面</a></h1>
+<h1 id="16-図鑑を作る"><a class="header" href="#16-図鑑を作る">16. 図鑑を作る</a></h1>
+<p>組み合わせで遊ぶゲームでは、数値が見えることも遊びの一部です。弾、敵、アイテム、物質を4つの分類に分けて一覧にし、選んだもののページを横に出します。</p>
+<p><img src="images/codex.png" alt="敵のページ"></p>
+<h2 id="説明を嘘にしない"><a class="header" href="#説明を嘘にしない">説明を嘘にしない</a></h2>
+<p>図鑑で一番難しいのは、描画ではなく<strong>正しさ</strong>です。威力を調整したのに説明が古いまま、という事故は必ず起きます。そこで、数値を文章として書き写さず、7章と8章で作った定数と表から組み立てます。</p>
+<pre><code class="language-text">gun.rs / actors.rs の定数 ─┬→ sim.rs    ルールが使う
+                           └→ codex.rs  図鑑が表示する
+</code></pre>
+<h2 id="開いているページ"><a class="header" href="#開いているページ">開いているページ</a></h2>
+<!-- file: src/codex.rs new -->
+<p><strong><code>src/codex.rs</code></strong> — 新規作成</p>
+<pre><code class="language-rust ignore">//! The encyclopedia: every cartridge, foe, item, and material with its numbers.
+//!
+//! Numbers come from the constants and tables that the simulation uses, so that the
+//! pages cannot disagree with the game.
+
+use crate::{
+    actors::*,
+    gun::*,
+    level::{self, Place},
+    mat::{Kind, Mat},
+    sim::{RACK, Screen, TANK_CAP},
+    view::{fill, text, text_width},
+};
+use clione::{char_width, prelude::*};
+
+type Rgb = [u8; 3];
+const GOLD: Rgb = [255, 206, 66];
+const PALE: Rgb = [226, 228, 236];
+const DIM: Rgb = [138, 144, 160];
+const BLUE: Rgb = [150, 220, 255];
+const PANEL: Rgb = [15, 17, 25];
+
+const TABS: [&amp;str; 4] = ["カートリッジ", "敵", "アイテム", "物質"];
+/// Items that are not refits, in the order of the list.
+const THINGS: [&amp;str; 7] = ["ノズル", "備品箱", "動力核", "修理台", "ハッチ", "心火", "タンク"];
+/// First row and column of the list, and the column of the page.
+const TOP: i32 = 2;
+const LIST_W: i32 = 23;
+const PAGE_X: i32 = 26;
+
+/// What the encyclopedia shows.
+pub struct Codex {
+    pub tab: usize,
+    rows: [usize; TABS.len()],
+    /// The screen to return to.
+    pub back: Screen,
+}
+
+impl Default for Codex {
+    fn default() -&gt; Self {
+        Self { tab: 0, rows: [0; TABS.len()], back: Screen::Title }
+    }
+}
+
+impl Codex {
+    pub fn show(&amp;mut self, c: Cart) {
+        self.tab = 0;
+        self.rows[0] = c as usize;
+    }
+    #[cfg(test)]
+    pub fn row(&amp;self) -&gt; usize {
+        self.rows[self.tab]
+    }
+    pub fn turn(&amp;mut self, by: i32) {
+        self.tab = (self.tab as i32 + by).rem_euclid(TABS.len() as i32) as usize;
+    }
+    pub fn scroll(&amp;mut self, by: i32) {
+        let row = &amp;mut self.rows[self.tab];
+        *row = (*row as i32 + by).rem_euclid(count(self.tab) as i32) as usize;
+    }
+    pub fn click(&amp;mut self, at: Vec2i, rows: i32) {
+        if at.y == 0 {
+            if let Some(i) = (0..TABS.len()).find(|i| (tab_x(*i)..tab_x(i + 1) - 1).contains(&amp;at.x)) {
+                self.tab = i;
+            }
+        } else if at.x &lt; LIST_W &amp;&amp; (TOP..TOP + list_h(rows)).contains(&amp;at.y) {
+            let i = self.first(rows) + (at.y - TOP) as usize;
+            if i &lt; count(self.tab) {
+                self.rows[self.tab] = i;
+            }
+        }
+    }
+    /// First visible entry; the selected one stays near the middle.
+    fn first(&amp;self, rows: i32) -&gt; usize {
+        let h = list_h(rows).max(1) as usize;
+        self.rows[self.tab].saturating_sub(h / 2).min(count(self.tab).saturating_sub(h))
+    }
+}
+
+fn list_h(rows: i32) -&gt; i32 {
+    rows - TOP - 1
+}
+
+fn tab_label(i: usize) -&gt; String {
+    format!(" {} {} ", i + 1, TABS[i])
+}
+
+fn tab_x(i: usize) -&gt; i32 {
+    1 + (0..i).map(|i| text_width(&amp;tab_label(i)) + 1).sum::&lt;i32&gt;()
+}
+
+fn count(tab: usize) -&gt; usize {
+    match tab {
+        0 =&gt; Cart::ALL.len(),
+        1 =&gt; Breed::FOES.len(),
+        2 =&gt; THINGS.len() + Refit::ALL.len(),
+        _ =&gt; Mat::ALL.len() - 1, // without air
+    }
+}</code></pre>
+<p><code>back</code> は、閉じたときに戻る画面です。<code>rows</code> を分類ごとに持つので、分類を行き来しても選んだ位置を忘れません。</p>
+<p>一覧の位置は <code>first</code> だけが計算し、描画とクリック判定の両方で使います。</p>
+<h2 id="1ページの形"><a class="header" href="#1ページの形">1ページの形</a></h2>
+<!-- file: src/codex.rs add -->
+<p><strong><code>src/codex.rs</code></strong> — 続きに追加</p>
+<pre><code class="language-rust ignore">struct Page {
+    name: &amp;'static str,
+    icon: char,
+    color: Rgb,
+    sprite: &amp;'static [&amp;'static str],
+    stats: Vec&lt;(&amp;'static str, String)&gt;,
+    notes: Vec&lt;String&gt;,
+}
+
+fn page(tab: usize, i: usize) -&gt; Page {
+    match tab {
+        0 =&gt; cart_page(Cart::ALL[i]),
+        1 =&gt; foe_page(Breed::FOES[i]),
+        2 if i &lt; THINGS.len() =&gt; thing_page(i),
+        2 =&gt; refit_page(Refit::ALL[i - THINGS.len()]),
+        _ =&gt; mat_page(Mat::ALL[i + 1]),
+    }
+}</code></pre>
+<p>どの分類も同じ <code>Page</code> に変換します。描く側は、相手が弾か敵かを知りません。分類を増やすときも、<code>Page</code> を作る関数を1つ足すだけです。</p>
+<!-- file: src/codex.rs add -->
+<p><strong><code>src/codex.rs</code></strong> — 続きに追加</p>
+<pre><code class="language-rust ignore">/// Seconds of a number of steps.
+fn secs(steps: i32) -&gt; String {
+    format!("{:.1}秒", steps as f32 / 60.0)
+}
+
+/// A number without needless decimals.
+fn num(v: f32) -&gt; String {
+    let v = (v * 10.0).round() / 10.0;
+    if v.fract() == 0.0 { format!("{v:.0}") } else { format!("{v:.1}") }
+}
+
+/// Damage per second of a damage per step.
+fn per_sec(v: f32) -&gt; String {
+    format!("毎秒 {}", num(v * 60.0))
+}
+
+/// Damage in short form, with a space behind it. Empty if the cartridge does none by itself.
+pub fn power(c: Cart) -&gt; String {
+    if c.info().role != Role::Shot || c.jet().is_some() {
+        return String::new();
+    }
+    let hit = num(c.flight().dmg);
+    match c {
+        Cart::Bomb =&gt; format!("威力{hit}+爆発{} ", num(BOMB_BLAST.1)),
+        Cart::Arc =&gt; format!("威力{hit}+放電{} ", num(ARC_SHOCK.0)),
+        _ =&gt; format!("威力{hit} "),
+    }
+}
+
+fn blast_text((r, dmg): (f32, f32)) -&gt; String {
+    format!("最大 {} (半径 {}マス)", num(dmg), num(r))
+}</code></pre>
+<p>内部の値は1ステップあたりなので、読む人のために1秒あたりへ直します。<code>power</code> は短い表記で、次の章の編集画面と、落ちている弾の説明でも使います。</p>
+<h2 id="カートリッジ"><a class="header" href="#カートリッジ">カートリッジ</a></h2>
+<!-- file: src/codex.rs add -->
+<p><strong><code>src/codex.rs</code></strong> — 続きに追加</p>
+<pre><code class="language-rust ignore">fn cart_page(c: Cart) -&gt; Page {
+    let i = c.info();
+    let f = c.flight();
+    let mut stats = Vec::new();
+    stats.push(("種類", match i.role {
+        Role::Shot if c.jet().is_some() =&gt; "弾(物質を噴射)".into(),
+        Role::Shot =&gt; "弾".into(),
+        Role::Mod =&gt; "修飾".into(),
+        Role::Link(n) =&gt; format!("連結({n}発同時)"),
+        Role::Fuse =&gt; "信管".into(),
+    }));
+    if i.role == Role::Shot {
+        if let Some(m) = c.jet() {
+            stats.push(("直撃", "なし".into()));
+            stats.push(("噴射量", format!("{} {}マス/回", m.info().name, num(JET_DROPS))));
+        } else {
+            stats.push(("直撃", num(f.dmg)));
+            match c {
+                Cart::Bomb =&gt; stats.push(("爆発", blast_text(BOMB_BLAST))),
+                Cart::Arc =&gt; stats.push(("放電", format!("{} (自分には {})", num(ARC_SHOCK.0), num(ARC_SHOCK.1)))),
+                Cart::Acid =&gt; stats.push(("飛散", format!("酸 {ACID_DROPS}マス"))),
+                Cart::Magma =&gt; stats.push(("飛散", format!("溶岩 {MAGMA_DROPS}マス"))),
+                Cart::Flame =&gt; stats.push(("延焼", format!("{} を1.7秒", per_sec(BURN_HARM)))),
+                _ =&gt; {}
+            }
+            stats.push(("速度", format!("{:.0}マス/秒", f.speed * 60.0)));
+            stats.push(if f.gravity &gt; 0.0 {
+                ("飛び方", format!("落ちていく (最長 {})", secs(f.life)))
+            } else {
+                ("射程", format!("約{:.0}マス", f.speed * f.life as f32))
+            });
+            if f.bounce &gt; 0 {
+                stats.push(("反射", format!("{}回", f.bounce)));
+            }
+        }
+    }
+    stats.push(("圧力", num(i.cost)));
+    stats.push(("発射間隔", format!("{:+.2}秒", i.delay as f32 / 60.0)));
+    stats.push(("値段", format!("燐砂 {} (分解で +{})", i.price, i.price / 5)));
+    stats.push(("出現", if i.tier == 0 { "第1層から".into() } else { format!("第{}層から (箱と店は1層早い)", i.tier + 1) }));
+
+    let more = match c {
+        Cart::Spark =&gt; "当たった場所のまわりの燃える物に火をつける。飛ぶ途中で触れた油やガスにも引火する。".into(),
+        Cart::Drill =&gt; "掘れる量を使い切るまで岩を貫き、敵も貫通する。緻密岩は少ししか削れず、鋼材と基岩は掘れない。".into(),
+        Cart::Bomb =&gt; format!("爆発は中心から離れるほど弱く、端で約3割になる。自分も爆発ダメージの{:.0}%を受ける。", BLAST_ON_DIVER * 100.0),
+        Cart::Water =&gt; "延焼を消し、敵を濡らす。濡れた敵には雷撃がよく効く。熔ナメクジと大釜には水そのものが大きなダメージになる。".into(),
+        Cart::Oil =&gt; "それだけでは無害。敵の足元にまいてから火花弾や火炎で燃やす。".into(),
+        Cart::Acid =&gt; format!("飛び散った酸に触れた敵は{}〜{}のダメージを受け続ける。増圧で増えるのは直撃だけ。", per_sec(acid_harm(1)), num(acid_harm(ACID_CELLS) * 60.0)),
+        Cart::Flame =&gt; format!("水に触れるまで敵を燃やす。熔ナメクジと大釜は燃えず、直撃も{:.0}%になる。", FLAME_ON_HOT * 100.0),
+        Cart::Frost =&gt; format!("敵の動きを約3秒間半分にする。熔ナメクジと大釜には直撃が{}倍。着弾点から半径5マスの水は氷、溶岩は岩になり、火は消える。", num(FROST_ON_HOT)),
+        Cart::Arc =&gt; format!("着弾点につながった水、酸、毒泥、鋼材を伝って放電し、触れている者すべてに当たる。濡れた敵には直撃が{}倍。同じ水に浸かっていると自分も感電する。", num(ARC_ON_WET)),
+        Cart::Bounce =&gt; "狭い坑道で撃つと、跳ね返って角の向こうまで届く。".into(),
+        Cart::Seeker =&gt; format!("{}マス以内で一番近い敵へ曲がる。壁はよけない。", num(HOMING_RANGE)),
+        Cart::Magma =&gt; format!("溶岩に触れた者は{}のダメージを受け、燃え上がる。増圧で増えるのは直撃だけ。", per_sec(LAVA_HARM)),
+        Cart::Warp =&gt; "着弾するか射程の端に着くと、その場所へ移動する。体が入らないときは近くの空きを探す。".into(),
+        Cart::Sand =&gt; "砂は積もって足場になる。溶岩や酸の池を埋めるのにも使える。".into(),
+        Cart::Twin | Cart::Triple =&gt; "弾は少し広がって飛ぶ。連結と同じ引き金で先に効いた修飾は、同時に出る弾すべてにかかる。".into(),
+        Cart::Force =&gt; "直撃と、その弾が起こす爆発や放電の威力が増える。重ねると掛け算で強くなる。放水などの噴射では量が増える。".into(),
+        Cart::Haste =&gt; "重ねると掛け算で速くなる。放物線の弾は遠くまで届くようになる。".into(),
+        Cart::Homing =&gt; format!("{}マス以内で一番近い敵へ曲がる。放水などの噴射には効かない。", num(HOMING_RANGE)),
+        Cart::Fuse =&gt; "着弾するか寿命が尽きると、抱えた弾を放つ。壁や敵に当たったときは来た方向へ跳ね返すように出る。抱えた弾を強めたいときは、修飾を1発目の後ろに置く。".into(),
+        Cart::Burst =&gt; format!("爆発は{}。増圧も効く。近くで使うと自分も巻き込まれる。放水などの噴射には効かない。", blast_text(BURST_BLAST)),
+        Cart::OilTrail =&gt; "弾が通った空気のマスを油に変える。あとから火をつけると軌跡ごと燃える。".into(),
+        Cart::FireTrail =&gt; "弾が通った空気のマスに火を置く。木材や油の近くでは燃え広がるので注意。".into(),
+        Cart::Rapid =&gt; "圧力を使わない。ノズルの間隔と合わせて、最短で1/60秒まで縮む。".into(),
+        Cart::Bore =&gt; format!("掘削弾の約{:.0}%の量を掘り、掘れる間は敵も貫く。", BORE_DIG as f32 / Cart::Drill.flight().dig as f32 * 100.0),
+        Cart::Rubber =&gt; format!("重ねると{RUBBER_BOUNCES}回ずつ増える。反射弾にも足される。"),
+    };
+    Page { name: i.name, icon: i.icon, color: i.color, sprite: &amp;[], stats, notes: vec![format!("{}。", i.desc), more] }
+}</code></pre>
+<p>弾の種類によって、意味のある行だけを出します。噴射には射程がなく、修飾には直撃がありません。</p>
+<p><code>match</code> に <code>_</code> を使っていないことに注目してください。カートリッジを足すと、解説を書くまでコンパイルが通りません。<strong>書き忘れを、人ではなくコンパイラに見つけさせます。</strong></p>
+<h2 id="敵"><a class="header" href="#敵">敵</a></h2>
+<!-- file: src/codex.rs add -->
+<p><strong><code>src/codex.rs</code></strong> — 続きに追加</p>
+<pre><code class="language-rust ignore">fn foe_page(b: Breed) -&gt; Page {
+    let i = b.info();
+    let mut stats = vec![("耐久", num(i.hp))];
+    if i.touch &gt; 0.0 {
+        stats.push(("接触", num(i.touch)));
+    }
+    let shot = |(dmg, every): (f32, i32)| format!("{} / {}ごと", num(dmg), secs(every));
+    match b {
+        Breed::Stalk =&gt; stats.push(("胞子", shot(STALK_SPORE))),
+        Breed::Slug =&gt; stats.push(("溶岩の飛沫", shot(SLUG_SPIT))),
+        Breed::Drone =&gt; stats.push(("鋲", format!("{} x2発 / {}ごと", num(DRONE_RIVET.0), secs(DRONE_RIVET.1)))),
+        Breed::Wisp =&gt; stats.push(("凍てつく弾", shot(WISP_CHILL))),
+        Breed::Keg =&gt; stats.push(("爆発", blast_text(KEG_BLAST))),
+        Breed::Boiler =&gt; {
+            stats.push(("火球", num(BOILER_ORB)));
+            stats.push(("飛沫と鋲", num(BOILER_SHOT)));
+        }
+        _ =&gt; {}
+    }
+    stats.push(("移動", match (i.flies, i.speed) {
+        (_, 0.0) =&gt; "動かない".into(),
+        (true, v) =&gt; format!("飛行 {:.0}マス/秒", v * 60.0),
+        (false, v) =&gt; format!("歩行 {:.0}マス/秒", v * 60.0),
+    }));
+    let mut proof = Vec::new();
+    if b.fireproof() {
+        proof.push("炎と溶岩");
+    }
+    for (m, s) in [(Mat::Acid, "酸"), (Mat::Sludge, "毒泥"), (Mat::Coolant, "冷媒")] {
+        if b.immune(m) {
+            proof.push(s);
+        }
+    }
+    if !proof.is_empty() {
+        stats.push(("効かない", proof.join("、")));
+    }
+    match b {
+        Breed::Slug =&gt; stats.push(("弱点", format!("水と冷媒 {}", per_sec(QUENCH_SLUG)))),
+        Breed::Boiler =&gt; stats.push(("弱点", "水と冷媒".into())),
+        _ =&gt; {}
+    }
+    stats.push(("出現", if b == Breed::Boiler {
+        Place::Arena.name()
+    } else {
+        let at: Vec&lt;String&gt; = (0..level::DEPTHS).filter(|d| level::FOES[*d].contains(&amp;b)).map(|d| (d + 1).to_string()).collect();
+        format!("第{}層", at.join("、"))
+    }));
+    stats.push(("落とす物", format!("燐砂 {}、まれに弾 ({:.0}%)", b.glim(), CART_DROP * 100.0)));
+    stats.push(("得点", i.score.to_string()));
+
+    let more = match b {
+        Breed::Diver =&gt; String::new(),
+        Breed::Crab =&gt; "気づくと地面を走って追い、近づくと跳びかかる。水や穴の向こうからなら安全に撃てる。倒すと毒泥を残す。".into(),
+        Breed::Moth =&gt; "ふらつきながら近づいてくる。弱いが、倒すと火をまき散らすので、油やガスの近くでは離れて撃つ。".into(),
+        Breed::Stalk =&gt; format!("その場から山なりに胞子を飛ばす。当たると{}の毒を2.5秒受け、毒泥が飛び散る。壁を挟めば撃ってこない。", per_sec(POISON_HARM)),
+        Breed::Jelly =&gt; "頭上に寄ってきて酸を垂らす。真下に立たず、横や上から狙う。倒すと酸が飛び散る。".into(),
+        Breed::Drone =&gt; "一定の距離を保ち、赤く光った直後に鋲を2連射する。光ったら動くか、壁に隠れる。倒すと油を残す。".into(),
+        Breed::Wisp =&gt; "少し離れて回りながら撃ってくる。当たると1.5秒間、動きが半分になる。倒すと冷媒を残す。".into(),
+        Breed::Slug =&gt; format!("通った跡に火を残し、溶岩を吐く。凍結弾の直撃は{}倍。放水を浴びせ続けるのが早い。倒すと溶岩が飛び散るので、とどめは離れて。", num(FROST_ON_HOT)),
+        Breed::Borer =&gt; "岩を食い破って壁の中からまっすぐ来る。ときどき1秒ほど加速する。緻密岩と鋼材は食べられない。".into(),
+        Breed::Keg =&gt; format!("走ってきて、{}マスまで近づくと自爆する。倒しても爆発するので、遠くで仕留めてほかの敵を巻き込む。自分が受けるのは爆発の{:.0}%。", num(KEG_FUSE), BLAST_ON_DIVER * 100.0),
+        Breed::Boiler =&gt; format!(
+            "放射状の火球、溶岩の飛沫、鋲の3連を順に使い、うなったあとに突進する。耐久が半分を切ると攻撃が速くなり、手下も灯籠蛾から熔ナメクジに変わる。触れている水1マスごとに{}、冷媒ならその2倍のダメージ。天井の貯水槽を壊して浴びせよう。凍結弾の直撃は{}倍。",
+            per_sec(QUENCH_BOILER), num(FROST_ON_HOT)
+        ),
+    };
+    Page { name: i.name, icon: ' ', color: [255, 150, 120], sprite: i.sprite, stats, notes: vec![more] }
+}</code></pre>
+<p>出る層は <code>level::FOES</code> から、効かない物質は <code>immune</code> から求めます。出現表を変えれば、図鑑も変わります。</p>
+<h2 id="アイテムと改造"><a class="header" href="#アイテムと改造">アイテムと改造</a></h2>
+<!-- file: src/codex.rs add -->
+<p><strong><code>src/codex.rs</code></strong> — 続きに追加</p>
+<pre><code class="language-rust ignore">fn thing_page(i: usize) -&gt; Page {
+    let (icon, color, stats, notes): (char, Rgb, Vec&lt;(&amp;str, String)&gt;, Vec&lt;String&gt;) = match i {
+        0 =&gt; ('/', [200, 210, 226], vec![
+            ("持てる数", format!("{RACK}本")),
+            ("値段", format!("燐砂 {}〜{} (整備室)", level::nozzle_price(0), level::nozzle_price(level::DEPTHS - 1))),
+            ("場所", "廃墟の部屋、整備室".into()),
+        ], vec![
+            "カートリッジを詰めて撃つ武器の本体。左の枠から順に作動し、最後まで進むと装填に入る。深い層のものほど枠、圧力、回復が良くなりやすい。".into(),
+            "間隔: 1回撃つごとの待ち時間。弾の発射間隔が足される。".into(),
+            "装填: 最後の枠まで撃ったあとの待ち時間。".into(),
+            "圧力: 弾を撃つための力。足りない弾は飛ばされる。".into(),
+            "回復: 1秒ごとに戻る圧力。持ち替えている間も回復する。".into(),
+        ]),
+        1 =&gt; ('=', [214, 150, 86], vec![
+            ("燐砂", format!("{}〜{}", CHEST_GLIM.0, CHEST_GLIM.1)),
+            ("弾", "2個".into()),
+            ("場所", "廃墟の部屋".into()),
+        ], vec!["開けると燐砂が飛び散り、カートリッジが2つ出る。今の層より1つ深い層のものが混ざることもある。".into()]),
+        2 =&gt; ('+', [255, 110, 120], vec![
+            ("最大耐久", format!("+{}", num(CORE_BOOST.0))),
+            ("回復", num(CORE_BOOST.1)),
+            ("場所", "廃墟の部屋 (各層に1つ)".into()),
+        ], vec!["最大耐久の上昇は潜航が終わるまで続く。危なくなるまで取らずに残し、回復に使う手もある。".into()]),
+        3 =&gt; ('H', [110, 245, 160], vec![("回復", "全回復".into()), ("値段", "無料 (1回だけ)".into()), ("場所", "整備室".into())],
+            vec!["整備室に着くたびに1回使える。部屋の水槽の翠液でも回復でき、タンクに吸って持ち出せる。".into()]),
+        4 =&gt; ('v', [130, 230, 240], vec![("場所", "各層の底、整備室".into())],
+            vec!["次の場所へ降りる。前の場所には戻れないので、降りる前に燐砂と部屋を見て回ろう。".into()]),
+        5 =&gt; ('*', [255, 170, 80], vec![("得点", format!("+{FLAME_SCORE}")), ("場所", "最深部".into())],
+            vec!["大釜を倒すと現れる、工場の火種。回収すれば任務完了。".into()]),
+        _ =&gt; ('u', [90, 150, 255], vec![("容量", format!("{TANK_CAP}マス")), ("初期", "水 250マス".into())], vec![
+            "最初から持っている装備。[F]で照準先の液体を吸い、右クリックか[K]で噴射する。圧力は使わない。".into(),
+            "入るのは1種類だけ。別の液体を吸うには、先に使い切る。".into(),
+            "水は消火と熱い敵に、油は着火に、酸は壁や敵に、翠液は回復用の持ち歩きに向く。".into(),
+        ]),
+    };
+    Page { name: THINGS[i], icon, color, sprite: &amp;[], stats, notes }
+}</code></pre>
+<!-- file: src/codex.rs add -->
+<p><strong><code>src/codex.rs</code></strong> — 続きに追加</p>
+<pre><code class="language-rust ignore">fn refit_page(r: Refit) -&gt; Page {
+    let (name, desc) = r.text();
+    let more = match r {
+        Refit::Armor =&gt; "修理も兼ねるので、耐久が減っているときほど得になる。".into(),
+        Refit::FireSuit =&gt; format!("溶岩に触れたときのダメージが{}から{}に下がる。", per_sec(LAVA_HARM), num(LAVA_IN_SUIT * 60.0)),
+        Refit::FuelTank =&gt; "燃料が100から200になる。着地したときの回復の速さは変わらない。".into(),
+        Refit::BlastPlate =&gt; format!("受ける爆発ダメージが{:.0}%から{:.0}%に下がる。榴弾や爆裂化を近くで使いやすくなる。", BLAST_ON_DIVER * 100.0, BLAST_ON_PLATE * 100.0),
+        Refit::AcidCoat =&gt; "液体に触れたときだけでなく、池に浸かっても平気になる。胞子が当たったときの毒は防げない。".into(),
+        Refit::Salvage =&gt; format!("1体につき{}。弱い敵でも同じだけ回復する。", num(SALVAGE_HEAL)),
+        Refit::Magnet =&gt; "届く距離が2マスから14マスに広がる。壁の中の燐砂も拾える。".into(),
+        Refit::Furnace =&gt; "手に持っていないノズルにも効く。圧力の重い弾ほど役に立つ。".into(),
+        Refit::Servo =&gt; "地上でも空中でも効く。".into(),
+        Refit::Spare =&gt; "最大耐久の半分で復帰し、2.5秒間は敵の弾と接触を受けない。使うとなくなる。".into(),
+        Refit::Lamp =&gt; "暗い層で敵や燐砂を早く見つけられる。".into(),
+        Refit::Insulator =&gt; "自分の雷撃で感電しなくなる。凍えの時間は、冷媒で1/4、凍てつく弾で約1/4になる。".into(),
+    };
+    Page {
+        name, icon: '&amp;', color: [255, 176, 90], sprite: &amp;[],
+        stats: vec![("種類", "改造".into()), ("値段", "無料 (3つから1つ)".into()), ("場所", "整備室".into())],
+        notes: vec![format!("{desc}。"), more],
+    }
+}</code></pre>
+<h2 id="物質"><a class="header" href="#物質">物質</a></h2>
+<!-- file: src/codex.rs add -->
+<p><strong><code>src/codex.rs</code></strong> — 続きに追加</p>
+<pre><code class="language-rust ignore">fn mat_page(m: Mat) -&gt; Page {
+    let i = m.info();
+    let mut stats = vec![("種類", match i.kind {
+        Kind::Solid =&gt; "固体",
+        Kind::Powder =&gt; "粉",
+        Kind::Liquid =&gt; "液体",
+        Kind::Gas =&gt; "気体",
+        _ =&gt; "火",
+    }.to_string())];
+    match i.kind {
+        Kind::Solid if i.hard == 255 =&gt; stats.push(("硬さ", "壊せない".into())),
+        Kind::Solid =&gt; stats.push(("硬さ", i.hard.to_string())),
+        Kind::Powder | Kind::Liquid =&gt; stats.push(("重さ", format!("{} (水は{})", i.density, Mat::Water.info().density))),
+        _ =&gt; {}
+    }
+    stats.push(("燃え方", match i.burn {
+        0 =&gt; "燃えない",
+        1..40 =&gt; "ゆっくり燃える",
+        40..200 =&gt; "燃えやすい",
+        _ =&gt; "一瞬で燃え広がる",
+    }.into()));
+    stats.push(("電気", if i.conducts { "通す" } else { "通さない" }.into()));
+    match m {
+        Mat::Acid =&gt; stats.push(("接触", format!("{}〜{}", per_sec(acid_harm(1)), num(acid_harm(ACID_CELLS) * 60.0)))),
+        Mat::Lava =&gt; stats.push(("接触", format!("{} + 延焼", per_sec(LAVA_HARM)))),
+        Mat::Fire =&gt; stats.push(("延焼", per_sec(BURN_HARM))),
+        Mat::Sludge =&gt; stats.push(("毒", per_sec(POISON_HARM))),
+        Mat::Verdant =&gt; stats.push(("回復", format!("1マスで {}", num(VERDANT_HEAL)))),
+        Mat::Powder =&gt; stats.push(("爆発", blast_text(POWDER_BLAST))),
+        _ =&gt; {}
+    }
+    let note = match m {
+        Mat::Air =&gt; "",
+        Mat::Bedrock =&gt; "世界の外枠と、出発点やハッチの足場。どんな方法でも壊せない。",
+        Mat::Rock =&gt; "一番よくある壁。掘削弾で掘れ、爆発や酸でも崩れる。支えを失うと瓦礫になって落ちる。",
+        Mat::Dense =&gt; "硬い岩。掘削弾では少しずつしか削れないので、爆発を使うか、よけて掘る。",
+        Mat::Ice =&gt; "火で溶け、溶岩に触れると水になる。冷媒が水に触れるとできる。",
+        Mat::Wood =&gt; "坑道の部屋や棚の材料。火がつくと長く燃える。",
+        Mat::Metal =&gt; "掘削弾では掘れない。爆発の中心近くなら壊せ、酸でゆっくり溶ける。電気を通すので雷撃に注意。",
+        Mat::Coal =&gt; "火がつきにくいが、一度つくと一番長く燃え続ける。",
+        Mat::Moss =&gt; "水のそばの岩に少しずつ広がる。火がつくとすぐ燃え尽きる。",
+        Mat::Sand =&gt; "崩れて積もる。水や油には沈む。砂壁のカートリッジで出せる。",
+        Mat::Rubble =&gt; "壊れた固体のかけら。掘削弾で簡単にどかせる。",
+        Mat::Powder =&gt; "火がつくと連鎖して爆発する。木箱のように積まれていたら、離れて火花弾を1発。",
+        Mat::Glim =&gt; "お金になる黄色い砂。触れると1粒で燐砂1になる。掘っても酸をかけても失われない。",
+        Mat::Water =&gt; "火と延焼を消し、溶岩を岩に変える。浴びると1.5秒濡れ、その間は燃えないが、雷撃に弱くなる。",
+        Mat::Oil =&gt; "水に浮く。火がつくと水面でも燃え広がる。",
+        Mat::Acid =&gt; "基岩、燐砂、溶岩、翠液のほかは、ほとんどの物を溶かして減っていく。水に触れると薄まって水になる。触れる量が多いほど痛い。",
+        Mat::Lava =&gt; "まわりの燃える物に火をつける。水、冷媒、毒泥に触れると岩に固まる。",
+        Mat::Coolant =&gt; "水を凍らせ、溶岩を固め、火を消す。触れると約1秒、動きが半分になる。大釜には水の2倍効く。",
+        Mat::Sludge =&gt; "触れると毒を受け、離れても約1秒続く。泥ガニ、噴き茸、岩食いには効かない。",
+        Mat::Verdant =&gt; "浸かると吸収して耐久が戻り、毒も消える。各層に2か所ほどあり、タンクで持ち運べる。",
+        Mat::Steam =&gt; "上へ昇り、冷えると半分ほどが水に戻る。触れても害はない。",
+        Mat::Gas =&gt; "天井にたまる。火花1つで一気に燃え上がるので、火を使う前に確かめる。",
+        Mat::Smoke =&gt; "燃えたり溶けたりした跡に出る。しばらくすると消える。害はない。",
+        Mat::Fire =&gt; "まわりの燃える物に移っていく。燃え移った体は水に触れると消える。",
+    };
+    Page { name: i.name, icon: '#', color: i.color.map(|v| v.max(70)), sprite: &amp;[], stats, notes: vec![note.into()] }
+}</code></pre>
+<p>燃えやすさは 1/256 単位の数字より、言葉の方が伝わります。どこで区切るかだけを決めて、言葉に置き換えます。</p>
+<h2 id="並べて描く"><a class="header" href="#並べて描く">並べて描く</a></h2>
+<!-- file: src/codex.rs add -->
+<p><strong><code>src/codex.rs</code></strong> — 続きに追加</p>
+<pre><code class="language-rust ignore">/// Splits text into lines of at most `width` columns.
+fn wrap(s: &amp;str, width: i32) -&gt; Vec&lt;String&gt; {
+    let mut lines = vec![String::new()];
+    let mut x = 0;
+    for c in s.chars() {
+        let w = i32::from(char_width(c));
+        // Closing punctuation hangs over the margin rather than starting a line.
+        if x + w &gt; width - 2 &amp;&amp; !"、。)」%".contains(c) {
+            lines.push(String::new());
+            x = 0;
+        }
+        lines.last_mut().unwrap().push(c);
+        x += w;
+    }
+    lines
+}
+
+fn draw_sprite(f: &amp;mut Frame, x0: i32, y0: i32, sprite: &amp;[&amp;str]) {
+    let at = |x: usize, y: usize| sprite.get(y).and_then(|r| palette(r.as_bytes()[x] as char)).unwrap_or(PANEL);
+    let color = |c: Rgb| Color::rgb(c[0], c[1], c[2]);
+    for y in (0..sprite.len()).step_by(2) {
+        for x in 0..sprite[0].len() {
+            let cell = Cell { glyph: Some('▀'), foreground: color(at(x, y)), background: color(at(x, y + 1)) };
+            f.set(Vec2i::new(x0 + x as i32, y0 + y as i32 / 2), cell);
+        }
+    }
+}
+
+/// Draws a page and returns the row below it.
+fn draw_page(f: &amp;mut Frame, p: &amp;Page, x: i32, y: i32, width: i32) -&gt; i32 {
+    let head = if p.icon == ' ' { p.name.to_string() } else { format!("{} {}", p.icon, p.name) };
+    text(f, x, y, &amp;head, p.color, None);
+    let mut y = y + 2;
+    // The picture stands to the right of the numbers.
+    if let Some(row) = p.sprite.first() {
+        draw_sprite(f, x + width - row.len() as i32, y - 1, p.sprite);
+    }
+    let floor = y - 1 + (p.sprite.len() as i32 + 1) / 2;
+    for (k, v) in &amp;p.stats {
+        text(f, x, y, k, BLUE, None);
+        text(f, x + 11, y, v, PALE, None);
+        y += 1;
+    }
+    y = y.max(floor) + 1;
+    for n in &amp;p.notes {
+        for line in wrap(n, width) {
+            text(f, x, y, &amp;line, PALE, None);
+            y += 1;
+        }
+    }
+    y
+}</code></pre>
+<p>日本語には空白がないので、折り返しは文字の幅を足しながら行います。句読点や閉じ括弧が行の先頭に来ないよう、右の余白にはみ出させます。</p>
+<p>敵の絵は、15章と同じ <code>▀</code> で上下2ピクセルを1マスにまとめます。</p>
+<!-- file: src/codex.rs add -->
+<p><strong><code>src/codex.rs</code></strong> — 続きに追加</p>
+<pre><code class="language-rust ignore">pub fn draw(f: &amp;mut Frame, c: &amp;Codex, cols: i32, rows: i32) {
+    fill(f, 0, 0, cols, rows, PANEL);
+    for i in 0..TABS.len() {
+        let (fg, bg) = if i == c.tab { ([20, 18, 14], GOLD) } else { (DIM, [30, 33, 44]) };
+        text(f, tab_x(i), 0, &amp;tab_label(i), fg, Some(bg));
+    }
+    let first = c.first(rows);
+    for (y, i) in (first..count(c.tab)).take(list_h(rows).max(0) as usize).enumerate() {
+        let p = page(c.tab, i);
+        let on = i == c.rows[c.tab];
+        let y = TOP + y as i32;
+        if on {
+            fill(f, 0, y, LIST_W, 1, [62, 54, 34]);
+        }
+        text(f, 1, y, &amp;p.icon.to_string(), p.color, None);
+        text(f, 3, y, p.name, if on { GOLD } else { PALE }, None);
+    }
+    // More entries above or below.
+    if first &gt; 0 {
+        text(f, LIST_W, TOP, "^", DIM, None);
+    }
+    if first + (list_h(rows).max(0) as usize) &lt; count(c.tab) {
+        text(f, LIST_W, rows - 2, "v", DIM, None);
+    }
+    draw_page(f, &amp;page(c.tab, c.rows[c.tab]), PAGE_X, TOP, (cols - PAGE_X - 1).min(72));
+    text(f, 1, rows - 1, "[W/S] 選ぶ  [A/D] 分類  [B] 閉じる  1マス=横1文字、縦は半文字", DIM, None);
+}</code></pre>
+<h2 id="収まることを確かめる"><a class="header" href="#収まることを確かめる">収まることを確かめる</a></h2>
+<!-- file: src/codex.rs add -->
+<p><strong><code>src/codex.rs</code></strong> — 続きに追加</p>
+<pre><code class="language-rust ignore">#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_page_fits_the_smallest_window() {
+        let (cols, rows) = (76, 22);
+        for tab in 0..TABS.len() {
+            for i in 0..count(tab) {
+                let p = page(tab, i);
+                let mut f = Frame::new(Size::new(cols as u16, rows as u16));
+                let width = cols - PAGE_X - 1;
+                let end = draw_page(&amp;mut f, &amp;p, PAGE_X, TOP, width);
+                assert!(end &lt; rows, "{} needs {end} rows", p.name);
+                assert!(text_width(p.name) + 3 &lt;= LIST_W, "{}", p.name);
+                // Numbers must neither leave the window nor touch the picture.
+                let art = p.sprite.first().map_or(0, |r| r.len() as i32 + 1);
+                for (n, (k, v)) in p.stats.iter().enumerate() {
+                    let beside = (n as i32) &lt; p.sprite.len() as i32 / 2;
+                    let room = width - 11 - if beside { art } else { 0 };
+                    assert!(text_width(k) &lt;= 10 &amp;&amp; text_width(v) &lt;= room, "{}: {k} {v}", p.name);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn lists_scroll_and_react_to_clicks() {
+        let mut c = Codex::default();
+        c.scroll(-1);
+        assert_eq!(c.rows[0], Cart::ALL.len() - 1);
+        let first = c.first(24);
+        c.click(Vec2i::new(5, TOP), 24);
+        assert_eq!(c.rows[0], first);
+        c.click(Vec2i::new(tab_x(3) + 1, 0), 24);
+        assert_eq!(c.tab, 3);
+        c.click(Vec2i::new(5, TOP + 1), 24);
+        assert_eq!(c.rows[3], 1);
+        c.turn(1);
+        assert_eq!(c.tab, 0);
+        c.show(Cart::Arc);
+        assert_eq!(page(c.tab, c.rows[0]).name, Cart::Arc.info().name);
+    }
+}</code></pre>
+<p>一番小さい窓(76x22)で、全ページが下にはみ出さないこと、数値が絵や右端にぶつからないことを調べます。文章を直すたびに78ページを目で見る必要はありません。</p>
+<p><code>src/main.rs</code> に1行足します。</p>
+<!-- mod: codex -->
+<p><strong><code>src/main.rs</code></strong> — <code>mod</code> の並びの最後に追加</p>
+<pre><code class="language-rust ignore">mod codex;</code></pre>
+<p><strong>ここで確認</strong></p>
+<!-- run: cargo test -->
+<pre><code class="language-console">cargo test
+</code></pre>
+<p>テストは15件になります。図鑑を開くキーは、次の章でつなぎます。</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="17-操作と画面"><a class="header" href="#17-操作と画面">17. 操作と画面</a></h1>
 <p>これが終わると遊べます。</p>
 <!-- file: src/ui.rs new -->
 <p><strong><code>src/ui.rs</code></strong> — 新規作成</p>
@@ -4842,6 +5535,7 @@ pub fn seen(g: &amp;Grid, x: f32, y: f32) -&gt; bool {
 
 use crate::{
     actors::*,
+    codex::{self, Codex},
     grid::Grid,
     gun::{Cart, Nozzle, Role},
     level::Place,
@@ -4867,12 +5561,13 @@ pub struct Ui {
     pub record: bool,
     pub muted: bool,
     pub seed: Option&lt;u64&gt;,
+    pub codex: Codex,
 }
 
 pub fn install(app: &amp;mut App, seed: Option&lt;u64&gt;) {
     app.insert_resource(Ui {
         angle: 0.0, keyboard_aim: false, cursor: (0, 0), held: None, best: load_best(), record: false,
-        muted: false, seed,
+        muted: false, seed, codex: Codex::default(),
     })
     .insert_resource(View::new());
     app.add_systems(ScheduleStage::Update, handle_input)
@@ -4948,7 +5643,33 @@ fn handle_input(ctx: &amp;mut SystemContext) {
     if hit('n') {
         ui.muted = !ui.muted;
     }
-    match *state.get() {
+    let now = *state.get();
+    if hit('b') &amp;&amp; !matches!(now, Screen::Codex | Screen::Dead | Screen::Win) {
+        ui.codex.back = now;
+        // From the workbench, open the page of the cartridge under the cursor.
+        if now == Screen::Edit
+            &amp;&amp; let Some(k) = selected(run, ui.cursor)
+        {
+            ui.codex.show(k);
+        }
+        state.set(Screen::Codex);
+        return;
+    }
+    match now {
+        Screen::Codex =&gt; {
+            if esc || hit('b') {
+                state.set(ui.codex.back);
+            }
+            let step = |c: char, k: Key| i32::from(hit(c) || keys.just_pressed(k));
+            ui.codex.turn(step('d', Key::Right) + i32::from(tab) - step('a', Key::Left));
+            ui.codex.scroll(step('s', Key::Down) - step('w', Key::Up) + mouse.scroll().y);
+            if let Some(i) = ['1', '2', '3', '4'].into_iter().position(hit) {
+                ui.codex.tab = i;
+            }
+            if clicked {
+                ui.codex.click(at, i32::from(size.height));
+            }
+        }
         Screen::Title =&gt; {
             if ok || clicked {
                 *run = Run::new(ui.seed.unwrap_or_else(clock_seed));
@@ -4966,7 +5687,7 @@ fn handle_input(ctx: &amp;mut SystemContext) {
                 state.set(Screen::Title);
             }
         }</code></pre>
-<p>ここだけがキーの名前を知っています。遊んでいる最中の入力は次のとおりです。</p>
+<p>ここだけがキーの名前を知っています。<code>B</code> はどの画面からでも図鑑を開きます。元の画面を <code>back</code> に覚えておくので、閉じると元の場所に戻ります。編集画面からは、カーソル位置の部品のページを直接開きます。遊んでいる最中の入力は次のとおりです。</p>
 <!-- file: src/ui.rs cont -->
 <p><strong><code>src/ui.rs</code></strong> — 直後に追加(空行なし)</p>
 <pre><code class="language-rust ignore">        Screen::Play =&gt; {
@@ -5099,6 +5820,11 @@ fn handle_input(ctx: &amp;mut SystemContext) {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(7, |d| d.as_nanos() as u64) % 100_000_000
 }
 
+/// The cartridge under the cursor of the workbench.
+fn selected(run: &amp;Run, (r, c): (usize, usize)) -&gt; Option&lt;Cart&gt; {
+    run.nozzles.get(r).map_or(&amp;run.bag, |n| &amp;n.slots).get(c).copied().flatten()
+}
+
 fn slot(run: &amp;mut Run, (r, c): (usize, usize)) -&gt; &amp;mut Option&lt;Cart&gt; {
     if r &lt; run.nozzles.len() { &amp;mut run.nozzles[r].slots[c] } else { &amp;mut run.bag[c] }
 }
@@ -5128,7 +5854,7 @@ fn center(f: &amp;mut Frame, y: i32, s: &amp;str, c: Rgb) {
 <!-- file: src/ui.rs add -->
 <p><strong><code>src/ui.rs</code></strong> — 続きに追加</p>
 <pre><code class="language-rust ignore">fn in_world(s: Screen) -&gt; bool {
-    !matches!(s, Screen::Title | Screen::Help | Screen::Map)
+    !matches!(s, Screen::Title | Screen::Help | Screen::Map | Screen::Codex)
 }
 
 fn draw_scene(ctx: &amp;mut SystemContext) {
@@ -5170,6 +5896,7 @@ fn draw_overlay(ctx: &amp;mut SystemContext) {
             draw_title(f, view.clock, ui, cols, rows);
         }
         Screen::Help =&gt; draw_help(f, cols, rows),
+        Screen::Codex =&gt; codex::draw(f, &amp;ui.codex, cols, rows),
         Screen::Play =&gt; {}
         Screen::Map =&gt; {
             let hatch = items.iter().map(|(_, i)| i).find(|i| matches!(i.loot, Loot::Hatch) &amp;&amp; view::seen(grid, i.x, i.y));
@@ -5182,7 +5909,7 @@ fn draw_overlay(ctx: &amp;mut SystemContext) {
             center(f, y + 1, "一時停止", GOLD);
             center(f, y + 3, "[Enter] 続ける    [Q] 潜航を諦める", PALE);
             center(f, y + 5, &amp;format!("シード {}", run.seed), DIM);
-            center(f, y + 6, "[N] 消音切替   Ctrl+C で終了", DIM);
+            center(f, y + 6, "[B] 図鑑   [N] 消音切替   Ctrl+C で終了", DIM);
         }
         Screen::Dead =&gt; {
             window(f, cols, rows, 50, 12);
@@ -5266,7 +5993,7 @@ fn window(f: &amp;mut Frame, cols: i32, rows: i32, w: i32, h: i32) {
         }
     }
     if x == 27 {
-        text(f, x, y + 3, "[Tab]装填 [M]地図 [E]調べる [F]吸引 [Esc]停止", [92, 98, 114], None);
+        text(f, x, y + 3, "[Tab]装填 [M]地図 [E]調べる [F]吸引 [Esc]停止 [B]図鑑", [92, 98, 114], None);
     }
 
     for (i, (s, t)) in run.notes.iter().enumerate() {
@@ -5305,7 +6032,7 @@ fn cart_stats(c: Cart) -&gt; String {
         Role::Link(_) =&gt; "連結",
         Role::Fuse =&gt; "信管",
     };
-    format!("&lt;{role}&gt; 圧力{:.0} 間隔{:+.2}秒", i.cost, i.delay as f32 / 60.0)
+    format!("&lt;{role}&gt; {}圧力{:.0} 間隔{:+.2}秒", codex::power(c), i.cost, i.delay as f32 / 60.0)
 }</code></pre>
 <!-- file: src/ui.rs add -->
 <p><strong><code>src/ui.rs</code></strong> — 続きに追加</p>
@@ -5353,7 +6080,7 @@ fn draw_prompt&lt;'a&gt;(f: &amp;mut Frame, view: &amp;View, run: &amp;Run, me: 
     fill(f, x0 - 1, 0, EDIT_W + 2, h + 1, [86, 70, 44]);
     fill(f, x0, 1, EDIT_W, h - 1, PANEL);
     text(f, x0 + 2, 1, "ノズル整備", GOLD, None);
-    text(f, x0 + 14, 1, "移動[WASD] 掴む/置く[Space] 分解[X] 閉じる[Tab]", DIM, None);
+    text(f, x0 + 14, 1, "移動[WASD] 掴む/置く[Space] 分解[X] 図鑑[B] 閉じる[Tab]", DIM, None);
     let at = |f: &amp;mut Frame, r: usize, c: usize, s: Option&lt;Cart&gt;| {
         let (x, y) = slot_pos(cols, nn, r, c);
         draw_slot(f, x, y, s, ui.held == Some((r, c)), ui.cursor == (r, c));
@@ -5375,9 +6102,7 @@ fn draw_prompt&lt;'a&gt;(f: &amp;mut Frame, view: &amp;View, run: &amp;Run, me: 
     for (c, s) in run.bag.iter().enumerate() {
         at(f, nn, c, *s);
     }
-    let (r, c) = ui.cursor;
-    let cur = if r &lt; nn { run.nozzles[r].slots.get(c).copied().flatten() } else { run.bag.get(c).copied().flatten() };
-    if let Some(k) = cur {
+    if let Some(k) = selected(run, ui.cursor) {
         let i = k.info();
         text(f, x0 + 2, y + 3, &amp;format!("{} {}", i.name, cart_stats(k)), i.color, None);
         text(f, x0 + 2, y + 4, i.desc, PALE, None);
@@ -5432,7 +6157,7 @@ fn draw_title(f: &amp;mut Frame, clock: u32, ui: &amp;Ui, cols: i32, rows: i32) 
     if clock / 30 % 3 != 0 {
         center(f, y + 5, "[Enter] または クリックで潜航開始", GOLD);
     }
-    center(f, y + 7, "[H] 遊び方    [N] 消音    [Q] 終了", DIM);
+    center(f, y + 7, "[H] 遊び方    [B] 図鑑    [N] 消音    [Q] 終了", DIM);
     if ui.best &gt; 0 {
         center(f, y + 9, &amp;format!("自己ベスト {}", ui.best), PALE);
     }
@@ -5442,7 +6167,7 @@ fn draw_title(f: &amp;mut Frame, clock: u32, ui: &amp;Ui, cols: i32, rows: i32) 
 <p><strong><code>src/ui.rs</code></strong> — 続きに追加</p>
 <pre><code class="language-rust ignore">fn draw_help(f: &amp;mut Frame, cols: i32, rows: i32) {
     fill(f, 0, 0, cols, rows, PANEL);
-    let lines: [(&amp;str, &amp;str); 19] = [
+    let lines: [(&amp;str, &amp;str); 20] = [
         ("操作", ""),
         ("A / D", "移動"),
         ("W / Space", "ジェット(着地で燃料回復)"),
@@ -5454,6 +6179,7 @@ fn draw_title(f: &amp;mut Frame, clock: u32, ui: &amp;Ui, cols: i32, rows: i32) 
         ("E", "拾う、買う、ハッチに入る"),
         ("Tab", "カートリッジの組み替え"),
         ("M / Esc / N", "地図 / 停止 / 消音"),
+        ("B", "図鑑(弾、敵、アイテム、物質の詳細)"),
         ("心得", ""),
         ("油とガス", "火で燃え広がる。爆薬は連鎖して吹き飛ぶ"),
         ("水", "火を消し、溶岩を岩に変え、電気を通す"),
@@ -5482,6 +6208,7 @@ fn draw_title(f: &amp;mut Frame, clock: u32, ui: &amp;Ui, cols: i32, rows: i32) 
 <pre><code class="language-rust ignore">//! SILTBORNE: a falling-matter action roguelite for the terminal, built on Clione.
 
 mod actors;
+mod codex;
 mod grid;
 mod gun;
 mod level;
@@ -5547,7 +6274,7 @@ fn main() -&gt; ExitCode {
     app.run();
     ExitCode::SUCCESS
 }</code></pre>
-<p><code>build_game</code> には端末に触れるものを入れません。18章のテストが、この関数をそのまま使います。<code>set_max_steps(Some(4))</code> は、遅い環境で「遅れを取り戻そうとしてさらに遅れる」悪循環を断ちます。</p>
+<p><code>build_game</code> には端末に触れるものを入れません。19章のテストが、この関数をそのまま使います。<code>set_max_steps(Some(4))</code> は、遅い環境で「遅れを取り戻そうとしてさらに遅れる」悪循環を断ちます。</p>
 <p><strong>ここで確認</strong></p>
 <!-- run: cargo test -->
 <pre><code class="language-console">cargo test
@@ -5557,7 +6284,7 @@ fn main() -&gt; ExitCode {
 <p><img src="images/arena.png" alt="ボス戦"></p>
 <p>ここで一度、最後まで遊んでみてください。</p>
 <div style="break-before: page; page-break-before: always;"></div>
-<h1 id="17-音を合成する"><a class="header" href="#17-音を合成する">17. 音を合成する</a></h1>
+<h1 id="18-音を合成する"><a class="header" href="#18-音を合成する">18. 音を合成する</a></h1>
 <p>音声ファイルは使わず、起動時に波形を計算します。著作権の心配がなく、配布物は exe 1つで済みます。</p>
 <!-- file: src/sfx.rs new -->
 <p><strong><code>src/sfx.rs</code></strong> — 新規作成</p>
@@ -5749,6 +6476,9 @@ fn pick_music(ctx: &amp;mut SystemContext) {
     let screen = *ctx.resource::&lt;State&lt;Screen&gt;&gt;().unwrap().get();
     let muted = ctx.resource::&lt;Ui&gt;().unwrap().muted;
     ctx.resource_mut::&lt;AudioSettings&gt;().unwrap().muted = muted;
+    if screen == Screen::Codex {
+        return; // Keep playing whatever the screen below chose.
+    }
     let assets = ctx.resource::&lt;Assets&lt;&amp;'static str, AudioSource&gt;&gt;().unwrap();
     let track = match (screen, run.place) {
         (Screen::Title | Screen::Help | Screen::Win, _) | (_, Place::Workshop(_)) =&gt; 4,
@@ -5766,6 +6496,7 @@ fn pick_music(ctx: &amp;mut SystemContext) {
 
 /// Index of the current track.
 struct Playing(usize);</code></pre>
+<p>図鑑を開いても曲は変えません。タイトルから開いたときも、遊びの途中で開いたときも、流れている曲を続けます。</p>
 <p>同じ音は、1フレームに1回だけ鳴らします。散弾が当たるたびに重ねると、音が割れます。</p>
 <p><code>src/main.rs</code> を完成形にします。</p>
 <!-- file: src/main.rs new -->
@@ -5773,6 +6504,7 @@ struct Playing(usize);</code></pre>
 <pre><code class="language-rust ignore">//! SILTBORNE: a falling-matter action roguelite for the terminal, built on Clione.
 
 mod actors;
+mod codex;
 mod grid;
 mod gun;
 mod level;
@@ -5848,7 +6580,7 @@ fn main() -&gt; ExitCode {
 </code></pre>
 <p><code>mod tests;</code> は次の章で作るファイルを指しています。<code>cfg(test)</code> が付いているので、通常のビルドには影響しません。</p>
 <div style="break-before: page; page-break-before: always;"></div>
-<h1 id="18-確かめる"><a class="header" href="#18-確かめる">18. 確かめる</a></h1>
+<h1 id="19-確かめる"><a class="header" href="#19-確かめる">19. 確かめる</a></h1>
 <h2 id="端末なしで最後まで遊ぶテスト"><a class="header" href="#端末なしで最後まで遊ぶテスト">端末なしで最後まで遊ぶテスト</a></h2>
 <!-- file: src/tests.rs new -->
 <p><strong><code>src/tests.rs</code></strong> — 新規作成</p>
@@ -6060,6 +6792,47 @@ fn death_ends_the_run_and_spare_power_prevents_it_once() {
 <p>全カートリッジ × 全修飾の組み合わせも撃ちます。組み合わせで遊ぶゲームは、組み合わせで壊れるからです。</p>
 <!-- file: src/tests.rs add -->
 <p><strong><code>src/tests.rs</code></strong> — 続きに追加</p>
+<pre><code class="language-rust ignore">/// The encyclopedia opens from anywhere, pauses the game, and returns to where it was.
+#[test]
+fn encyclopedia_opens_everywhere_and_returns() {
+    let mut app = build_game(Size::new(100, 34), Some(3));
+    run_for(&amp;mut app, 2);
+    tap(&amp;mut app, Key::Char('b'));
+    assert_eq!(screen(&amp;app), Screen::Codex);
+    for tab in 1..=4 {
+        tap(&amp;mut app, Key::Char(char::from_digit(tab, 10).unwrap()));
+        for i in 0..27 {
+            shot(&amp;app, &amp;format!("codex{tab}_{i}"));
+            tap(&amp;mut app, Key::Char('s'));
+        }
+    }
+    // Turning the wheel down moves down the list.
+    let row = |app: &amp;App| app.world().resource::&lt;crate::ui::Ui&gt;().unwrap().codex.row();
+    let before = row(&amp;app);
+    mouse(&amp;mut app, 5, 5, MouseEventKind::Scrolled(Vec2i::new(0, 1)));
+    run_for(&amp;mut app, 1);
+    assert_eq!(row(&amp;app), before + 1);
+    tap(&amp;mut app, Key::Char('b'));
+    assert_eq!(screen(&amp;app), Screen::Title);
+    tap(&amp;mut app, Key::Enter);
+    run_for(&amp;mut app, 3);
+    for (open, from) in [(None, Screen::Play), (Some(Key::Code(KeyCode::Tab)), Screen::Edit)] {
+        if let Some(k) = open {
+            tap(&amp;mut app, k);
+        }
+        let steps = app.world().resource::&lt;Run&gt;().unwrap().steps;
+        tap(&amp;mut app, Key::Char('b'));
+        run_for(&amp;mut app, 10);
+        assert_eq!(screen(&amp;app), Screen::Codex);
+        assert!(app.world().resource::&lt;Run&gt;().unwrap().steps &lt;= steps + 1);
+        shot(&amp;app, &amp;format!("codex_from_{from:?}"));
+        tap(&amp;mut app, Key::Escape);
+        assert_eq!(screen(&amp;app), from);
+    }
+}</code></pre>
+<p>図鑑をタイトル、プレイ中、編集画面から開き、全ページを描いて、元の画面に戻ることを確かめます。開いている間にゲームの時間が進まないことと、ホイールの向きも調べます。</p>
+<!-- file: src/tests.rs add -->
+<p><strong><code>src/tests.rs</code></strong> — 続きに追加</p>
 <pre><code class="language-rust ignore">/// A crude player that wanders, shoots, and digs, to shake out panics and lag.
 #[test]
 fn bots_survive_every_depth_without_panics() {
@@ -6111,7 +6884,7 @@ fn c_inside(app: &amp;mut App) -&gt; bool {
 <!-- run: cargo test --release -->
 <pre><code class="language-console">cargo test --release
 </code></pre>
-<p>19件すべてが通れば、ゲームは完成です。</p>
+<p>22件すべてが通れば、ゲームは完成です。</p>
 <h2 id="画面を画像で見る"><a class="header" href="#画面を画像で見る">画面を画像で見る</a></h2>
 <p><code>shot</code> は、環境変数があるときだけ画面を書き出します。付録 C の <code>shot.ps1</code> で PNG にできます。</p>
 <pre><code class="language-powershell">$env:SILT_SHOTS = "target/shots"
@@ -6134,7 +6907,7 @@ python tools/drive.py target\release\siltborne.exe target\drive.log
 <li>難しさと面白さ</li>
 </ul>
 <div style="break-before: page; page-break-before: always;"></div>
-<h1 id="19-調整する"><a class="header" href="#19-調整する">19. 調整する</a></h1>
+<h1 id="20-調整する"><a class="header" href="#20-調整する">20. 調整する</a></h1>
 <h2 id="難しさのつまみ"><a class="header" href="#難しさのつまみ">難しさのつまみ</a></h2>
 <div class="table-wrapper">
 <table>
@@ -6147,11 +6920,14 @@ python tools/drive.py target\release\siltborne.exe target\drive.log
 <tr><td>燐砂の量</td><td><code>level.rs</code> の <code>v &lt; 0.245</code></td><td>大きいほど多い</td></tr>
 <tr><td>ジェットの消費と回復</td><td><code>sim.rs</code> の <code>0.95</code>、<code>3.2</code>、<code>0.22</code></td><td>1ステップあたり</td></tr>
 <tr><td>ボスの体力</td><td><code>actors.rs</code> の <code>Breed::Boiler</code></td><td>1100</td></tr>
-<tr><td>ボスが水で受ける量</td><td><code>sim.rs</code> の <code>0.075</code></td><td>水1ピクセル、1ステップあたり</td></tr>
+<tr><td>ボスが水で受ける量</td><td><code>actors.rs</code> の <code>QUENCH_BOILER</code></td><td>水1ピクセル、1ステップあたり</td></tr>
+<tr><td>弾の威力、速さ、寿命</td><td><code>gun.rs</code> の <code>flight</code></td><td>弾ごと</td></tr>
+<tr><td>敵の弾の威力と間隔</td><td><code>actors.rs</code> の先頭の定数</td><td>間隔はステップ数</td></tr>
 <tr><td>被弾後の無敵時間</td><td><code>sim.rs</code> の <code>c.grace = ...</code></td><td>弾は14</td></tr>
 </tbody>
 </table>
 </div>
+<p>図鑑の数値は同じ定数から作るので、変えれば図鑑も変わります。ただし、「約3秒間」のように解説文の中に直接書いた数字は、<code>codex.rs</code> で直してください。</p>
 <p><strong>一度に1つだけ変えて、遊んでください。</strong> 2つ変えると、どちらが効いたか分かりません。<code>--seed 42</code> のように地形を固定すると比べやすくなります。</p>
 <h2 id="速さ"><a class="header" href="#速さ">速さ</a></h2>
 <p>最も重い面を 200x60 で動かしたとき、1ステップの平均は約0.65ミリ秒でした(開発機での実測。端末への出力は含みません)。60fps の予算は約16.7ミリ秒です。効いている工夫は次のとおりです。</p>
@@ -6170,7 +6946,7 @@ python tools/drive.py target\release\siltborne.exe target\drive.log
 <li>体力が減る原因は、必ず色か文字で見せる</li>
 </ul>
 <div style="break-before: page; page-break-before: always;"></div>
-<h1 id="20-公開する"><a class="header" href="#20-公開する">20. 公開する</a></h1>
+<h1 id="21-公開する"><a class="header" href="#21-公開する">21. 公開する</a></h1>
 <h2 id="ゲームを配る"><a class="header" href="#ゲームを配る">ゲームを配る</a></h2>
 <pre><code class="language-console">cargo build --release
 </code></pre>
@@ -6210,7 +6986,7 @@ mdbook build book/en
 </ol>
 <p><code>docs/.nojekyll</code> は、GitHub が余計な変換をしないための空ファイルです。消さないでください。</p>
 <div style="break-before: page; page-break-before: always;"></div>
-<h1 id="21-自分のゲームにする"><a class="header" href="#21-自分のゲームにする">21. 自分のゲームにする</a></h1>
+<h1 id="22-自分のゲームにする"><a class="header" href="#22-自分のゲームにする">22. 自分のゲームにする</a></h1>
 <p>仕組みを使って、次は自分の作品を作ってください。よくある追加の手順をまとめます。</p>
 <h2 id="物質を足す"><a class="header" href="#物質を足す">物質を足す</a></h2>
 <p>例: 触れた水を吸って消える「乾燥剤」。</p>
@@ -6221,31 +6997,34 @@ mdbook build book/en
 </ol>
 <pre><code class="language-rust ignore">all.add_reaction(of(Mat::Desiccant), of(Mat::Water), to(0.2, Mat::Air).self_becomes(MaterialId::EMPTY, 0.1));</code></pre>
 <ol start="4">
+<li><code>codex.rs</code> の <code>mat_page</code> に解説を1文足す。忘れると、<code>match</code> がコンパイルエラーで教えてくれる。</li>
 <li><code>grid.rs</code> のテスト <code>matter_keeps_its_identity_in_the_engine</code> が通れば、番号の対応は正しい。</li>
 </ol>
 <p><code>Fire</code> が最後でなければならないのは、<code>from_id</code> がそれ以降の番号をすべて火とみなすからです。</p>
 <h2 id="カートリッジを足す"><a class="header" href="#カートリッジを足す">カートリッジを足す</a></h2>
 <ol>
 <li><code>gun.rs</code> の <code>enum Cart</code>、<code>CARTS</code>、<code>Cart::ALL</code> の同じ位置に足し、要素数を増やす。</li>
-<li>弾なら、<code>sim.rs</code> の <code>launch</code> に速さなどを、<code>fly_projectiles</code> の着弾に効果を書く。何も書かなければ、普通の弾として動く。</li>
+<li>弾なら、<code>gun.rs</code> の <code>flight</code> に速さや威力を、<code>sim.rs</code> の <code>fly_projectiles</code> の着弾に効果を書く。何も書かなければ、普通の弾として動く。</li>
 <li>修飾なら、<code>Mods</code> にフィールドを足し、<code>draw</code> で設定し、使う場所で読む。</li>
+<li><code>codex.rs</code> の <code>cart_page</code> に解説を足す。</li>
 <li><code>cargo test</code> が、全修飾との組み合わせを自動で撃つ。</li>
 </ol>
 <h2 id="敵を足す"><a class="header" href="#敵を足す">敵を足す</a></h2>
 <ol>
 <li><code>actors.rs</code> の <code>enum Breed</code> と <code>info</code> に足す。絵の大きさを <code>w</code>、<code>h</code> に合わせる。</li>
 <li><code>sim.rs</code> の <code>drive_foes</code> に動きを書く。書き忘れると、<code>match</code> がコンパイルエラーで教えてくれる。</li>
-<li><code>level.rs</code> の <code>table</code> に、出したい層で足す。</li>
+<li><code>level.rs</code> の <code>FOES</code> に、出したい層で足す。</li>
+<li><code>Breed::FOES</code> に足して要素数を増やし、<code>codex.rs</code> の <code>foe_page</code> に解説を書く。</li>
 </ol>
 <p>まず <code>blood</code> を考えてください。何を撒くかが、その敵の一番の個性になります。</p>
 <h2 id="層を足す"><a class="header" href="#層を足す">層を足す</a></h2>
-<p><code>DEPTHS</code>、<code>ZONE_NAMES</code>、<code>ROCKS</code>、<code>depth</code> の中の層ごとの表、<code>sfx.rs</code> の曲を増やします。<code>ROCKS</code> と <code>ZONE_NAMES</code> の最後の要素はボスの部屋なので、その手前に入れます。<code>DEPTHS</code> を使わず <code>4</code> と書いている箇所(<code>Place::name</code> の <code>ZONE_NAMES[4]</code>、<code>arena</code> の <code>Grid::new(w, h, 4, seed)</code>、<code>sfx.rs</code> の曲番号)も直してください。</p>
+<p><code>DEPTHS</code>、<code>ZONE_NAMES</code>、<code>ROCKS</code>、<code>FOES</code>、<code>depth</code> の中の層ごとの表、<code>sfx.rs</code> の曲を増やします。<code>ROCKS</code> と <code>ZONE_NAMES</code> の最後の要素はボスの部屋なので、その手前に入れます。<code>DEPTHS</code> を使わず <code>4</code> と書いている箇所(<code>Place::name</code> の <code>ZONE_NAMES[4]</code>、<code>arena</code> の <code>Grid::new(w, h, 4, seed)</code>、<code>sfx.rs</code> の曲番号)も直してください。</p>
 <h2 id="題材を替える"><a class="header" href="#題材を替える">題材を替える</a></h2>
 <p>この本のコードを土台にしても、名前、絵、文章、地形、曲を自分のものに替えれば、まったく別の作品になります。まず <code>Breed::info</code> の絵と、<code>gun.rs</code> の名前から始めるのがお勧めです。2章の「1文」を自分で書くところから、もう一度始めてみてください。</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="付録-a-一覧表"><a class="header" href="#付録-a-一覧表">付録 A. 一覧表</a></h1>
 <p>この表は、ソースコードの値から作りました。</p>
-<h2 id="物質"><a class="header" href="#物質">物質</a></h2>
+<h2 id="物質-1"><a class="header" href="#物質-1">物質</a></h2>
 <p>引火しやすさは 1/256 単位です。</p>
 <div class="table-wrapper">
 <table>
@@ -6280,7 +7059,7 @@ mdbook build book/en
 </tbody>
 </table>
 </div>
-<h2 id="カートリッジ"><a class="header" href="#カートリッジ">カートリッジ</a></h2>
+<h2 id="カートリッジ-1"><a class="header" href="#カートリッジ-1">カートリッジ</a></h2>
 <p>間隔はステップ数(60で1秒)、層は出現し始める層です。</p>
 <div class="table-wrapper">
 <table>
@@ -6317,6 +7096,28 @@ mdbook build book/en
 </tbody>
 </table>
 </div>
+<h2 id="弾の威力と飛び方"><a class="header" href="#弾の威力と飛び方">弾の威力と飛び方</a></h2>
+<p>速さは1ステップに進むピクセル数、寿命はステップ数です。放水、放油、砂壁は直撃のない噴射で、1回に4ピクセルを出します。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>コード</th><th>直撃</th><th>速さ</th><th>寿命</th><th>そのほか</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Spark</code></td><td>7.0</td><td>2.8</td><td>75</td><td>–</td></tr>
+<tr><td><code>Drill</code></td><td>3.0</td><td>2.6</td><td>9</td><td>掘る量 16</td></tr>
+<tr><td><code>Bomb</code></td><td>14.0</td><td>1.7</td><td>200</td><td>爆発 42(半径12)</td></tr>
+<tr><td><code>Acid</code></td><td>8.0</td><td>1.8</td><td>160</td><td>酸 46ピクセル</td></tr>
+<tr><td><code>Flame</code></td><td>2.2</td><td>1.9</td><td>20</td><td>延焼 毎秒4.5</td></tr>
+<tr><td><code>Frost</code></td><td>7.0</td><td>2.4</td><td>90</td><td>半径5を凍らせる</td></tr>
+<tr><td><code>Arc</code></td><td>14.0</td><td>4.0</td><td>40</td><td>放電 26(自分には12)</td></tr>
+<tr><td><code>Bounce</code></td><td>7.0</td><td>2.2</td><td>170</td><td>6回跳ねる</td></tr>
+<tr><td><code>Seeker</code></td><td>9.0</td><td>1.4</td><td>170</td><td>80ピクセル以内の敵を追う</td></tr>
+<tr><td><code>Magma</code></td><td>14.0</td><td>1.5</td><td>200</td><td>溶岩 30ピクセル</td></tr>
+<tr><td><code>Warp</code></td><td>2.0</td><td>3.0</td><td>60</td><td>自分が移動</td></tr>
+</tbody>
+</table>
+</div>
 <h2 id="生き物"><a class="header" href="#生き物">生き物</a></h2>
 <div class="table-wrapper">
 <table>
@@ -6335,6 +7136,23 @@ mdbook build book/en
 <tr><td><code>Borer</code></td><td>岩食い</td><td>42.0</td><td>5x5</td><td>11.0</td><td>✓</td><td>毒泥</td></tr>
 <tr><td><code>Keg</code></td><td>樽背負い</td><td>14.0</td><td>6x5</td><td>0.0</td><td></td><td>爆薬</td></tr>
 <tr><td><code>Boiler</code></td><td>炉心の主「大釜」</td><td>1100.0</td><td>23x17</td><td>18.0</td><td>✓</td><td>油</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="敵の攻撃"><a class="header" href="#敵の攻撃">敵の攻撃</a></h2>
+<p>間隔はステップ数です。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>コード</th><th>攻撃</th><th>威力</th><th>間隔</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Stalk</code></td><td>胞子(毒)</td><td>9</td><td>100</td></tr>
+<tr><td><code>Slug</code></td><td>溶岩の飛沫</td><td>10</td><td>130</td></tr>
+<tr><td><code>Drone</code></td><td>鋲を2連射</td><td>8 × 2</td><td>85</td></tr>
+<tr><td><code>Wisp</code></td><td>凍てつく弾</td><td>7</td><td>95</td></tr>
+<tr><td><code>Keg</code></td><td>自爆(半径12)</td><td>34</td><td>9ピクセル以内か、倒れたとき</td></tr>
+<tr><td><code>Boiler</code></td><td>火球 / 飛沫と鋲</td><td>10 / 11</td><td>95、第2段階は62</td></tr>
 </tbody>
 </table>
 </div>
@@ -6390,6 +7208,7 @@ mdbook build book/en
 <tr><td><code>1</code>〜<code>4</code> / <code>Q</code> / ホイール</td><td>ノズル切替</td></tr>
 <tr><td><code>E</code></td><td>拾う・買う・ハッチに入る</td></tr>
 <tr><td><code>Tab</code></td><td>カートリッジの組み替え(<code>X</code> で分解)</td></tr>
+<tr><td><code>B</code></td><td>図鑑</td></tr>
 <tr><td><code>M</code> / <code>N</code> / <code>Esc</code> / <code>Ctrl+C</code></td><td>地図 / 消音 / 停止 / 終了</td></tr>
 </tbody>
 </table>
@@ -6426,7 +7245,7 @@ Windows Terminal で実行しているか確かめてください。全角文字
 <h1 id="付録-c-確認用の道具"><a class="header" href="#付録-c-確認用の道具">付録 C. 確認用の道具</a></h1>
 <p>どちらもゲームの動作には不要です。<code>tools</code> フォルダーを作って置いてください。</p>
 <h2 id="画面を-png-にする"><a class="header" href="#画面を-png-にする">画面を PNG にする</a></h2>
-<p>Windows の PowerShell 7 で動きます。使い方は18章にあります。</p>
+<p>Windows の PowerShell 7 で動きます。使い方は19章にあります。</p>
 <!-- file: tools/shot.ps1 new -->
 <p><strong><code>tools/shot.ps1</code></strong> — 新規作成</p>
 <pre><code class="language-powershell"># Turns frame dumps written by the tests (SILT_SHOTS) into PNG images.
@@ -6497,6 +7316,8 @@ tap('\r',0x0D); time.sleep(1); t=screen('play'); ok['play']='耐久' in t
 tap('\t',9); time.sleep(.4); t=screen('edit'); ok['edit']='ノズル整備' in t; tap('\t',9)
 mouse(80,10,0,1); mouse(80,10,1,0); time.sleep(.6); t=screen('fire'); ok['mouse fire']='圧力 100 ' not in t or '..' in t; mouse(80,10,0,0)
 key('d',0x44,1); time.sleep(.6); key('d',0x44,0); key(' ',0x20,1); time.sleep(.5); screen('jet'); key(' ',0x20,0)
+tap('b',0x42); tap('2',0x32); mouse(5,5,1,0); mouse(5,5,0,0); time.sleep(.3); t=screen('codex'); ok['codex click']='頭上' in t
+mouse(5,5,0xFF880000,4); time.sleep(.3); t=screen('codex wheel'); ok['codex wheel']='赤く光った' in t; tap('b',0x42)
 tap('m',0x4D); time.sleep(.3); t=screen('map'); ok['map']='探査図' in t; tap('m',0x4D)
 tap('\x1b',0x1B); time.sleep(.3); t=screen('pause'); ok['pause']='一時停止' in t
 key('\x03',0x43,1,8); time.sleep(1.5); t=screen('after quit')

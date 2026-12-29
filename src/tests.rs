@@ -198,6 +198,45 @@ fn death_ends_the_run_and_spare_power_prevents_it_once() {
     shot(&app, "dead");
 }
 
+/// The encyclopedia opens from anywhere, pauses the game, and returns to where it was.
+#[test]
+fn encyclopedia_opens_everywhere_and_returns() {
+    let mut app = build_game(Size::new(100, 34), Some(3));
+    run_for(&mut app, 2);
+    tap(&mut app, Key::Char('b'));
+    assert_eq!(screen(&app), Screen::Codex);
+    for tab in 1..=4 {
+        tap(&mut app, Key::Char(char::from_digit(tab, 10).unwrap()));
+        for i in 0..27 {
+            shot(&app, &format!("codex{tab}_{i}"));
+            tap(&mut app, Key::Char('s'));
+        }
+    }
+    // Turning the wheel down moves down the list.
+    let row = |app: &App| app.world().resource::<crate::ui::Ui>().unwrap().codex.row();
+    let before = row(&app);
+    mouse(&mut app, 5, 5, MouseEventKind::Scrolled(Vec2i::new(0, 1)));
+    run_for(&mut app, 1);
+    assert_eq!(row(&app), before + 1);
+    tap(&mut app, Key::Char('b'));
+    assert_eq!(screen(&app), Screen::Title);
+    tap(&mut app, Key::Enter);
+    run_for(&mut app, 3);
+    for (open, from) in [(None, Screen::Play), (Some(Key::Code(KeyCode::Tab)), Screen::Edit)] {
+        if let Some(k) = open {
+            tap(&mut app, k);
+        }
+        let steps = app.world().resource::<Run>().unwrap().steps;
+        tap(&mut app, Key::Char('b'));
+        run_for(&mut app, 10);
+        assert_eq!(screen(&app), Screen::Codex);
+        assert!(app.world().resource::<Run>().unwrap().steps <= steps + 1);
+        shot(&app, &format!("codex_from_{from:?}"));
+        tap(&mut app, Key::Escape);
+        assert_eq!(screen(&app), from);
+    }
+}
+
 /// A crude player that wanders, shoots, and digs, to shake out panics and lag.
 #[test]
 fn bots_survive_every_depth_without_panics() {

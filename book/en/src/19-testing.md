@@ -1,4 +1,4 @@
-# 18. Making sure
+# 19. Making sure
 
 ## Tests that play without a terminal
 
@@ -42,6 +42,15 @@ Every cartridge is also fired with every modifier. A game about combinations bre
 **`src/tests.rs`** — add
 
 ```rust,ignore
+{{#include ../../code/src/tests.rs:codex}}
+```
+
+The encyclopedia is opened from the title, from play, and from the editor. The test draws every page and returns to where it was. It also checks that no game time passes meanwhile, and the direction of the wheel.
+
+<!-- file: src/tests.rs add -->
+**`src/tests.rs`** — add
+
+```rust,ignore
 {{#include ../../code/src/tests.rs:bots}}
 ```
 
@@ -59,7 +68,7 @@ cargo test
 cargo test --release
 ```
 
-When all 19 pass, the game is complete.
+When all 22 pass, the game is complete.
 
 ## Looking at frames
 

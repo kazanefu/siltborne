@@ -36,6 +36,40 @@ pub enum Cart {
     Rubber,
 }
 
+/// Radius and damage of the explosions that shots cause.
+pub const BOMB_BLAST: (f32, f32) = (12.0, 42.0);
+pub const BURST_BLAST: (f32, f32) = (7.0, 16.0);
+/// Damage of a discharge to foes, and to the diver who caused it.
+pub const ARC_SHOCK: (f32, f32) = (26.0, 12.0);
+/// Factors on direct hits: frost and flames on heat-proof foes, lightning on wet ones.
+pub const FROST_ON_HOT: f32 = 2.2;
+pub const FLAME_ON_HOT: f32 = 0.2;
+pub const ARC_ON_WET: f32 = 1.8;
+/// Cells of matter that a jet, an acid shell, and a magma shell release.
+pub const JET_DROPS: f32 = 4.0;
+pub const ACID_DROPS: i32 = 46;
+pub const MAGMA_DROPS: i32 = 30;
+/// How far homing shots look for a target.
+pub const HOMING_RANGE: f32 = 80.0;
+/// Effects of modifiers.
+pub const FORCE: f32 = 1.6;
+pub const HASTE: f32 = 1.6;
+pub const RUBBER_BOUNCES: i32 = 3;
+pub const BORE_DIG: i32 = 14;
+
+/// How a shot flies and how hard it hits, before modifiers.
+pub struct Flight {
+    /// Cells per step.
+    pub speed: f32,
+    /// Steps until it fizzles out.
+    pub life: i32,
+    pub dmg: f32,
+    pub bounce: i32,
+    pub gravity: f32,
+    /// How much rock it can bite through.
+    pub dig: i32,
+}
+
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Role {
     Shot,
@@ -109,6 +143,22 @@ impl Cart {
             if c.info().tier <= depth {
                 return c;
             }
+        }
+    }
+    pub fn flight(self) -> Flight {
+        let f = |speed, life, dmg| Flight { speed, life, dmg, bounce: 0, gravity: 0.0, dig: 0 };
+        match self {
+            Cart::Drill => Flight { dig: 16, ..f(2.6, 9, 3.0) },
+            Cart::Bomb => Flight { gravity: 0.035, ..f(1.7, 200, 14.0) },
+            Cart::Acid => Flight { gravity: 0.035, ..f(1.8, 160, 8.0) },
+            Cart::Flame => f(1.9, 20, 2.2),
+            Cart::Frost => f(2.4, 90, 7.0),
+            Cart::Arc => f(4.0, 40, 14.0),
+            Cart::Bounce => Flight { bounce: 6, gravity: 0.012, ..f(2.2, 170, 7.0) },
+            Cart::Seeker => f(1.4, 170, 9.0),
+            Cart::Magma => Flight { gravity: 0.035, ..f(1.5, 200, 14.0) },
+            Cart::Warp => f(3.0, 60, 2.0),
+            _ => f(2.8, 75, 7.0),
         }
     }
     /// The liquid or powder that jet cartridges spray directly.
@@ -259,12 +309,12 @@ impl Nozzle {
                 Role::Link(n) => need += n - 1,
                 Role::Fuse => fuse = true,
                 Role::Mod => match cart {
-                    Cart::Force => mods.dmg *= 1.6,
-                    Cart::Haste => mods.speed *= 1.6,
+                    Cart::Force => mods.dmg *= FORCE,
+                    Cart::Haste => mods.speed *= HASTE,
                     Cart::Homing => mods.homing = true,
                     Cart::Burst => mods.burst = true,
                     Cart::Bore => mods.bore = true,
-                    Cart::Rubber => mods.bounce += 3,
+                    Cart::Rubber => mods.bounce += RUBBER_BOUNCES,
                     Cart::OilTrail => mods.trail = Some(Mat::Oil),
                     Cart::FireTrail => mods.trail = Some(Mat::Fire),
                     _ => {}

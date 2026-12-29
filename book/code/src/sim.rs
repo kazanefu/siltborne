@@ -4,7 +4,7 @@
 use crate::{
     actors::*,
     grid::Grid,
-    gun::{Cart, Fired, Nozzle, Shot},
+    gun::*,
     level::{self, Place},
     mat::{Kind, Mat},
     rng::Rng,
@@ -19,6 +19,7 @@ pub enum Screen {
     Edit,
     Map,
     Pause,
+    Codex,
     Dead,
     Win,
 }
@@ -532,7 +533,7 @@ fn drive_player(ctx: &mut SystemContext) {
                 true
             }
             Loot::Chest => {
-                for _ in 0..grid.rng.int(25, 60) {
+                for _ in 0..grid.rng.int(CHEST_GLIM.0, CHEST_GLIM.1 + 1) {
                     let (vx, vy) = (grid.rng.range(-0.7, 0.7), grid.rng.range(-1.6, -0.6));
                     fx.fling(item.x, item.y - 2.0, vx, vy, Mat::Glim, false);
                 }
@@ -553,8 +554,8 @@ fn drive_player(ctx: &mut SystemContext) {
                 true
             }
             Loot::Core => {
-                c.max += 20.0;
-                c.hp = (c.hp + 50.0).min(c.max);
+                c.max += CORE_BOOST.0;
+                c.hp = (c.hp + CORE_BOOST.1).min(c.max);
                 run.note("動力核: 最大耐久 +20");
                 true
             }
@@ -569,7 +570,7 @@ fn drive_player(ctx: &mut SystemContext) {
                 return;
             }
             Loot::Flame => {
-                run.score += 2000;
+                run.score += FLAME_SCORE;
                 run.ending = 1;
                 fx.cues.push(Cue::Win);
                 true
@@ -597,7 +598,7 @@ fn drive_player(ctx: &mut SystemContext) {
 /// Spawns a player shot travelling at angle `a`.
 fn launch(ctx: &mut SystemContext, grid: &mut Grid, fx: &mut Fx, s: Shot, x: f32, y: f32, a: f32) {
     if let Some(m) = s.cart.jet() {
-        for _ in 0..(4.0 * s.mods.dmg) as i32 {
+        for _ in 0..(JET_DROPS * s.mods.dmg) as i32 {
             let v = grid.rng.range(1.7, 2.4) * s.mods.speed;
             let b = a + grid.rng.range(-0.09, 0.09);
             fx.fling(x, y, b.cos() * v, b.sin() * v, m, true);
@@ -607,36 +608,18 @@ fn launch(ctx: &mut SystemContext, grid: &mut Grid, fx: &mut Fx, s: Shot, x: f32
         }
         return;
     }
-    let (v, life, dmg, bounce) = match s.cart {
-        Cart::Drill => (2.6, 9, 3.0, 0),
-        Cart::Bomb => (1.7, 200, 14.0, 0),
-        Cart::Acid => (1.8, 160, 8.0, 0),
-        Cart::Flame => (1.9, 20, 2.2, 0),
-        Cart::Frost => (2.4, 90, 7.0, 0),
-        Cart::Arc => (4.0, 40, 14.0, 0),
-        Cart::Bounce => (2.2, 170, 7.0, 6),
-        Cart::Seeker => (1.4, 170, 9.0, 0),
-        Cart::Magma => (1.5, 200, 14.0, 0),
-        Cart::Warp => (3.0, 60, 2.0, 0),
-        _ => (2.8, 75, 7.0, 0),
-    };
-    let v = v * s.mods.speed;
+    let fly = s.cart.flight();
+    let v = fly.speed * s.mods.speed;
     let p = Proj {
         x,
         y,
         vx: a.cos() * v,
         vy: a.sin() * v,
-        life,
+        life: fly.life,
         age: 0,
-        dmg: dmg * s.mods.dmg,
-        bounce: bounce + s.mods.bounce,
-        dig: if s.cart == Cart::Drill {
-            16
-        } else if s.mods.bore {
-            14
-        } else {
-            0
-        },
+        dmg: fly.dmg * s.mods.dmg,
+        bounce: fly.bounce + s.mods.bounce,
+        dig: fly.dig.max(if s.mods.bore { BORE_DIG } else { 0 }),
         dead: false,
         rest: 0,
         ammo: Ammo::Player(s),
@@ -707,13 +690,13 @@ fn drive_foes(ctx: &mut SystemContext) {
                     c.vy = -1.45;
                     c.vx = ux.signum() * sp * 1.7;
                 }
-                if c.breed == Breed::Keg && dist < 9.0 {
+                if c.breed == Breed::Keg && dist < KEG_FUSE {
                     c.hp = 0.0;
                 }
             }
             Breed::Stalk => {
-                if sees && c.t % 100 == 0 {
-                    fire_at(Ammo::Spore, (dist * 0.021).clamp(0.7, 1.7), 9.0, 0.75);
+                if sees && c.t % STALK_SPORE.1 == 0 {
+                    fire_at(Ammo::Spore, (dist * 0.021).clamp(0.7, 1.7), STALK_SPORE.0, 0.75);
                 }
             }
             Breed::Slug => {
@@ -725,8 +708,8 @@ fn drive_foes(ctx: &mut SystemContext) {
                         grid.set(x, y, Mat::Fire);
                     }
                 }
-                if sees && c.t % 130 == 0 {
-                    fire_at(Ammo::Spit, (dist * 0.02).clamp(0.9, 1.8), 10.0, 0.6);
+                if sees && c.t % SLUG_SPIT.1 == 0 {
+                    fire_at(Ammo::Spit, (dist * 0.02).clamp(0.9, 1.8), SLUG_SPIT.0, 0.6);
                 }
             }
 // ANCHOR_END: foes
@@ -763,7 +746,7 @@ fn drive_foes(ctx: &mut SystemContext) {
                 let bob = (c.t as f32 * 0.05).sin() * 0.25;
                 c.vx += (ux * k - c.vx) * 0.06;
                 c.vy += (uy * k + bob - c.vy) * 0.06;
-                if sees && c.t % 85 == 60 {
+                if sees && c.t % DRONE_RIVET.1 == 60 {
                     fx.puff(
                         &mut grid.rng,
                         cx + ux * 5.0,
@@ -773,8 +756,8 @@ fn drive_foes(ctx: &mut SystemContext) {
                         0.4,
                     );
                 }
-                if sees && matches!(c.t % 85, 80 | 0) {
-                    fire_at(Ammo::Rivet, 2.0, 8.0, 0.0);
+                if sees && matches!(c.t % DRONE_RIVET.1, 80 | 0) {
+                    fire_at(Ammo::Rivet, 2.0, DRONE_RIVET.0, 0.0);
                 }
             }
             Breed::Wisp => {
@@ -786,8 +769,8 @@ fn drive_foes(ctx: &mut SystemContext) {
                 };
                 c.vx += (ux * k - uy * swirl * 0.5 - c.vx) * 0.06;
                 c.vy += (uy * k + ux * swirl * 0.5 - c.vy) * 0.06;
-                if sees && c.t % 95 == 0 {
-                    fire_at(Ammo::Chill, 1.6, 7.0, 0.0);
+                if sees && c.t % WISP_CHILL.1 == 0 {
+                    fire_at(Ammo::Chill, 1.6, WISP_CHILL.0, 0.0);
                 }
             }
             Breed::Borer => {
@@ -870,7 +853,7 @@ fn drive_foes(ctx: &mut SystemContext) {
                                     cy,
                                     a.cos() * 1.05,
                                     a.sin() * 1.05,
-                                    10.0,
+                                    BOILER_ORB,
                                 ));
                             }
                         }
@@ -882,7 +865,7 @@ fn drive_foes(ctx: &mut SystemContext) {
                                     cy + 5.0,
                                     ux * 1.2 + i as f32 * 0.32,
                                     -0.9,
-                                    11.0,
+                                    BOILER_SHOT,
                                 ));
                             }
                         }
@@ -895,7 +878,7 @@ fn drive_foes(ctx: &mut SystemContext) {
                                     cy,
                                     a.cos() * 2.1,
                                     a.sin() * 2.1,
-                                    11.0,
+                                    BOILER_SHOT,
                                 ));
                             }
                         }
@@ -988,11 +971,7 @@ fn fly_projectiles(ctx: &mut SystemContext) {
         p.rest = (p.rest - 1).max(0);
         let (gravity, homing) = match &p.ammo {
             Ammo::Player(s) => (
-                match s.cart {
-                    Cart::Bomb | Cart::Acid | Cart::Magma => 0.035,
-                    Cart::Bounce => 0.012,
-                    _ => 0.0,
-                },
+                s.cart.flight().gravity,
                 s.mods.homing || s.cart == Cart::Seeker,
             ),
             Ammo::Spore | Ammo::Spit => (0.03, false),
@@ -1005,7 +984,7 @@ fn fly_projectiles(ctx: &mut SystemContext) {
                 .filter(|(_, c)| !c.is_player() && c.hp > 0.0)
                 .map(|(_, c)| c.center())
                 .map(|(x, y)| ((x - p.x).hypot(y - p.y), x, y))
-                .filter(|t| t.0 < 80.0)
+                .filter(|t| t.0 < HOMING_RANGE)
                 .min_by(|a, b| a.0.total_cmp(&b.0));
             if let Some((d, x, y)) = near {
                 let v = p.vx.hypot(p.vy);
@@ -1091,14 +1070,14 @@ fn fly_projectiles(ctx: &mut SystemContext) {
                     Ammo::Player(s) => {
                         match s.cart {
                             Cart::Flame if !c.breed.fireproof() => c.burn = c.burn.max(100),
-                            Cart::Flame => dmg *= 0.2,
+                            Cart::Flame => dmg *= FLAME_ON_HOT,
                             Cart::Frost => {
                                 c.chill = c.chill.max(170);
                                 if c.breed.fireproof() {
-                                    dmg *= 2.2;
+                                    dmg *= FROST_ON_HOT;
                                 }
                             }
-                            Cart::Arc if c.wet > 0 => dmg *= 1.8,
+                            Cart::Arc if c.wet > 0 => dmg *= ARC_ON_WET,
                             _ => {}
                         }
                         fx.cues.push(Cue::Hit);
@@ -1158,14 +1137,14 @@ fn fly_projectiles(ctx: &mut SystemContext) {
                     Cart::Bomb => fx.blasts.push(Blast {
                         x,
                         y,
-                        r: 12.0,
-                        dmg: 42.0 * s.mods.dmg,
+                        r: BOMB_BLAST.0,
+                        dmg: BOMB_BLAST.1 * s.mods.dmg,
                     }),
                     Cart::Acid | Cart::Magma => {
                         let (m, n) = if s.cart == Cart::Acid {
-                            (Mat::Acid, 46)
+                            (Mat::Acid, ACID_DROPS)
                         } else {
-                            (Mat::Lava, 30)
+                            (Mat::Lava, MAGMA_DROPS)
                         };
                         for _ in 0..n {
                             let a = r.range(0.0, std::f32::consts::TAU);
@@ -1205,9 +1184,9 @@ fn fly_projectiles(ctx: &mut SystemContext) {
                                 hurt(
                                     c,
                                     if c.is_player() {
-                                        12.0
+                                        ARC_SHOCK.1
                                     } else {
-                                        26.0 * s.mods.dmg
+                                        ARC_SHOCK.0 * s.mods.dmg
                                     },
                                 );
                                 if c.is_player() {
@@ -1239,8 +1218,8 @@ fn fly_projectiles(ctx: &mut SystemContext) {
                     fx.blasts.push(Blast {
                         x,
                         y,
-                        r: 7.0,
-                        dmg: 16.0 * s.mods.dmg,
+                        r: BURST_BLAST.0,
+                        dmg: BURST_BLAST.1 * s.mods.dmg,
                     });
                 }
                 let back = (-p.vy).atan2(-p.vx);
@@ -1318,8 +1297,8 @@ fn detonate(ctx: &mut SystemContext) {
         fx.blasts.push(Blast {
             x: x as f32,
             y: y as f32,
-            r: 7.0,
-            dmg: 16.0,
+            r: POWDER_BLAST.0,
+            dmg: POWDER_BLAST.1,
         });
     }
     for b in std::mem::take(&mut fx.blasts) {
@@ -1347,9 +1326,9 @@ fn detonate(ctx: &mut SystemContext) {
             let mut dmg = b.dmg * k;
             if c.is_player() {
                 dmg *= if run.has(Refit::BlastPlate) {
-                    0.18
+                    BLAST_ON_PLATE
                 } else {
-                    0.7
+                    BLAST_ON_DIVER
                 };
                 run.killer = "爆発";
                 fx.cues.push(Cue::Hurt);
@@ -1478,7 +1457,7 @@ fn soak_creatures(ctx: &mut SystemContext) {
                     }
                     Mat::Verdant if hero && c.hp < c.max && grid.rng.chance(0.25) => {
                         grid.set(x, y, Mat::Air);
-                        c.hp = (c.hp + 0.7).min(c.max);
+                        c.hp = (c.hp + VERDANT_HEAL).min(c.max);
                         c.poison = 0;
                     }
                     _ => {}
@@ -1500,20 +1479,20 @@ fn soak_creatures(ctx: &mut SystemContext) {
         }
         if c.breed == Breed::Boiler {
             // Quenching a red-hot boiler cracks it.
-            c.hp -= (water + 2 * cold) as f32 * 0.075;
+            c.hp -= (water + 2 * cold) as f32 * QUENCH_BOILER;
             if water + cold > 6 {
                 c.flash = 2;
                 c.chill = c.chill.max(20);
             }
         } else if c.breed == Breed::Slug && water + cold > 3 {
-            c.hp -= 0.5;
+            c.hp -= QUENCH_SLUG;
         }
         if !proof {
             if lava > 0 {
                 c.hp -= if hero && run.has(Refit::FireSuit) {
-                    0.35
+                    LAVA_IN_SUIT
                 } else {
-                    0.8
+                    LAVA_HARM
                 };
                 run.killer = if hero { "溶岩" } else { run.killer };
             }
@@ -1521,17 +1500,17 @@ fn soak_creatures(ctx: &mut SystemContext) {
                 c.burn = c.burn.max(80);
             }
         }
-        if acid > 0 && c.breed != Breed::Jelly && !(hero && run.has(Refit::AcidCoat)) {
-            c.hp -= 0.012 * acid.min(24) as f32 + 0.05;
+        if acid > 0 && !c.breed.immune(Mat::Acid) && !(hero && run.has(Refit::AcidCoat)) {
+            c.hp -= acid_harm(acid);
             run.killer = if hero { "酸" } else { run.killer };
         }
         if sludge > 2
-            && !matches!(c.breed, Breed::Crab | Breed::Stalk | Breed::Borer)
+            && !c.breed.immune(Mat::Sludge)
             && !(hero && run.has(Refit::AcidCoat))
         {
             c.poison = c.poison.max(70);
         }
-        if cold > 2 && c.breed != Breed::Wisp {
+        if cold > 2 && !c.breed.immune(Mat::Coolant) {
             c.chill = c.chill.max(if hero && run.has(Refit::Insulator) {
                 15
             } else {
@@ -1540,7 +1519,7 @@ fn soak_creatures(ctx: &mut SystemContext) {
         }
         if c.burn > 0 {
             c.burn -= 1;
-            c.hp -= 0.075;
+            c.hp -= BURN_HARM;
             run.killer = if hero { "炎" } else { run.killer };
             if grid.rng.chance(0.1) {
                 let (x, y) = (x0 + grid.rng.int(0, w), y0 - 1);
@@ -1551,7 +1530,7 @@ fn soak_creatures(ctx: &mut SystemContext) {
         }
         if c.poison > 0 {
             c.poison -= 1;
-            c.hp -= 0.04;
+            c.hp -= POISON_HARM;
             run.killer = if hero { "毒" } else { run.killer };
         }
         if hero && before - c.hp > 0.02 && c.flash == 0 {
@@ -1595,7 +1574,7 @@ fn soak_creatures(ctx: &mut SystemContext) {
             let (vx, vy) = (grid.rng.range(-0.9, 0.9), grid.rng.range(-1.3, 0.2));
             fx.fling(cx, cy, vx, vy, info.blood, false);
         }
-        for _ in 0..5 + info.score.min(60) / 3 {
+        for _ in 0..c.breed.glim() {
             let (vx, vy) = (grid.rng.range(-0.6, 0.6), grid.rng.range(-1.2, -0.2));
             fx.fling(cx, cy, vx, vy, Mat::Glim, false);
         }
@@ -1603,16 +1582,16 @@ fn soak_creatures(ctx: &mut SystemContext) {
             Breed::Keg => fx.blasts.push(Blast {
                 x: cx,
                 y: cy,
-                r: 12.0,
-                dmg: 34.0,
+                r: KEG_BLAST.0,
+                dmg: KEG_BLAST.1,
             }),
             Breed::Boiler => boss_down = Some((cx, cy)),
             _ => {}
         }
         if run.has(Refit::Salvage) {
-            healed += 3.0;
+            healed += SALVAGE_HEAL;
         }
-        if grid.rng.chance(0.05) {
+        if grid.rng.chance(CART_DROP) {
             let k = Cart::random(&mut grid.rng, run.place.tier());
             let d = ctx.spawn();
             ctx.commands().insert(

@@ -1,4 +1,4 @@
-# 17. Synthesizing the sound
+# 18. Synthesizing the sound
 
 There are no audio files; the waveforms are computed at startup. That avoids questions of copyright, and the game stays a single executable.
 
@@ -47,6 +47,8 @@ A random walk of one or two steps on a scale already sounds like a melody. Each 
 ```rust,ignore
 {{#include ../../code/src/sfx.rs:plugin}}
 ```
+
+The encyclopedia does not change the music: whatever was playing on the title or in a level goes on.
 
 Each effect plays at most once per frame. Stacking one per pellet would distort.
 

@@ -35,10 +35,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-79d49f08.js";
+            window.path_to_searchindex_js = "searchindex-d1e70c8d.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-087433d7.js"></script>
+        <script src="toc-7378ec74.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -177,7 +177,7 @@
                         <h1 id="付録-c-確認用の道具"><a class="header" href="#付録-c-確認用の道具">付録 C. 確認用の道具</a></h1>
 <p>どちらもゲームの動作には不要です。<code>tools</code> フォルダーを作って置いてください。</p>
 <h2 id="画面を-png-にする"><a class="header" href="#画面を-png-にする">画面を PNG にする</a></h2>
-<p>Windows の PowerShell 7 で動きます。使い方は18章にあります。</p>
+<p>Windows の PowerShell 7 で動きます。使い方は19章にあります。</p>
 <!-- file: tools/shot.ps1 new -->
 <p><strong><code>tools/shot.ps1</code></strong> — 新規作成</p>
 <pre><code class="language-powershell"># Turns frame dumps written by the tests (SILT_SHOTS) into PNG images.
@@ -248,6 +248,8 @@ tap('\r',0x0D); time.sleep(1); t=screen('play'); ok['play']='耐久' in t
 tap('\t',9); time.sleep(.4); t=screen('edit'); ok['edit']='ノズル整備' in t; tap('\t',9)
 mouse(80,10,0,1); mouse(80,10,1,0); time.sleep(.6); t=screen('fire'); ok['mouse fire']='圧力 100 ' not in t or '..' in t; mouse(80,10,0,0)
 key('d',0x44,1); time.sleep(.6); key('d',0x44,0); key(' ',0x20,1); time.sleep(.5); screen('jet'); key(' ',0x20,0)
+tap('b',0x42); tap('2',0x32); mouse(5,5,1,0); mouse(5,5,0,0); time.sleep(.3); t=screen('codex'); ok['codex click']='頭上' in t
+mouse(5,5,0xFF880000,4); time.sleep(.3); t=screen('codex wheel'); ok['codex wheel']='赤く光った' in t; tap('b',0x42)
 tap('m',0x4D); time.sleep(.3); t=screen('map'); ok['map']='探査図' in t; tap('m',0x4D)
 tap('\x1b',0x1B); time.sleep(.3); t=screen('pause'); ok['pause']='一時停止' in t
 key('\x03',0x43,1,8); time.sleep(1.5); t=screen('after quit')

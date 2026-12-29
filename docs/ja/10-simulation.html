@@ -35,10 +35,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-79d49f08.js";
+            window.path_to_searchindex_js = "searchindex-d1e70c8d.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-087433d7.js"></script>
+        <script src="toc-7378ec74.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -184,7 +184,7 @@
 use crate::{
     actors::*,
     grid::Grid,
-    gun::{Cart, Fired, Nozzle, Shot},
+    gun::*,
     level::{self, Place},
     mat::{Kind, Mat},
     rng::Rng,
@@ -199,6 +199,7 @@ pub enum Screen {
     Edit,
     Map,
     Pause,
+    Codex,
     Dead,
     Win,
 }
@@ -408,7 +409,7 @@ fn running(ctx: &amp;mut SystemContext) -&gt; bool {
 <li><code>finish_run</code>、<code>settle_items</code></li>
 <li><code>step_grid</code> — 最後に世界を1ステップ進める</li>
 </ol>
-<p>ほとんどのシステムは <code>running</code> で、遊んでいる最中かを確かめます。編集画面や地図を開くと、世界が止まります。</p>
+<p>ほとんどのシステムは <code>running</code> で、遊んでいる最中かを確かめます。編集画面、地図、図鑑を開くと、世界が止まります。</p>
 <h2 id="面を読み込む"><a class="header" href="#面を読み込む">面を読み込む</a></h2>
 <!-- file: src/sim.rs add -->
 <p><strong><code>src/sim.rs</code></strong> — 続きに追加</p>

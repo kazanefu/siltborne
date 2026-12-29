@@ -9,6 +9,8 @@
 {{#include ../../code/src/level.rs:place}}
 ```
 
+`FOES` は、層ごとの敵の出現表です。同じ敵を2回書くと、2倍出やすくなります。
+
 `next` が進行のすべてです。層 → 整備室 → 次の層と進み、最後は `Arena` になります。
 
 <!-- file: src/level.rs add -->

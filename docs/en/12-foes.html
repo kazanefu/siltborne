@@ -35,10 +35,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-e517239e.js";
+            window.path_to_searchindex_js = "searchindex-298295d2.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-2fea54f4.js"></script>
+        <script src="toc-e16d0a74.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -238,13 +238,13 @@
                     c.vy = -1.45;
                     c.vx = ux.signum() * sp * 1.7;
                 }
-                if c.breed == Breed::Keg &amp;&amp; dist &lt; 9.0 {
+                if c.breed == Breed::Keg &amp;&amp; dist &lt; KEG_FUSE {
                     c.hp = 0.0;
                 }
             }
             Breed::Stalk =&gt; {
-                if sees &amp;&amp; c.t % 100 == 0 {
-                    fire_at(Ammo::Spore, (dist * 0.021).clamp(0.7, 1.7), 9.0, 0.75);
+                if sees &amp;&amp; c.t % STALK_SPORE.1 == 0 {
+                    fire_at(Ammo::Spore, (dist * 0.021).clamp(0.7, 1.7), STALK_SPORE.0, 0.75);
                 }
             }
             Breed::Slug =&gt; {
@@ -256,8 +256,8 @@
                         grid.set(x, y, Mat::Fire);
                     }
                 }
-                if sees &amp;&amp; c.t % 130 == 0 {
-                    fire_at(Ammo::Spit, (dist * 0.02).clamp(0.9, 1.8), 10.0, 0.6);
+                if sees &amp;&amp; c.t % SLUG_SPIT.1 == 0 {
+                    fire_at(Ammo::Spit, (dist * 0.02).clamp(0.9, 1.8), SLUG_SPIT.0, 0.6);
                 }
             }</code></pre>
 <ul>
@@ -300,7 +300,7 @@
                 let bob = (c.t as f32 * 0.05).sin() * 0.25;
                 c.vx += (ux * k - c.vx) * 0.06;
                 c.vy += (uy * k + bob - c.vy) * 0.06;
-                if sees &amp;&amp; c.t % 85 == 60 {
+                if sees &amp;&amp; c.t % DRONE_RIVET.1 == 60 {
                     fx.puff(
                         &amp;mut grid.rng,
                         cx + ux * 5.0,
@@ -310,8 +310,8 @@
                         0.4,
                     );
                 }
-                if sees &amp;&amp; matches!(c.t % 85, 80 | 0) {
-                    fire_at(Ammo::Rivet, 2.0, 8.0, 0.0);
+                if sees &amp;&amp; matches!(c.t % DRONE_RIVET.1, 80 | 0) {
+                    fire_at(Ammo::Rivet, 2.0, DRONE_RIVET.0, 0.0);
                 }
             }
             Breed::Wisp =&gt; {
@@ -323,8 +323,8 @@
                 };
                 c.vx += (ux * k - uy * swirl * 0.5 - c.vx) * 0.06;
                 c.vy += (uy * k + ux * swirl * 0.5 - c.vy) * 0.06;
-                if sees &amp;&amp; c.t % 95 == 0 {
-                    fire_at(Ammo::Chill, 1.6, 7.0, 0.0);
+                if sees &amp;&amp; c.t % WISP_CHILL.1 == 0 {
+                    fire_at(Ammo::Chill, 1.6, WISP_CHILL.0, 0.0);
                 }
             }
             Breed::Borer =&gt; {
@@ -424,7 +424,7 @@
                                     cy,
                                     a.cos() * 1.05,
                                     a.sin() * 1.05,
-                                    10.0,
+                                    BOILER_ORB,
                                 ));
                             }
                         }
@@ -436,7 +436,7 @@
                                     cy + 5.0,
                                     ux * 1.2 + i as f32 * 0.32,
                                     -0.9,
-                                    11.0,
+                                    BOILER_SHOT,
                                 ));
                             }
                         }
@@ -449,7 +449,7 @@
                                     cy,
                                     a.cos() * 2.1,
                                     a.sin() * 2.1,
-                                    11.0,
+                                    BOILER_SHOT,
                                 ));
                             }
                         }

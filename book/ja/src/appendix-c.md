@@ -4,7 +4,7 @@
 
 ## 画面を PNG にする
 
-Windows の PowerShell 7 で動きます。使い方は18章にあります。
+Windows の PowerShell 7 で動きます。使い方は19章にあります。
 
 <!-- file: tools/shot.ps1 new -->
 **`tools/shot.ps1`** — 新規作成

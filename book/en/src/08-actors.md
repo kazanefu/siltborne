@@ -6,6 +6,15 @@ This chapter is mostly data. Behavior follows from chapter 11 on.
 **`src/actors.rs`** — new file
 
 ```rust,ignore
+{{#include ../../code/src/actors.rs:numbers}}
+```
+
+These are the numbers for enemy attacks, harm to bodies, and healing. As with the weapons, both the rules and the encyclopedia read them. Values such as `BURN_HARM` are per step; multiply them by 60 for the damage per second.
+
+<!-- file: src/actors.rs add -->
+**`src/actors.rs`** — add
+
+```rust,ignore
 {{#include ../../code/src/actors.rs:breed}}
 ```
 
@@ -19,6 +28,8 @@ The hero and the enemies are the same `Creature`. What differs is in a table.
 ```
 
 Sprites are text: one character is one pixel, and `.` is transparent. Without image files, even changes to the art are readable in a diff. **Keep the sprite the same size as `w` and `h`**, which are what collisions use.
+
+`immune` tells which liquids do nothing to a creature. The exceptions are in one place instead of being scattered over the rules.
 
 `blood` is what a creature spills when it dies: fire for the moth, acid for the jellyfish, oil for the riveter. Kill a moth near oil and you have a blaze. The character of an enemy comes from its matter, not from special code.
 

@@ -40,6 +40,8 @@ tap('\r',0x0D); time.sleep(1); t=screen('play'); ok['play']='耐久' in t
 tap('\t',9); time.sleep(.4); t=screen('edit'); ok['edit']='ノズル整備' in t; tap('\t',9)
 mouse(80,10,0,1); mouse(80,10,1,0); time.sleep(.6); t=screen('fire'); ok['mouse fire']='圧力 100 ' not in t or '..' in t; mouse(80,10,0,0)
 key('d',0x44,1); time.sleep(.6); key('d',0x44,0); key(' ',0x20,1); time.sleep(.5); screen('jet'); key(' ',0x20,0)
+tap('b',0x42); tap('2',0x32); mouse(5,5,1,0); mouse(5,5,0,0); time.sleep(.3); t=screen('codex'); ok['codex click']='頭上' in t
+mouse(5,5,0xFF880000,4); time.sleep(.3); t=screen('codex wheel'); ok['codex wheel']='赤く光った' in t; tap('b',0x42)
 tap('m',0x4D); time.sleep(.3); t=screen('map'); ok['map']='探査図' in t; tap('m',0x4D)
 tap('\x1b',0x1B); time.sleep(.3); t=screen('pause'); ok['pause']='一時停止' in t
 key('\x03',0x43,1,8); time.sleep(1.5); t=screen('after quit')

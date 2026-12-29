@@ -1,4 +1,4 @@
-# 19. Tuning
+# 20. Tuning
 
 ## The knobs of difficulty
 
@@ -9,8 +9,12 @@
 | Amount of glim | `v < 0.245` in `level.rs` | Larger is more |
 | Jet use and recovery | `0.95`, `3.2`, `0.22` in `sim.rs` | Per step |
 | Health of the boss | `Breed::Boiler` in `actors.rs` | 1100 |
-| Damage of water to the boss | `0.075` in `sim.rs` | Per pixel of water and step |
+| Damage of water to the boss | `QUENCH_BOILER` in `actors.rs` | Per pixel of water and step |
+| Damage, speed, and lifetime of shots | `flight` in `gun.rs` | Per cartridge |
+| Damage and interval of enemy shots | The constants at the top of `actors.rs` | Intervals are in steps |
 | Invulnerability after a hit | `c.grace = ...` in `sim.rs` | 14 for shots |
+
+The encyclopedia is built from the same constants and follows your changes. Only numbers written inside its sentences, such as "about 3 seconds", have to be corrected in `codex.rs`.
 
 **Change one thing at a time, then play.** With two changes, you do not know which one worked. A fixed level such as `--seed 42` makes comparing easier.
 

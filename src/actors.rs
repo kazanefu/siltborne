@@ -6,6 +6,46 @@ use crate::{
     mat::Mat,
 };
 
+/// Damage of foe shots and the steps between them.
+pub const STALK_SPORE: (f32, i32) = (9.0, 100);
+pub const SLUG_SPIT: (f32, i32) = (10.0, 130);
+/// Two rivets each time.
+pub const DRONE_RIVET: (f32, i32) = (8.0, 85);
+pub const WISP_CHILL: (f32, i32) = (7.0, 95);
+pub const BOILER_ORB: f32 = 10.0;
+pub const BOILER_SHOT: f32 = 11.0;
+/// Distance at which a keg blows up, and the radius and damage of its blast.
+pub const KEG_FUSE: f32 = 9.0;
+pub const KEG_BLAST: (f32, f32) = (12.0, 34.0);
+pub const POWDER_BLAST: (f32, f32) = (7.0, 16.0);
+/// Share of a blast that the diver takes, without and with the blast plate.
+pub const BLAST_ON_DIVER: f32 = 0.7;
+pub const BLAST_ON_PLATE: f32 = 0.18;
+
+/// Damage per step while the condition lasts.
+pub const BURN_HARM: f32 = 0.075;
+pub const POISON_HARM: f32 = 0.04;
+pub const LAVA_HARM: f32 = 0.8;
+pub const LAVA_IN_SUIT: f32 = 0.35;
+/// Water on a slug, and each touching cell of water on the boiler.
+pub const QUENCH_SLUG: f32 = 0.5;
+pub const QUENCH_BOILER: f32 = 0.075;
+/// Acid hurts more the more cells of it touch the body.
+pub const ACID_CELLS: i32 = 24;
+pub fn acid_harm(cells: i32) -> f32 {
+    0.012 * cells.min(ACID_CELLS) as f32 + 0.05
+}
+
+/// Healing per absorbed cell.
+pub const VERDANT_HEAL: f32 = 0.7;
+pub const SALVAGE_HEAL: f32 = 3.0;
+/// Maximum and current health gained from a core.
+pub const CORE_BOOST: (f32, f32) = (20.0, 50.0);
+/// Fewest and most grains in a chest.
+pub const CHEST_GLIM: (i32, i32) = (25, 59);
+pub const CART_DROP: f32 = 0.05;
+pub const FLAME_SCORE: u32 = 2000;
+
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Breed {
     Diver,
@@ -78,6 +118,27 @@ impl Breed {
                     "......kkk.....kkk......",
                 ] },
         }
+    }
+
+    pub const FOES: [Breed; 10] = [
+        Breed::Crab, Breed::Moth, Breed::Stalk, Breed::Jelly, Breed::Drone,
+        Breed::Wisp, Breed::Slug, Breed::Borer, Breed::Keg, Breed::Boiler,
+    ];
+
+    /// Whether touching the liquid has no effect.
+    pub fn immune(self, m: Mat) -> bool {
+        match m {
+            Mat::Acid => self == Breed::Jelly,
+            Mat::Sludge => matches!(self, Breed::Crab | Breed::Stalk | Breed::Borer),
+            Mat::Coolant => self == Breed::Wisp,
+            Mat::Lava => self.fireproof(),
+            _ => false,
+        }
+    }
+
+    /// Grains of glim left behind.
+    pub fn glim(self) -> u32 {
+        5 + self.info().score.min(60) / 3
     }
 
     pub fn fireproof(self) -> bool {

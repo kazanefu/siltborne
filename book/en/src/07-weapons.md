@@ -29,6 +29,22 @@ There are only four roles:
 **`src/gun.rs`** — add
 
 ```rust,ignore
+{{#include ../../code/src/gun.rs:numbers}}
+```
+
+`Flight` is how a shot flies and how hard it hits. Damage and radii get a name here instead of being written where they are used. The rules in chapter 13 and the encyclopedia in chapter 16 read the same values, so tuning cannot make the descriptions wrong.
+
+<!-- file: src/gun.rs add -->
+**`src/gun.rs`** — add
+
+```rust,ignore
+{{#include ../../code/src/gun.rs:info}}
+```
+
+<!-- file: src/gun.rs add -->
+**`src/gun.rs`** — add
+
+```rust,ignore
 {{#include ../../code/src/gun.rs:table}}
 ```
 

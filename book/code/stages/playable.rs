@@ -1,6 +1,7 @@
 //! SILTBORNE: a falling-matter action roguelite for the terminal, built on Clione.
 
 mod actors;
+mod codex;
 mod grid;
 mod gun;
 mod level;

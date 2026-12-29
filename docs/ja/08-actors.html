@@ -35,10 +35,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-79d49f08.js";
+            window.path_to_searchindex_js = "searchindex-d1e70c8d.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-087433d7.js"></script>
+        <script src="toc-7378ec74.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -186,7 +186,49 @@ use crate::{
     mat::Mat,
 };
 
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+/// Damage of foe shots and the steps between them.
+pub const STALK_SPORE: (f32, i32) = (9.0, 100);
+pub const SLUG_SPIT: (f32, i32) = (10.0, 130);
+/// Two rivets each time.
+pub const DRONE_RIVET: (f32, i32) = (8.0, 85);
+pub const WISP_CHILL: (f32, i32) = (7.0, 95);
+pub const BOILER_ORB: f32 = 10.0;
+pub const BOILER_SHOT: f32 = 11.0;
+/// Distance at which a keg blows up, and the radius and damage of its blast.
+pub const KEG_FUSE: f32 = 9.0;
+pub const KEG_BLAST: (f32, f32) = (12.0, 34.0);
+pub const POWDER_BLAST: (f32, f32) = (7.0, 16.0);
+/// Share of a blast that the diver takes, without and with the blast plate.
+pub const BLAST_ON_DIVER: f32 = 0.7;
+pub const BLAST_ON_PLATE: f32 = 0.18;
+
+/// Damage per step while the condition lasts.
+pub const BURN_HARM: f32 = 0.075;
+pub const POISON_HARM: f32 = 0.04;
+pub const LAVA_HARM: f32 = 0.8;
+pub const LAVA_IN_SUIT: f32 = 0.35;
+/// Water on a slug, and each touching cell of water on the boiler.
+pub const QUENCH_SLUG: f32 = 0.5;
+pub const QUENCH_BOILER: f32 = 0.075;
+/// Acid hurts more the more cells of it touch the body.
+pub const ACID_CELLS: i32 = 24;
+pub fn acid_harm(cells: i32) -&gt; f32 {
+    0.012 * cells.min(ACID_CELLS) as f32 + 0.05
+}
+
+/// Healing per absorbed cell.
+pub const VERDANT_HEAL: f32 = 0.7;
+pub const SALVAGE_HEAL: f32 = 3.0;
+/// Maximum and current health gained from a core.
+pub const CORE_BOOST: (f32, f32) = (20.0, 50.0);
+/// Fewest and most grains in a chest.
+pub const CHEST_GLIM: (i32, i32) = (25, 59);
+pub const CART_DROP: f32 = 0.05;
+pub const FLAME_SCORE: u32 = 2000;</code></pre>
+<p>敵の攻撃、体への影響、回復などの値です。武器と同じく、ルールと図鑑の両方がここを読みます。<code>BURN_HARM</code> のような値は1ステップあたりなので、60倍すると1秒あたりのダメージになります。</p>
+<!-- file: src/actors.rs add -->
+<p><strong><code>src/actors.rs</code></strong> — 続きに追加</p>
+<pre><code class="language-rust ignore">#[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Breed {
     Diver,
     Crab,
@@ -262,11 +304,33 @@ pub struct BreedInfo {
         }
     }
 
+    pub const FOES: [Breed; 10] = [
+        Breed::Crab, Breed::Moth, Breed::Stalk, Breed::Jelly, Breed::Drone,
+        Breed::Wisp, Breed::Slug, Breed::Borer, Breed::Keg, Breed::Boiler,
+    ];
+
+    /// Whether touching the liquid has no effect.
+    pub fn immune(self, m: Mat) -&gt; bool {
+        match m {
+            Mat::Acid =&gt; self == Breed::Jelly,
+            Mat::Sludge =&gt; matches!(self, Breed::Crab | Breed::Stalk | Breed::Borer),
+            Mat::Coolant =&gt; self == Breed::Wisp,
+            Mat::Lava =&gt; self.fireproof(),
+            _ =&gt; false,
+        }
+    }
+
+    /// Grains of glim left behind.
+    pub fn glim(self) -&gt; u32 {
+        5 + self.info().score.min(60) / 3
+    }
+
     pub fn fireproof(self) -&gt; bool {
         matches!(self, Breed::Slug | Breed::Boiler)
     }
 }</code></pre>
 <p>絵は文字の並びで、1文字が1ピクセル、<code>.</code> は透明です。画像ファイルを使わないので、コードの差分で絵の変更も読めます。<strong>絵の幅と高さは <code>w</code> と <code>h</code> に合わせてください。</strong> 当たり判定は <code>w</code> と <code>h</code> で決まります。</p>
+<p><code>immune</code> は「触れても平気な液体」です。種類ごとの例外を、ルールの中に散らさず1か所に集めます。</p>
 <p><code>blood</code> は倒したときに飛び散る物質です。灯籠蛾は炎、酸クラゲは酸、鋲打ち機は油。油まみれの場所で蛾を倒せば火事になります。敵の個性を、専用の処理ではなく物質で作っています。</p>
 <!-- file: src/actors.rs add -->
 <p><strong><code>src/actors.rs</code></strong> — 続きに追加</p>

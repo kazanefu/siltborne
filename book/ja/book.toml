@@ -11,3 +11,12 @@ additional-js = ["language.js"]
 
 [output.html.playground]
 runnable = false
+
+# The encyclopedia chapter moved the later ones. Keep old links alive.
+[output.html.redirect]
+"/16-ui.html" = "17-ui.html"
+"/17-audio.html" = "18-audio.html"
+"/18-testing.html" = "19-testing.html"
+"/19-tuning.html" = "20-tuning.html"
+"/20-release.html" = "21-release.html"
+"/21-extending.html" = "22-extending.html"
