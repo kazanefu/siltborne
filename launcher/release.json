@@ -1,12 +1,12 @@
 {
   "latest": {
-    "version": "0.1.0",
+    "version": "0.1.1",
     "assets": [
       {
         "name": "siltborne",
-        "url": "https://github.com/kazanefu/siltborne/releases/download/early/siltborne.exe",
+        "url": "https://github.com/kazanefu/siltborne/releases/download/early2/siltborne.exe",
         "type": "exe",
-        "sha256": "sha256:b44ec269ddae3692e002b198315acdf5e90a79ade646537b5db3150a638fcd75",
+        "sha256": "sha256:987e9ab25926a33489c7fd6ffdd7a5a752ee49f9ca9fdc29a35dfcaf4ef7a3e7",
         "entry_point": "siltborne.exe"
       }
     ],
